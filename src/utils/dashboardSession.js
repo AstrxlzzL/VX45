@@ -101,9 +101,9 @@ export async function startDashboardSession({
             }
 
             const timeoutEmbed = new EmbedBuilder()
-                .setTitle('Dashboard Timed Out')
+                .setTitle('Panel de control agotado')
                 .setDescription(
-                    'This dashboard has been closed due to inactivity. Please run the command again to continue.',
+                    'Este panel se ha cerrado debido a inactividad. Ejecute el comando nuevamente para continuar.',
                 )
                 .setColor(getColor('error'));
 

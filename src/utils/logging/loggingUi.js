@@ -31,22 +31,11 @@ export const DASHBOARD_CATEGORIES = [
   'report',
 ];
 
-const DASHBOARD_CATEGORY_EMOJIS = {
-  moderation: '🔨',
-  message: '✉️',
-  role: '🏷️',
-  member: '👥',
-  leveling: '📈',
-  reactionrole: '🎭',
-  giveaway: '🎁',
-  counter: '📊',
-  application: '📝',
-  report: '🚨',
-};
+const DASHBOARD_CATEGORY_EMOJIS = {};
 
 export const DASHBOARD_CATEGORY_LABELS = {
   moderation: 'Moderation',
-  message: 'Messages',
+  message: 'Mensajes',
   role: 'Roles',
   member: 'Members',
   leveling: 'Leveling',
@@ -60,25 +49,24 @@ export const DASHBOARD_CATEGORY_LABELS = {
 function createBackButton() {
   return new ButtonBuilder()
     .setCustomId('log_dash_back')
-    .setLabel('Back to Dashboard')
+    .setLabel('Volver al panel')
     .setStyle(ButtonStyle.Secondary);
 }
 
-function createCategoryToggleButtons(enabledEvents = {}, loggingEnabled = false) {
+function createCategoryToggleButtons(enabledEvents = {}, loggingHabilitado = false) {
   const buttons = DASHBOARD_CATEGORIES.map((category) => {
-    const wildcardDisabled = enabledEvents[`${category}.*`] === false;
+    const wildcardDeshabilitado = enabledEvents[`${category}.*`] === false;
     const categoryEvents = EVENT_TYPES_BY_CATEGORY[category] || [];
-    const allEnabled = categoryEvents.length === 0
+    const allHabilitado = categoryEvents.length === 0
       ? true
       : categoryEvents.every((t) => enabledEvents[t] !== false);
-    const isEnabled = loggingEnabled && !wildcardDisabled && allEnabled;
-    const emoji = DASHBOARD_CATEGORY_EMOJIS[category] || '📌';
+    const isHabilitado = loggingHabilitado && !wildcardDeshabilitado && allHabilitado;
     const label = DASHBOARD_CATEGORY_LABELS[category] || category;
 
     return new ButtonBuilder()
       .setCustomId(`log_dash_toggle:${category}.*`)
-      .setLabel(`${emoji} ${label}`)
-      .setStyle(isEnabled ? ButtonStyle.Success : ButtonStyle.Danger);
+      .setLabel(label)
+      .setStyle(isHabilitado ? ButtonStyle.Success : ButtonStyle.Danger);
   });
 
   const rows = [];
@@ -92,81 +80,81 @@ export function createLoggingMainMenuSelect() {
   return new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
       .setCustomId('log_dash_menu')
-      .setPlaceholder('Choose a setting to configure…')
+      .setPlaceholder('Elija una opción para configurar...')
       .addOptions(
         new StringSelectMenuOptionBuilder()
-          .setLabel('Set Audit Log Channel')
-          .setDescription('Moderation, messages, members, roles, etc.')
+          .setLabel('Establecer canal de registro de auditoría')
+          .setDescription('Moderación, mensajes, miembros, roles, etc.')
           .setValue('set:audit')
-          .setEmoji('🧾'),
+          ,
         new StringSelectMenuOptionBuilder()
-          .setLabel('Set Applications Channel')
-          .setDescription('New applications and review updates')
+          .setLabel('Establecer canal de aplicaciones')
+          .setDescription('Nuevas aplicaciones y actualizaciones de revisión.')
           .setValue('set:applications')
-          .setEmoji('📝'),
+          ,
         new StringSelectMenuOptionBuilder()
-          .setLabel('Set Reports Channel')
-          .setDescription('User reports filed via /report')
+          .setLabel('Establecer canal de informes')
+          .setDescription('Informes de usuarios presentados a través de /report')
           .setValue('set:reports')
-          .setEmoji('🚨'),
+          ,
         new StringSelectMenuOptionBuilder()
-          .setLabel('Clear Audit Channel')
+          .setLabel('Borrar canal de auditoría')
           .setValue('clear:audit')
-          .setEmoji('🗑️'),
+          ,
         new StringSelectMenuOptionBuilder()
-          .setLabel('Clear Applications Channel')
+          .setLabel('Borrar canal de aplicaciones')
           .setValue('clear:applications')
-          .setEmoji('🗑️'),
+          ,
         new StringSelectMenuOptionBuilder()
-          .setLabel('Clear Reports Channel')
+          .setLabel('Borrar canal de informes')
           .setValue('clear:reports')
-          .setEmoji('🗑️'),
+          ,
         new StringSelectMenuOptionBuilder()
-          .setLabel('Event Categories')
-          .setDescription('Toggle which log types are sent')
+          .setLabel('Categorías de eventos')
+          .setDescription('Alternar qué tipos de registros se envían')
           .setValue('view:categories')
-          .setEmoji('📋'),
+          ,
         new StringSelectMenuOptionBuilder()
-          .setLabel('Manage Ignore Filters')
-          .setDescription('Skip logs from specific users or channels')
+          .setLabel('Administrador de filtros excluidos')
+          .setDescription('Saltar registros de usuarios o canales específicos')
           .setValue('view:filters')
-          .setEmoji('🔇'),
+          ,
       ),
   );
 }
 
-export function createLoggingMainActionRow(loggingEnabled = false) {
+export function createLoggingMainActionRow(loggingHabilitado = false) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('log_dash_toggle:audit_enabled')
-      .setLabel('Audit Logging')
-      .setStyle(loggingEnabled ? ButtonStyle.Success : ButtonStyle.Danger),
+      .setLabel('registro de auditoria')
+      .setStyle(loggingHabilitado ? ButtonStyle.Success : ButtonStyle.Danger),
     new ButtonBuilder()
       .setCustomId('log_dash_refresh')
-      .setLabel('Refresh')
+      .setLabel('Refrescar')
       .setStyle(ButtonStyle.Primary),
   );
 }
 
-export function createLoggingDashboardComponents(_enabledEvents, loggingEnabled = false) {
+export function createLoggingDashboardComponents(_enabledEvents, loggingHabilitado = false) {
   return [
     createLoggingMainMenuSelect(),
-    createLoggingMainActionRow(loggingEnabled),
+    createLoggingMainActionRow(loggingHabilitado),
   ];
 }
 
-export function createLoggingCategoryViewComponents(enabledEvents, loggingEnabled = false) {
-  const categoryRows = createCategoryToggleButtons(enabledEvents, loggingEnabled);
+export function createLoggingCategoryViewComponents(enabledEvents, loggingHabilitado = false) {
+  const categoryRows = createCategoryToggleButtons(enabledEvents, loggingHabilitado);
 
   const actionRow = new ActionRowBuilder().addComponents(
     createBackButton(),
     new ButtonBuilder()
       .setCustomId('log_dash_toggle:all')
-      .setLabel('Toggle All Categories')
+      .setLabel('Alternar todas las categorías')
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId('log_dash_refresh')
-      .setLabel('Refresh')
+      .setLabel('Refrescar')
       .setStyle(ButtonStyle.Primary),
   );
 
@@ -179,15 +167,15 @@ export function createLoggingFilterComponents() {
       createBackButton(),
       new ButtonBuilder()
         .setCustomId('log_dash_add_filter:user')
-        .setLabel('Add User Filter')
+        .setLabel('Agregar filtro de usuario')
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId('log_dash_add_filter:channel')
-        .setLabel('Add Channel Filter')
+        .setLabel('Agregar filtro de canal')
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId('log_dash_remove_filter')
-        .setLabel('Remove Filter')
+        .setLabel('Quitar filtro')
         .setStyle(ButtonStyle.Danger),
     ),
   ];

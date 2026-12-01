@@ -8,6 +8,28 @@ import {
   PROTECTED_COMMANDS,
 } from '../config/commands/commandCategories.js';
 
+const CATEGORY_NAMES_ES = {
+  Birthday: 'Cumpleaños',
+  Community: 'Comunidad',
+  Core: 'General',
+  Counter: 'Contadores',
+  Economy: 'Economía',
+  Fun: 'Diversión',
+  Giveaway: 'Sorteos',
+  JoinToCreate: 'Canales temporales',
+  Leveling: 'Niveles',
+  Logging: 'Registros',
+  Moderation: 'Moderación',
+  Music: 'Música',
+  Reaction_roles: 'Roles por reacción',
+  Search: 'Búsqueda',
+  ServerStats: 'Estadísticas del servidor',
+  Ticket: 'Tickets',
+  Tools: 'Herramientas',
+  Utility: 'Utilidades',
+  Verification: 'Verificación',
+  Welcome: 'Bienvenida',
+};
 function normalizeToggleRecord(raw) {
   if (!raw) {
     return {};
@@ -41,7 +63,7 @@ export function buildCommandRegistry(client) {
       categories.set(categoryKey, {
         key: categoryKey,
         folder: category,
-        displayName: formatCategoryName(category),
+        displayName: CATEGORY_NAMES_ES[category] || formatCategoryName(category),
         icon: getCategoryIcon(category),
         commands: [],
       });
@@ -49,8 +71,8 @@ export function buildCommandRegistry(client) {
 
     // Add the main command
     categories.get(categoryKey).commands.push({
-      name: command.data.name,
-      description: command.data.description || 'No description',
+ name: command.data.name,
+ description: command.data.description || 'No description',
       protected: PROTECTED_COMMANDS.has(command.data.name.toLowerCase()),
       isSubcommand: false,
     });
@@ -62,8 +84,8 @@ export function buildCommandRegistry(client) {
       if (option.type === 1) {
         const subcommandName = `${command.data.name} ${option.name}`;
         categories.get(categoryKey).commands.push({
-          name: subcommandName,
-          description: option.description || 'No description',
+ name: subcommandName,
+ description: option.description || 'No description',
           protected: false,
           isSubcommand: true,
           parentCommand: command.data.name,
@@ -75,8 +97,8 @@ export function buildCommandRegistry(client) {
           if (sub.type === 1) {
             const subcommandName = `${command.data.name} ${option.name} ${sub.name}`;
             categories.get(categoryKey).commands.push({
-              name: subcommandName,
-              description: sub.description || 'No description',
+ name: subcommandName,
+ description: sub.description || 'No description',
               protected: false,
               isSubcommand: true,
               parentCommand: command.data.name,
@@ -108,7 +130,7 @@ export function isProtectedCommand(commandName) {
   return PROTECTED_COMMANDS.has(String(commandName || '').toLowerCase());
 }
 
-export function isCommandEnabledInConfig(config, commandName, category) {
+export function isCommandHabilitadoInConfig(config, commandName, category) {
   const normalizedName = String(commandName || '').toLowerCase();
 
   // Check if it's a subcommand (contains space)
@@ -142,7 +164,7 @@ export function isCommandEnabledInConfig(config, commandName, category) {
   return true;
 }
 
-export async function isCommandEnabled(client, guildId, commandName, category = null) {
+export async function isCommandHabilitado(client, guildId, commandName, category = null) {
   const config = await getGuildConfig(client, guildId);
   let resolvedCategory = category;
 
@@ -151,7 +173,7 @@ export async function isCommandEnabled(client, guildId, commandName, category = 
     resolvedCategory = command?.category || 'Core';
   }
 
-  return isCommandEnabledInConfig(config, commandName, resolvedCategory);
+  return isCommandHabilitadoInConfig(config, commandName, resolvedCategory);
 }
 
 export function getCommandAccessSnapshot(client, config) {
@@ -162,12 +184,12 @@ export function getCommandAccessSnapshot(client, config) {
   const categories = [];
 
   for (const category of registry.values()) {
-    const categoryDisabled = Boolean(disabledCategories[category.key]);
+    const categoryDeshabilitado = Boolean(disabledCategories[category.key]);
     const enabledCommands = [];
     const disabledCommandNames = [];
 
     for (const command of category.commands) {
-      const enabled = isCommandEnabledInConfig(config, command.name, category.folder);
+      const enabled = isCommandHabilitadoInConfig(config, command.name, category.folder);
       if (enabled) {
         enabledCommands.push(command.name);
       } else {
@@ -177,7 +199,7 @@ export function getCommandAccessSnapshot(client, config) {
 
     categories.push({
       ...category,
-      categoryDisabled,
+      categoryDeshabilitado,
       enabledCount: enabledCommands.length,
       disabledCount: disabledCommandNames.length,
       totalCount: category.commands.length,

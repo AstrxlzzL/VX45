@@ -7,27 +7,27 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('withdraw')
-        .setDescription('Withdraw money from your bank to your wallet')
+        .setDescription('Retirar dinero de su banco a su billetera')
         .addIntegerOption(option =>
             option
                 .setName('amount')
-                .setDescription('Amount to withdraw')
+                .setDescription('Monto a retirar')
                 .setRequired(true)
                 .setMinValue(1)
         ),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         await InteractionHelper.safeDefer(interaction);
-            
+
             const userId = interaction.user.id;
             const guildId = interaction.guildId;
             const amountInput = interaction.options.getInteger("amount");
 
             const userData = await getEconomyData(client, guildId, userId);
-            
+
             if (!userData) {
                 throw createError(
-                    "Failed to load economy data",
+                    "No se pudieron cargar los datos económicos",
                     ErrorTypes.DATABASE,
                     "Failed to load your economy data. Please try again later.",
                     { userId, guildId }
@@ -38,7 +38,7 @@ export default {
 
             if (withdrawAmount <= 0) {
                 throw createError(
-                    "Invalid withdrawal amount",
+                    "Monto de retiro no válido",
                     ErrorTypes.VALIDATION,
                     "You must withdraw a positive amount.",
                     { amount: withdrawAmount, userId }
@@ -51,7 +51,7 @@ export default {
 
             if (withdrawAmount === 0) {
                 throw createError(
-                    "Empty bank account",
+                    "cuenta bancaria vacía",
                     ErrorTypes.VALIDATION,
                     "Your bank account is empty.",
                     { userId, bankBalance: userData.bank }
@@ -64,17 +64,17 @@ export default {
             await setEconomyData(client, guildId, userId, userData);
 
             const embed = successEmbed(
-                'Withdrawal Successful',
-                `You successfully withdrew **$${withdrawAmount.toLocaleString()}** from your bank.`
+                'retiro exitoso',
+                `Retiró exitosamente **$${withdrawAmount.toLocaleString()}** de su banco.`
             )
                 .addFields(
                     {
-                        name: "New Cash Balance",
+                        name: "Nuevo saldo de efectivo",
                         value: `$${userData.wallet.toLocaleString()}`,
                         inline: true,
                     },
                     {
-                        name: "New Bank Balance",
+                        name: "Nuevo saldo bancario",
                         value: `$${userData.bank.toLocaleString()}`,
                         inline: true,
                     },

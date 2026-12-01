@@ -14,7 +14,7 @@ import {
     getUserLevelPrefix,
 } from '../utils/database.js';
 const wipedataConfirmHandler = {
-  name: 'wipedata_yes',
+  name: 'borrar datos_sí',
   async execute(interaction, client) {
     try {
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
@@ -114,13 +114,13 @@ const wipedataConfirmHandler = {
       }
 
       const successMessage =
-        `✅ **Your data has been successfully wiped!**\n\n` +
-        `**Records Deleted:** ${deletedCount}\n\n` +
-        `Your account has been reset to default values. You can now start fresh!\n\n` +
-        `*All your economy balance, levels, items, and personal data have been removed.*`;
+        `**Se eliminaron tus datos personales.**\n\n` +
+        `**Registros eliminados:** ${deletedCount}\n\n` +
+        `Tu cuenta se restableció a los valores predeterminados.\n\n` +
+        `*Se eliminaron tu saldo, niveles, objetos y demás datos personales.*`;
 
       await interaction.editReply({
-        embeds: [successEmbed('Data Wipe Complete', successMessage)],
+        embeds: [successEmbed('Borrado de datos completo', successMessage)],
         components: []
       });
 
@@ -131,21 +131,21 @@ const wipedataConfirmHandler = {
 
     } catch (error) {
       logger.error('Wipedata confirm button handler error:', error);
-      
+
       await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An error occurred while wiping your data. Please try again later or contact support.' });
     }
   }
 };
 
 const wipedataCancelHandler = {
-  name: 'wipedata_no',
+  name: 'borrardatos_no',
   async execute(interaction, client) {
     try {
       await interaction.update({
         embeds: [
           createEmbed({
-            title: '❌ Data Wipe Cancelled',
-            description: 'Your data has been preserved. Your account remains unchanged.',
+            title: 'Eliminación de datos cancelada',
+            description: 'Sus datos han sido preservados. Su cuenta permanece sin cambios.',
             color: 'info'
           })
         ],
@@ -155,9 +155,9 @@ const wipedataCancelHandler = {
       logger.info(`User ${interaction.user.tag} (${interaction.user.id}) cancelled data wipe in guild ${interaction.guildId}`);
     } catch (error) {
       logger.error('Wipedata cancel button handler error:', error);
-      
+
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not cancel data wipe.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo cancelar el borrado de datos.' });
       }
     }
   }

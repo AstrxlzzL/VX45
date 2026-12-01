@@ -10,7 +10,7 @@ class MemoryStorage {
 
     async get(key, defaultValue = null) {
         const value = this.data.get(key);
-        
+
         if (this.expirationTimes.has(key)) {
             const expirationTime = this.expirationTimes.get(key);
             if (Date.now() > expirationTime) {
@@ -19,17 +19,17 @@ class MemoryStorage {
                 return defaultValue;
             }
         }
-        
+
         return value !== undefined ? value : defaultValue;
     }
 
     async set(key, value, ttl = null) {
         this.data.set(key, value);
-        
+
         if (ttl && ttl > 0) {
             this.expirationTimes.set(key, Date.now() + (ttl * 1000));
         }
-        
+
         return true;
     }
 
@@ -59,7 +59,7 @@ class MemoryStorage {
 
     async exists(key) {
         const value = this.data.get(key);
-        
+
         if (this.expirationTimes.has(key)) {
             const expirationTime = this.expirationTimes.get(key);
             if (Date.now() > expirationTime) {
@@ -68,7 +68,7 @@ class MemoryStorage {
                 return false;
             }
         }
-        
+
         return value !== undefined;
     }
 

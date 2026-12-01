@@ -17,32 +17,32 @@ const defaultAccountAgeDays = autoVerifyDefaults.defaultAccountAgeDays ?? 7;
 export default {
     data: new SlashCommandBuilder()
         .setName("autoverify")
-        .setDescription("Configure automatic verification settings")
+        .setDescription("Configurar los ajustes de verificación automática")
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(subcommand =>
             subcommand
                 .setName("setup")
-                .setDescription("Set up automatic verification")
+                .setDescription("Configurar la verificación automática")
                 .addRoleOption(option =>
                     option
                         .setName("role")
-                        .setDescription("Role to assign to users who meet auto-verify criteria")
+                        .setDescription("Rol para asignar a los usuarios que cumplen con los criterios de verificación automática")
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option
                         .setName("criteria")
-                        .setDescription("Criteria for automatic verification")
+                        .setDescription("Criterios de verificación automática")
                         .addChoices(
-                            { name: "Account Age", value: "account_age" },
-                            { name: "No Criteria", value: "none" }
+                            { name: "Edad de la cuenta", value: "account_age" },
+                            { name: "Criterios de pecado", value: "none" }
                         )
                         .setRequired(true)
                 )
                 .addIntegerOption(option =>
                     option
                         .setName("account_age_days")
-                        .setDescription("Minimum account age in days (required for account age criteria)")
+                        .setDescription("Antigüedad mínima de la cuenta en días (obligatoria para los criterios de antigüedad de la cuenta)")
                         .setMinValue(minAccountAgeDays)
                         .setMaxValue(maxAccountAgeDays)
                         .setRequired(false)
@@ -51,7 +51,7 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName("dashboard")
-                .setDescription("Open the auto-verification dashboard for customization")
+                .setDescription("Abra el panel de verificación automática para personalizarlo")
         ),
 
     async execute(interaction, config, client) {
@@ -66,7 +66,7 @@ export default {
                     return await autoVerifyDashboard.execute(interaction, config, client);
                 default:
                     throw createError(
-                        `Unknown subcommand: ${subcommand}`,
+                        `Subcomando desconocido: ${subcommand}`,
                         ErrorTypes.VALIDATION,
                         "Invalid subcommand selected.",
                         { subcommand }
@@ -88,17 +88,17 @@ async function handleSetup(interaction, guild, client) {
     try {
         const guildConfig = await getGuildConfig(client, guild.id);
         const welcomeConfig = await getWelcomeConfig(client, guild.id);
-        const verificationEnabled = Boolean(guildConfig.verification?.enabled);
+        const verificationHabilitado = Boolean(guildConfig.verification?.enabled);
         const hasAutoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
 
-        if (verificationEnabled || hasAutoRoleConfigured) {
+        if (verificationHabilitado || hasAutoRoleConfigured) {
             throw createError(
-                'Auto-verify enable blocked by conflicting onboarding system',
+                'Habilitación de verificación automática bloqueada por un sistema de incorporación en conflicto',
                 ErrorTypes.CONFIGURATION,
                 'You cannot enable **AutoVerify** while the verification system or AutoRole is configured. Disable those first.',
                 {
                     guildId: guild.id,
-                    verificationEnabled,
+                    verificationHabilitado,
                     hasAutoRoleConfigured,
                     expected: true,
                     suppressErrorLog: true
@@ -109,7 +109,7 @@ async function handleSetup(interaction, guild, client) {
         const botMember = guild.members.me;
         if (!botMember) {
             throw createError(
-                'Bot member not found in guild cache',
+                'Miembro del bot no encontrado en el caché del gremio',
                 ErrorTypes.CONFIGURATION,
                 'I could not verify my permissions in this server. Please try again in a moment.',
                 { guildId: guild.id }
@@ -118,7 +118,7 @@ async function handleSetup(interaction, guild, client) {
 
         if (!botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
             throw createError(
-                'Missing ManageRoles permission',
+                'Falta el permiso ManageRoles',
                 ErrorTypes.PERMISSION,
                 "I need the 'Manage Roles' permission to assign auto-verify roles.",
                 { guildId: guild.id }
@@ -127,7 +127,7 @@ async function handleSetup(interaction, guild, client) {
 
         if (targetRole.id === guild.id || targetRole.managed) {
             throw createError(
-                'Invalid auto-verify role selected',
+                'Rol de verificación automática seleccionado no válido',
                 ErrorTypes.VALIDATION,
                 'Please choose a normal assignable role (not @everyone or an integration-managed role).',
                 { guildId: guild.id, roleId: targetRole.id, managed: targetRole.managed }
@@ -144,7 +144,7 @@ async function handleSetup(interaction, guild, client) {
         }
 
         validateAutoVerifyCriteria(criteria, criteria === 'account_age' ? accountAgeDays : 1);
-        
+
         if (!guildConfig.verification) {
             guildConfig.verification = {};
         }
@@ -178,13 +178,13 @@ async function handleSetup(interaction, guild, client) {
 
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [successEmbed(
-                "Auto-Verification Configured",
-                `Automatic verification has been configured!\n\n**Role:** ${targetRole}\n**Criteria:** ${criteriaDescription}\n\nUsers who meet these criteria will receive this role when they join the server.`
+                "Verificación automática configurada",
+                `¡Se ha configurado la verificación automática!\\n\\n**Rol:** ${targetRole}\\n**Criterios:** ${criteriaDescription}\\n\\nLos usuarios que cumplan con estos criterios recibirán este rol cuando se unan al servidor.`
             )]
         });
 
     } catch (error) {
-        
+
         throw error;
     }
 }

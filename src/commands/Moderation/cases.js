@@ -7,27 +7,27 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('cases')
-        .setDescription('View moderation cases and audit logs')
+        .setDescription('Ver casos de moderación y registros de auditoría')
         .setDefaultMemberPermissions(PermissionFlagsBits.ViewAuditLog)
         .setDMPermission(false)
         .addStringOption(option =>
             option.setName('filter')
-                .setDescription('Filter cases by type or user')
+                .setDescription('Filtrar casos por tipo o usuario')
                 .addChoices(
-                    { name: 'All Cases', value: 'all' },
-                    { name: 'Bans', value: 'Member Banned' },
-                    { name: 'Kicks', value: 'Member Kicked' },
-                    { name: 'Timeouts', value: 'Member Timed Out' },
-                    { name: 'Warnings', value: 'User Warned' }
+                    { name: 'Todos los casos', value: 'all' },
+                    { name: 'Prohibiciones', value: 'Member Banned' },
+                    { name: 'patada', value: 'Member Kicked' },
+                    { name: 'Tiempos de espera', value: 'Member Timed Out' },
+                    { name: 'Advertencias', value: 'User Warned' }
                 )
         )
         .addUserOption(option =>
             option.setName('user')
-                .setDescription('Filter cases by specific user')
+                .setDescription('Filtrar casos por usuario específico')
         )
         .addIntegerOption(option =>
             option.setName('limit')
-                .setDescription('Number of cases to show (default: 10)')
+                .setDescription('Número de casos a mostrar (predeterminado: 10)')
                 .setMinValue(1)
                 .setMaxValue(50)
         ),
@@ -59,7 +59,7 @@ export default {
             const cases = await getModerationCases(interaction.guild.id, filters);
 
             if (cases.length === 0) {
-                throw new Error(targetUser 
+                throw new Error(targetUser
                     ? `No moderation cases found for ${targetUser.tag}`
                     : `No ${filterType === 'all' ? '' : filterType} cases found in this server.`
                 );
@@ -75,23 +75,23 @@ export default {
                 const pageCases = cases.slice(startIndex, endIndex);
 
                 const embed = createEmbed({
-                    title: 'Moderation Cases',
-                    description: `Showing moderation cases for **${interaction.guild.name}**\n\n**Page ${page} of ${totalPages}**`
+                    title: 'Casos de moderación',
+                    description: ``
                 });
 
                 pageCases.forEach(case_ => {
                     const date = new Date(case_.createdAt).toLocaleDateString();
                     const time = new Date(case_.createdAt).toLocaleTimeString();
-                    
+
                     embed.addFields({
-                        name: `Case #${case_.caseId} - ${case_.action}`,
-                        value: `**Target:** ${case_.target}\n**Moderator:** ${case_.executor}\n**Date:** ${date} at ${time}\n**Reason:** ${case_.reason || 'No reason provided'}`,
+                        name: `Caso #${case_.caseId} - ${case_.action}`,
+                        value: `**Objetivo:** ${case_.target}\n**Moderador:** ${case_.executor}\n**Fecha:** ${date} at ${time}\n**Motivo:** ${case_.reason || 'Sin motivo indicado'}`,
                         inline: false
                     });
                 });
 
                 embed.setFooter({
-                    text: `Total cases: ${cases.length} | Filter: ${filterType}${targetUser ?` | User: ${targetUser.tag}`: ''}`
+                    text: `Casos totales: ${cases.length} | Filtro: ${filterType}${targetUser?` | User: ${targetUser.tag}`: ''}`
                 });
 
                 return embed;
@@ -99,31 +99,31 @@ export default {
 
             const createNavigationRow = (page) => {
                 const row = new ActionRowBuilder();
-                
+
                 const prevButton = new ButtonBuilder()
                     .setCustomId('prev_page')
-                    .setLabel('⬅️ Previous')
+                    .setLabel('Anterior')
                     .setStyle(ButtonStyle.Secondary)
-                    .setDisabled(page === 1);
+                    .setDeshabilitado(page === 1);
 
                 const pageInfoButton = new ButtonBuilder()
                     .setCustomId('page_info')
-                    .setLabel(`Page ${page}/${totalPages}`)
+                    .setLabel(`Página ${page}/${totalPages}`)
                     .setStyle(ButtonStyle.Primary)
-                    .setDisabled(true);
+                    .setDeshabilitado(true);
 
                 const nextButton = new ButtonBuilder()
                     .setCustomId('next_page')
-                    .setLabel('Next ➡️')
+                    .setLabel('Siguiente')
                     .setStyle(ButtonStyle.Secondary)
-                    .setDisabled(page === totalPages);
+                    .setDeshabilitado(page === totalPages);
 
                 row.addComponents(prevButton, pageInfoButton, nextButton);
                 return row;
             };
 
-            const message = await interaction.editReply({ 
-                embeds: [createCasesEmbed(currentPage)], 
+            const message = await interaction.editReply({
+                embeds: [createCasesEmbed(currentPage)],
                 components: [createNavigationRow(currentPage)]
             });
 
@@ -137,7 +137,7 @@ time: 120000
 
                 if (buttonInteraction.user.id !== interaction.user.id) {
                     await buttonInteraction.followUp({
-                        content: 'You cannot use these buttons. Run `/cases` to get your own case view.',
+                        content: 'No puede utilizar estos botones. Ejecute `/cases` para obtener su propia vista de caso.',
                         flags: MessageFlags.Ephemeral
                     });
                     return;
@@ -159,8 +159,8 @@ time: 120000
 
             collector.on('end', async () => {
                 const disabledRow = createNavigationRow(currentPage);
-                disabledRow.components.forEach(button => button.setDisabled(true));
-                
+                disabledRow.components.forEach(button => button.setDeshabilitado(true));
+
                 try {
                     await message.edit({
                         components: [disabledRow]

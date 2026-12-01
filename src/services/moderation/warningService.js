@@ -20,7 +20,7 @@ class WarningService {
       logger.warn(`Warnings for ${userId} in ${guildId} corrupted, resetting`);
       await setInDb(key, []);
       throw createError(
-        'Corrupted warning data',
+        'Datos de advertencia corruptos',
         ErrorTypes.DATABASE,
         'Warning data was corrupted and has been reset. Please try again.',
         { guildId, userId, service: 'warningService', operation: 'addWarning' }
@@ -69,7 +69,7 @@ class WarningService {
     const index = warnings.findIndex(w => w.id === warningId);
     if (index === -1) {
       throw createError(
-        'Warning not found',
+        'Caso no encontrado',
         ErrorTypes.USER_INPUT,
         'That warning could not be found. It may have already been removed.',
         { guildId, userId, warningId, service: 'warningService', operation: 'removeWarning' }

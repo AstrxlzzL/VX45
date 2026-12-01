@@ -10,12 +10,12 @@ export default {
     data: new SlashCommandBuilder()
         .setName("gdelete")
         .setDescription(
-            "Deletes a giveaway message and removes it from the database.",
+            "Elimina el mensaje de un sorteo y lo quita de la base de datos.",
         )
         .addStringOption((option) =>
             option
                 .setName("messageid")
-                .setDescription("The message ID of the giveaway to delete.")
+                .setDescription("ID del mensaje del sorteo que quieres eliminar.")
                 .setRequired(true),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
@@ -25,7 +25,7 @@ export default {
             throw new TitanBotError(
                 'Giveaway command used outside guild',
                 ErrorTypes.VALIDATION,
-                'This command can only be used in a server.',
+                'Este comando solo se puede usar en un servidor.',
                 { userId: interaction.user.id }
             );
         }
@@ -34,7 +34,7 @@ export default {
             throw new TitanBotError(
                 'User lacks ManageGuild permission',
                 ErrorTypes.PERMISSION,
-                "You need the 'Manage Server' permission to delete a giveaway.",
+                "Necesitas el permiso **Administrar servidor** para eliminar un sorteo.",
                 { userId: interaction.user.id, guildId: interaction.guildId }
             );
         }
@@ -47,7 +47,7 @@ export default {
             throw new TitanBotError(
                 'Invalid message ID format',
                 ErrorTypes.VALIDATION,
-                'Please provide a valid message ID.',
+                'Proporciona un ID de mensaje válido.',
                 { providedId: messageId }
             );
         }
@@ -57,15 +57,15 @@ export default {
 
         if (!giveaway) {
             throw new TitanBotError(
-                `Giveaway not found: ${messageId}`,
+                `No se encontró el sorteo con el ID ${messageId}.`,
                 ErrorTypes.VALIDATION,
-                "No giveaway was found with that message ID.",
+                "No se encontró un sorteo con ese ID de mensaje.",
                 { messageId, guildId: interaction.guildId }
             );
         }
 
         let deletedMessage = false;
-        let channelName = "Unknown Channel";
+        let channelName = "Canal desconocido";
 
         const tryDeleteFromChannel = async (channel) => {
             if (!channel || !channel.isTextBased() || !channel.messages?.fetch) {
@@ -116,7 +116,7 @@ export default {
             throw new TitanBotError(
                 `Failed to delete giveaway from database: ${messageId}`,
                 ErrorTypes.UNKNOWN,
-                'The giveaway could not be removed from the database. Please try again.',
+                'No se pudo quitar el sorteo de la base de datos. Inténtalo de nuevo.',
                 { messageId, guildId: interaction.guildId }
             );
         }
@@ -128,24 +128,24 @@ export default {
             throw new TitanBotError(
                 `Giveaway still exists after deletion: ${messageId}`,
                 ErrorTypes.UNKNOWN,
-                'Deletion did not persist in the database. Please try again.',
+                'El cambio no se guardó en la base de datos. Inténtalo de nuevo.',
                 { messageId, guildId: interaction.guildId }
             );
         }
 
         const statusMsg = deletedMessage
-            ? `and the message was deleted from #${channelName}`
-            : `but the message was already deleted or the channel was inaccessible.`;
+            ? `y el mensaje se eliminó de #${channelName}`
+            : `pero el mensaje ya se había eliminado o no se pudo acceder al canal.`;
 
         const winnerIds = Array.isArray(giveaway.winnerIds) ? giveaway.winnerIds : [];
         const hasWinners = winnerIds.length > 0;
         const wasEnded = giveaway.ended === true || giveaway.isEnded === true || hasWinners;
 
         const winnerStatusMsg = hasWinners
-            ? `This giveaway already had ${winnerIds.length} winner(s) selected.`
+            ? `Ya se habían seleccionado ${winnerIds.length} ganadores para este sorteo.`
             : wasEnded
-                ? 'This giveaway was ended with no valid winners.'
-                : 'No winner was picked before deletion.';
+                ? 'El sorteo finalizó sin ganadores válidos.'
+                : 'No se seleccionaron ganadores antes de eliminar el sorteo.';
 
         logger.info(`Giveaway deleted: ${messageId} in ${channelName}`);
 
@@ -155,17 +155,17 @@ export default {
                 guildId: interaction.guildId,
                 eventType: EVENT_TYPES.GIVEAWAY_DELETE,
                 data: {
-                    description: `Giveaway deleted: ${giveaway.prize}`,
+                    description: `Sorteo eliminado: ${giveaway.prize}`,
                     channelId: giveaway.channelId,
                     userId: interaction.user.id,
                     fields: [
                         {
-                            name: 'Prize',
-                            value: giveaway.prize || 'Unknown',
+                            name: 'premios',
+                            value: giveaway.prize || 'Desconocido',
                             inline: true
                         },
                         {
-                            name: 'Entries',
+                            name: 'participantes',
                             value: (giveaway.participants?.length || 0).toString(),
                             inline: true
                         }
@@ -179,8 +179,8 @@ export default {
         return InteractionHelper.safeReply(interaction, {
             embeds: [
                 successEmbed(
-                    "Giveaway Deleted",
-                    `Successfully deleted the giveaway for **${giveaway.prize}** ${statusMsg}. ${winnerStatusMsg}`,
+                    "Sorteo eliminado",
+                    `Se eliminó el sorteo de **${giveaway.prize}** ${statusMsg}. ${winnerStatusMsg}`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,

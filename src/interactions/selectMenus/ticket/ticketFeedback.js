@@ -5,26 +5,26 @@ import { getColor } from '../../../config/bot.js';
 import { logTicketFeedback } from '../../../utils/ticket/ticketLogging.js';
 
 const STAR_LABELS = {
-    '1': '⭐ 1 — Poor',
-    '2': '⭐ 2 — Below Average',
-    '3': '⭐ 3 — Average',
-    '4': '⭐ 4 — Good',
-    '5': '⭐ 5 — Excellent',
+    '1': '1 — Muy mala',
+    '2': '2 — Mala',
+    '3': '3 — Regular',
+    '4': '4 — Buena',
+    '5': '5 — Excelente',
 };
 
 export default {
     name: 'ticket_feedback',
 
     async execute(interaction, client, args) {
-        
+
         const [guildId, channelId] = args;
 
         if (!guildId || !channelId) {
             await interaction.update({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('⚠️ Invalid Feedback Link')
-                        .setDescription('This feedback link appears to be malformed.')
+                        .setTitle('Enlace de comentarios no válido')
+                        .setDescription('Este enlace de comentarios parece tener un formato incorrecto.')
                         .setColor(getColor('error')),
                 ],
                 components: [],
@@ -43,8 +43,8 @@ export default {
             await interaction.update({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('⚠️ Ticket Not Found')
-                        .setDescription('Could not find the ticket associated with this survey.')
+                        .setTitle('Boleto no encontrado')
+                        .setDescription('No se encontró el ticket asociado a esta encuesta.')
                         .setColor(getColor('error')),
                 ],
                 components: [],
@@ -56,8 +56,8 @@ export default {
             await interaction.reply({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('❌ Not Allowed')
-                        .setDescription('Only the ticket creator can submit feedback for this ticket.')
+                        .setTitle('No permitido')
+                        .setDescription('Solo el creador del ticket puede enviar comentarios para este ticket.')
                         .setColor(getColor('error')),
                 ],
                 ephemeral: true,
@@ -69,8 +69,8 @@ export default {
             await interaction.update({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('✅ Already Submitted')
-                        .setDescription(`You already rated this ticket **${STAR_LABELS[String(ticketData.feedback.rating)]}**.\nThank you for your feedback!`)
+                        .setTitle('Ya enviado')
+                        .setDescription(`Ya calificaste este ticket **${STAR_LABELS[String(ticketData.feedback.rating)]}**.\\n¡Gracias por tus comentarios!`)
                         .setColor(getColor('success')),
                 ],
                 components: [],
@@ -105,10 +105,10 @@ export default {
         }
 
         const thankYouEmbed = new EmbedBuilder()
-            .setTitle('✅ Thanks for your feedback!')
-            .setDescription(`You rated your support experience **${ratingLabel}**.\n\nYour feedback has been recorded and helps us improve!`)
+            .setTitle('¡Gracias por tus comentarios!')
+            .setDescription(`Calificaste tu experiencia de soporte como **${ratingLabel}**.\\n\\n¡Tus comentarios se han registrado y nos ayudan a mejorar!`)
             .setColor(getColor('success'))
-            .setFooter({ text: 'Thank you for using our support system.' })
+            .setFooter({ text: 'Gracias por utilizar nuestro sistema de soporte.' })
             .setTimestamp();
 
         await interaction.update({

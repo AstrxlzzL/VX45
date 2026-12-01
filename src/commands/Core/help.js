@@ -21,55 +21,55 @@ const ALL_COMMANDS_ID = "help-all-commands";
 const BUG_REPORT_BUTTON_ID = "help-bug-report";
 const HELP_MENU_TIMEOUT_MS = 5 * 60 * 1000;
 
-const CATEGORY_ICONS = {
-    Core: "ℹ️",
-    Moderation: "🛡️",
-    Economy: "💰",
-    Music: "🎵",
-    Fun: "🎮",
-    Leveling: "📊",
-    Utility: "🔧",
-    Ticket: "🎫",
-    Welcome: "👋",
-    Giveaway: "🎉",
-    Counter: "🔢",
-    Tools: "🛠️",
-    Search: "🔍",
-    "Reaction Roles": "🎭",
-    Community: "👥",
-    Birthday: "🎂",
-    "Join To Create": "🔌",
-    Verification: "✅",
+const CATEGORY_NAMES = {
+    Birthday: "Cumpleaños",
+    Community: "Comunidad",
+    Core: "General",
+    Counter: "Contadores",
+    Economy: "Economía",
+    Fun: "Diversión",
+    Giveaway: "Sorteos",
+    JoinToCreate: "Canales temporales",
+    Leveling: "Niveles",
+    Logging: "Registros",
+    Moderation: "Moderación",
+    Music: "Música",
+    Reaction_roles: "Roles por reacción",
+    Search: "Búsqueda",
+    ServerStats: "Estadísticas del servidor",
+    Ticket: "Tickets",
+    Tools: "Herramientas",
+    Utility: "Utilidades",
+Verification: "Verificación",
+Welcome: "Bienvenida",
 };
-
-function formatCategoryName(rawCategory) {
-    return rawCategory
+    function formatCategoryName(rawCategory) {
+        return rawCategory
         .replace(/_/g, '')
         .replace(/([a-z])([A-Z])/g, '$1 $2')
-        .replace(/\b\w/g, (char) => char.toUpperCase());
+.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export async function createInitialHelpMenu(client) {
+    export async function createInitialHelpMenu(client) {
     const commandsPath = path.join(__dirname, "../../commands");
-    const categoryDirs = (
-        await fs.readdir(commandsPath, { withFileTypes: true })
-    )
+        const categoryDirs = (
+    await fs.readdir(commandsPath, { withFileTypes: true })
+        )
         .filter((dirent) => dirent.isDirectory())
         .map((dirent) => dirent.name)
-        .sort();
+.sort();
 
-    const options = [
-        {
-            label: "📋 All Commands",
-            description: "Browse every available command in a single list",
-            value: ALL_COMMANDS_ID,
+        const options = [
+            {
+            label: "Todos los comandos",
+            description: "Ver todos los comandos disponibles en una lista",
+        value: ALL_COMMANDS_ID,
         },
-        ...categoryDirs.map((category) => {
-            const categoryName = formatCategoryName(category);
-            const icon = CATEGORY_ICONS[categoryName] || "🔍";
+            ...categoryDirs.map((category) => {
+            const categoryName = CATEGORY_NAMES[category] || formatCategoryName(category);
             return {
-                label: `${icon} ${categoryName}`,
-                description: `View commands in the ${categoryName} category`,
+                label: categoryName,
+                description: `Ver los comandos de la categoría ${categoryName}`,
                 value: category,
             };
         }),
@@ -77,105 +77,102 @@ export async function createInitialHelpMenu(client) {
 
     const botName = client?.user?.username || "Bot";
     const embed = createEmbed({
-        title: `📖 ${botName} Help`,
-        description: 'Set up your server, pick what to enable, then browse commands below.',
+        title: `Ayuda de ${botName}`,
+        description: 'Configura el servidor y consulta los comandos disponibles.',
         color: 'primary',
         thumbnail: client.user?.displayAvatarURL?.({ size: 1024 }),
         fields: [
             {
-                name: '🚀 Getting Started',
+                name: 'Inicio',
                 value: [
-                    '**1. Launch setup** — Run `/configwizard` to configure prefix, mod role, and logs.',
-                    '**2. Enable systems** — Use `/commands dashboard` to turn categories on or off.',                    '**3. Browse commands** — Use the menu below to view categories and commands.',
+                    '1. Ejecuta /configwizard para configurar el prefijo, el rol de moderación y los registros.',
+                    '2. Usa /commands dashboard para activar o desactivar categorías.',
+                '3. Usa el menú para consultar las categorías y sus comandos.',
                 ].join('\n'),
-                inline: false,
+            inline: false,
             },
-            {
-                name: 'ℹ️ How It Works',
-                value: [
-                    '• Dashboard commands manage each feature visually',
-                    '• Settings are saved per server',
-                    '• Slash commands and prefixes both work once enabled',
+                {
+                name: 'Funcionamiento',
+                    value: [
+                    'Los paneles permiten administrar cada función.',
+                    'La configuración se guarda por servidor.',
+                'Los comandos de barra y de prefijo funcionan cuando están activados.',
                 ].join('\n'),
-                inline: false,
+            inline: false,
             },
-            {
+                {
                 name: '\u200B',
-                value: `-# ${botName} is [open source](https://youtu.be/1jCZX8s3bJE?si=NPOYx-vxVE1I5vJK)`,
-                inline: false,
-            },
-        ],
-    });
-
-    embed.setFooter({ 
-        text: "Made with ❤️" 
-    });
+                value: `-# [Código fuente de ${botName}](https://youtu.be/1jCZX8s3bJE?si=NPOYx-vxVE1I5vJK)`,
+            inline: false,
+        },
+    ],
+});
     embed.setTimestamp();
 
     const bugReportButton = new ButtonBuilder()
-        .setCustomId(BUG_REPORT_BUTTON_ID)
-        .setLabel("Report Bug")
-        .setStyle(ButtonStyle.Danger);
+    .setCustomId(BUG_REPORT_BUTTON_ID)
+.setLabel("Informar error")
+    .setStyle(ButtonStyle.Danger);
 
-    const supportButton = new ButtonBuilder()
-        .setLabel("Support Server")
-        .setURL("https://discord.gg/QnWNz2dKCE")
-        .setStyle(ButtonStyle.Link);
+        const supportButton = new ButtonBuilder()
+        .setLabel("Servidor de soporte")
+.setURL("https://discord.gg/QnWNz2dKCE")
+    .setStyle(ButtonStyle.Link);
 
-    const selectRow = createSelectMenu(
+        const selectRow = createSelectMenu(
         CATEGORY_SELECT_ID,
-        "Select to view the commands",
-        options,
-    );
+"Selecciona una categoría para ver sus comandos",
+    options,
+        );
 
-    const buttonRow = new ActionRowBuilder().addComponents([
-        bugReportButton,
-        supportButton,
+        const buttonRow = new ActionRowBuilder().addComponents([
+    bugReportButton,
+supportButton,
     ]);
 
-    return {
-        embeds: [embed],
-        components: [buttonRow, selectRow],
+        return {
+    embeds: [embed],
+components: [buttonRow, selectRow],
     };
-}
+        }
 
-export default {
-    slashOnly: true,
-    data: new SlashCommandBuilder()
-        .setName("help")
-        .setDescription("Displays the help menu with all available commands"),
+    export default {
+slashOnly: true,
+data: new SlashCommandBuilder()
+.setName("help")
+    .setDescription("Muestra el menú de ayuda y los comandos disponibles"),
 
-    async execute(interaction, guildConfig, client) {
-        
-        const { MessageFlags } = await import('discord.js');
-        await InteractionHelper.safeDefer(interaction);
-        
+        async execute(interaction, guildConfig, client) {
+
+const { MessageFlags } = await import('discord.js');
+    await InteractionHelper.safeDefer(interaction);
+
         const { embeds, components } = await createInitialHelpMenu(client);
 
         await InteractionHelper.safeEditReply(interaction, {
-            embeds,
-            components,
+        embeds,
+components,
         });
 
-        setTimeout(async () => {
-            try {
-                if (!InteractionHelper.isInteractionValid(interaction)) {
-                    return;
-                }
-
-                const closedEmbed = createEmbed({
-                    title: "Help menu closed",
-                    description: "Help menu has been closed, use /help again.",
-                    color: "secondary",
-                });
-
-                await InteractionHelper.safeEditReply(interaction, {
-                    embeds: [closedEmbed],
-                    components: [],
-                });
-            } catch (error) {
-                logger.debug('Help menu close edit failed (interaction may have expired):', error?.message);
+            setTimeout(async () => {
+        try {
+if (!InteractionHelper.isInteractionValid(interaction)) {
+        return;
             }
-        }, HELP_MENU_TIMEOUT_MS);
-    },
-};
+
+                    const closedEmbed = createEmbed({
+                title: "Menú de ayuda cerrado",
+description: "El menú de ayuda se cerró. Usa /help para abrirlo de nuevo.",
+                color: "secondary",
+                    });
+
+                    await InteractionHelper.safeEditReply(interaction, {
+                embeds: [closedEmbed],
+components: [],
+                });
+                    } catch (error) {
+                    logger.debug('Help menu close edit failed (interaction may have expired):', error?.message);
+                }
+            }, HELP_MENU_TIMEOUT_MS);
+                },
+            };

@@ -28,7 +28,7 @@ class ApplicationService {
     static validateApplicationSubmission(data) {
         if (!data.guildId || !data.userId || !data.roleId) {
             throw createError(
-                'Missing required fields for application submission',
+                'Faltan campos obligatorios para el envío de la solicitud',
                 ErrorTypes.VALIDATION,
                 'Invalid application data. Please try again.',
                 { data }
@@ -37,7 +37,7 @@ class ApplicationService {
 
         if (!data.answers || !Array.isArray(data.answers) || data.answers.length === 0) {
             throw createError(
-                'Application must have answers',
+                'La aplicación debe tener respuestas.',
                 ErrorTypes.VALIDATION,
                 'You must answer all application questions.',
                 { data }
@@ -50,7 +50,7 @@ class ApplicationService {
 
             if (!sanitizedQuestion || !sanitizedAnswer) {
                 throw createError(
-                    'Invalid answer format',
+                    'Formato de respuesta no válido',
                     ErrorTypes.VALIDATION,
                     'All questions must have answers.',
                     { answer }
@@ -59,7 +59,7 @@ class ApplicationService {
 
             if (sanitizedAnswer.length > 1000) {
                 throw createError(
-                    'Answer too long',
+                    'Respondido demasiado tiempo',
                     ErrorTypes.VALIDATION,
                     'Each answer must be less than 1000 characters.',
                     { length: sanitizedAnswer.length }
@@ -68,7 +68,7 @@ class ApplicationService {
 
             if (sanitizedAnswer.trim().length < 10) {
                 throw createError(
-                    'Answer too short',
+                    'Respuesta demasiado corta',
                     ErrorTypes.VALIDATION,
                     'Please provide meaningful answers (at least 10 characters).',
                     { length: sanitizedAnswer.length }
@@ -87,7 +87,7 @@ class ApplicationService {
         if (lastSubmit && now - lastSubmit < APPLICATION_SUBMIT_COOLDOWN) {
             const remainingTime = Math.ceil((APPLICATION_SUBMIT_COOLDOWN - (now - lastSubmit)) / 1000);
             throw createError(
-                'Application submission on cooldown',
+                'Envío de solicitud en tiempo de reutilización',
                 ErrorTypes.RATE_LIMIT,
                 `Please wait ${Math.ceil(remainingTime / 60)} minute(s) before submitting another application.`,
                 { remainingTime, userId }
@@ -100,15 +100,15 @@ class ApplicationService {
 
     static async checkManagerPermission(client, guildId, member) {
         const settings = await getApplicationSettings(client, guildId);
-        
-        const isManager = 
+
+        const isManager =
             member.permissions.has(PermissionFlagsBits.ManageGuild) ||
-            (settings.managerRoles && 
+            (settings.managerRoles &&
              settings.managerRoles.some(roleId => member.roles.cache.has(roleId)));
 
         if (!isManager) {
             throw createError(
-                'User lacks permission to manage applications',
+                'El usuario no tiene permiso para administrar aplicaciones',
                 ErrorTypes.PERMISSION,
                 'You do not have permission to manage applications.',
                 { userId: member.id, guildId }
@@ -120,7 +120,7 @@ class ApplicationService {
 
     static async submitApplication(client, data) {
         try {
-            
+
             this.validateApplicationSubmission(data);
 
             this.checkApplicationCooldown(data.userId);
@@ -128,7 +128,7 @@ class ApplicationService {
             const settings = await getApplicationSettings(client, data.guildId);
             if (!settings.enabled) {
                 throw createError(
-                    'Applications are disabled',
+                    'Las aplicaciones están deshabilitadas',
                     ErrorTypes.CONFIGURATION,
                     'Applications are currently disabled in this server.',
                     { guildId: data.guildId }
@@ -140,7 +140,7 @@ class ApplicationService {
 
             if (pendingApp) {
                 throw createError(
-                    'User already has pending application',
+                    'El usuario ya tiene solicitud pendiente',
                     ErrorTypes.VALIDATION,
                     'You already have a pending application. Please wait for it to be reviewed.',
                     { userId: data.userId, pendingAppId: pendingApp.id }
@@ -183,7 +183,7 @@ class ApplicationService {
 
             if (!['approve', 'deny'].includes(action)) {
                 throw createError(
-                    'Invalid review action',
+                    'Acción de revisión no válida',
                     ErrorTypes.VALIDATION,
                     'Review action must be either approve or deny.',
                     { action }
@@ -193,7 +193,7 @@ class ApplicationService {
             const application = await getApplication(client, guildId, applicationId);
             if (!application) {
                 throw createError(
-                    'Application not found',
+                    'Aplicación no encontrada',
                     ErrorTypes.CONFIGURATION,
                     'The application you are trying to review does not exist.',
                     { applicationId, guildId }
@@ -202,7 +202,7 @@ class ApplicationService {
 
             if (application.status !== 'pending') {
                 throw createError(
-                    'Application already processed',
+                    'Solicitud ya procesada',
                     ErrorTypes.VALIDATION,
                     'This application has already been reviewed.',
                     { applicationId, status: application.status }
@@ -210,7 +210,7 @@ class ApplicationService {
             }
 
             const status = action === 'approve' ? 'approved' : 'denied';
-            const sanitizedReason = reason ? reason.trim().substring(0, 500) : 'No reason provided.';
+            const sanitizedReason = reason ? reason.trim().substring(0, 500) : 'Sin motivo indicado.';
 
             const updatedApplication = await updateApplication(client, guildId, applicationId, {
                 status,
@@ -258,7 +258,7 @@ class ApplicationService {
                 stack: error.stack
             });
             throw createError(
-                'Failed to retrieve applications',
+                'No se pudieron recuperar las aplicaciones',
                 ErrorTypes.DATABASE,
                 'An error occurred while retrieving applications.',
                 { guildId, filters }
@@ -268,10 +268,10 @@ class ApplicationService {
 
     static async updateSettings(client, guildId, updates) {
         try {
-            
+
             if (updates.logChannelId && typeof updates.logChannelId !== 'string') {
                 throw createError(
-                    'Invalid log channel ID',
+                    'ID de canal de registro no válido',
                     ErrorTypes.VALIDATION,
                     'Invalid channel ID provided.',
                     { logChannelId: updates.logChannelId }
@@ -280,7 +280,7 @@ class ApplicationService {
 
             if (updates.managerRoles && !Array.isArray(updates.managerRoles)) {
                 throw createError(
-                    'Invalid manager roles format',
+                    'Formato de roles de administrador no válido',
                     ErrorTypes.VALIDATION,
                     'Manager roles must be an array.',
                     { managerRoles: updates.managerRoles }
@@ -290,14 +290,14 @@ class ApplicationService {
             if (updates.questions) {
                 if (!Array.isArray(updates.questions) || updates.questions.length === 0) {
                     throw createError(
-                        'Invalid questions format',
+                        'Formato de preguntas no válido',
                         ErrorTypes.VALIDATION,
                         'Questions must be a non-empty array.',
                         { questions: updates.questions }
                     );
                 }
 
-                updates.questions = updates.questions.map(q => 
+                updates.questions = updates.questions.map(q =>
                     typeof q === 'string' ? q.trim().substring(0, 100) : q
                 );
             }
@@ -331,7 +331,7 @@ class ApplicationService {
             if (action === 'add') {
                 if (!roleId) {
                     throw createError(
-                        'Missing role ID',
+                        'Falta ID de rol',
                         ErrorTypes.VALIDATION,
                         'You must specify a role to add.',
                         { action }
@@ -340,7 +340,7 @@ class ApplicationService {
 
                 if (currentRoles.some(appRole => appRole.roleId === roleId)) {
                     throw createError(
-                        'Role already configured',
+                        'Rol ya configurado',
                         ErrorTypes.VALIDATION,
                         'This role is already configured for applications.',
                         { roleId }
@@ -362,7 +362,7 @@ class ApplicationService {
             } else if (action === 'remove') {
                 if (!roleId) {
                     throw createError(
-                        'Missing role ID',
+                        'Falta ID de rol',
                         ErrorTypes.VALIDATION,
                         'You must specify a role to remove.',
                         { action }
@@ -372,7 +372,7 @@ class ApplicationService {
                 const roleIndex = currentRoles.findIndex(appRole => appRole.roleId === roleId);
                 if (roleIndex === -1) {
                     throw createError(
-                        'Role not configured',
+                        'Rol no configurado',
                         ErrorTypes.VALIDATION,
                         'This role is not configured for applications.',
                         { roleId }
@@ -419,7 +419,7 @@ class ApplicationService {
                 stack: error.stack
             });
             throw createError(
-                'Failed to retrieve your applications',
+                'No se pudieron recuperar sus aplicaciones',
                 ErrorTypes.DATABASE,
                 'An error occurred while retrieving your applications.',
                 { guildId, userId }
@@ -433,7 +433,7 @@ class ApplicationService {
 
             if (!application) {
                 throw createError(
-                    'Application not found',
+                    'Aplicación no encontrada',
                     ErrorTypes.CONFIGURATION,
                     'The application you are looking for does not exist.',
                     { applicationId, guildId }

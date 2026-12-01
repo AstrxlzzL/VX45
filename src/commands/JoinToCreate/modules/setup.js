@@ -15,7 +15,7 @@ export default {
 
         try {
             const triggerChannel = await interaction.guild.channels.create({
-                name: 'Join to Create',
+                name: 'Únete para crear',
                 type: ChannelType.GuildVoice,
                 parent: category?.id,
                 userLimit: userLimit,
@@ -36,8 +36,8 @@ export default {
             });
 
             const embed = successEmbed(
-                '✅ Join to Create Setup Complete',
-                `Created trigger channel: ${triggerChannel}\n\n` +
+                'Únase para crear la configuración completa',
+                `Canal de activación creado: ${triggerChannel}\\n\\n` +
                 `**Settings:**\n` +
                 `• Temporary Channel Name Template: \`${nameTemplate}\`\n` +
                 `• User Limit: ${userLimit === 0 ? 'No limit' : userLimit + ' users'}\n` +
@@ -54,7 +54,7 @@ export default {
                 }
             } catch (responseError) {
                 logger.error('Error responding to interaction:', responseError);
-                
+
                 try {
                     if (!interaction.replied) {
                         await InteractionHelper.safeReply(interaction, { embeds: [embed], flags: MessageFlags.Ephemeral });

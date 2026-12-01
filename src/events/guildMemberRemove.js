@@ -11,16 +11,16 @@ import { logger } from '../utils/logger.js';
 export default {
   name: Events.GuildMemberRemove,
   once: false,
-  
+
   async execute(member) {
     try {
         const { guild, user } = member;
-        
+
         const welcomeConfig = await getWelcomeConfig(member.client, guild.id);
-        
+
         const goodbyeChannelId = welcomeConfig?.goodbyeChannelId;
 
-        if (welcomeConfig?.goodbyeEnabled && goodbyeChannelId) {
+        if (welcomeConfig?.goodbyeHabilitado && goodbyeChannelId) {
             const channel = guild.channels.cache.get(goodbyeChannelId);
             if (channel?.isTextBased?.()) {
                 const me = guild.members.me;
@@ -57,8 +57,8 @@ export default {
                         .setColor(welcomeConfig.leaveEmbed?.color || getColor('error'))
                         .setThumbnail(user.displayAvatarURL())
                         .addFields(
-                            { name: 'User', value: `${user.tag} (${user.id})`, inline: true },
-                            { name: 'Member Count', value: guild.memberCount.toString(), inline: true }
+                            { name: 'Usuario', value: `${user.tag} (${user.id})`, inline: true },
+                            { name: 'Recuento de miembros', value: guild.memberCount.toString(), inline: true }
                         )
                         .setTimestamp()
                         .setFooter({ text: embedFooter });
@@ -84,12 +84,12 @@ export default {
                 guildId: guild.id,
                 eventType: EVENT_TYPES.MEMBER_LEAVE,
                 data: {
-                    title: 'User left',
+                    title: 'Usuario abandonado',
                     lines: [
                         `**User:** ${user.toString()} (${user.tag})`,
                         `**ID:** \`${user.id}\``,
                         `**Joined:** <t:${Math.floor((member.joinedTimestamp || Date.now()) / 1000)}:R>`,
-                        `**Members:** ${guild.memberCount}`,
+                        `**Miembros:** ${guild.memberCount}`,
                     ],
                     quoted: false,
                     thumbnail: user.displayAvatarURL({ dynamic: true }),
@@ -143,7 +143,7 @@ export default {
         } catch (error) {
             logger.debug('Error handling leveling data on member leave:', error);
         }
-        
+
     } catch (error) {
         logger.error('Error in guildMemberRemove event:', error);
     }

@@ -102,45 +102,7 @@ const EVENT_COLORS = {
   'report.file': 0xED4245,
 };
 
-const EVENT_ICONS = {
-  'moderation.ban': '🔨',
-  'moderation.kick': '👢',
-  'moderation.mute': '🔇',
-  'moderation.warn': '⚠️',
-  'moderation.purge': '🗑️',
-  'moderation.timeout': '⏳',
-  'moderation.untimeout': '✅',
-  'moderation.unban': '🔓',
-  'moderation.lock': '🔒',
-  'moderation.unlock': '🔓',
-  'moderation.dm': '✉️',
-  'moderation.config': '⚙️',
-  'leveling.levelup': '📈',
-  'leveling.milestone': '🏆',
-  'message.delete': '❌',
-  'message.edit': '✏️',
-  'message.bulkdelete': '🗑️',
-  'role.create': '➕',
-  'role.delete': '➖',
-  'role.update': '🔄',
-  'member.join': '👋',
-  'member.leave': '👋',
-  'member.namechange': '🏷️',
-  'reactionrole.add': '✅',
-  'reactionrole.remove': '❌',
-  'reactionrole.create': '🎭',
-  'reactionrole.delete': '🗑️',
-  'reactionrole.update': '🔄',
-  'giveaway.create': '🎁',
-  'giveaway.winner': '🎉',
-  'giveaway.reroll': '🔄',
-  'giveaway.delete': '🗑️',
-  'counter.update': '📊',
-  'counter.config': '⚙️',
-  'application.submit': '📝',
-  'application.review': '📋',
-  'report.file': '🚨',
-};
+const EVENT_ICONS = {};
 
 const CATEGORY_DESTINATION = {
   application: 'applications',
@@ -162,7 +124,7 @@ export function getIgnoreList(config) {
   return config?.logging?.ignore ?? config?.logIgnore ?? { users: [], channels: [] };
 }
 
-export function isEventEnabled(config, eventType) {
+export function isEventHabilitado(config, eventType) {
   if (!config?.logging?.enabled) {
     return false;
   }
@@ -223,7 +185,7 @@ export async function logEvent({
       return null;
     }
 
-    if (!isEventEnabled(config, eventType)) {
+    if (!isEventHabilitado(config, eventType)) {
       return null;
     }
 
@@ -267,8 +229,7 @@ export async function logEvent({
 
 function createLogEmbed(guild, eventType, data) {
   const color = data.color ?? EVENT_COLORS[eventType] ?? 0x0099ff;
-  const icon = EVENT_ICONS[eventType] || '📌';
-  const title = data.title || `${icon} ${formatEventType(eventType)}`;
+  const title = data.title || formatEventType(eventType);
 
   const inlineFields = [];
   let description = data.description || '';
@@ -283,8 +244,8 @@ function createLogEmbed(guild, eventType, data) {
 
     if (data.fields?.length) {
       const { before, after } = splitComparisonFields(data.fields);
-      if (before !== null) inlineFields.push({ name: 'Before', value: before, inline: true });
-      if (after !== null) inlineFields.push({ name: 'After', value: after, inline: true });
+      if (before !== null) inlineFields.push({ name: 'Antes', value: before, inline: true });
+      if (after !== null) inlineFields.push({ name: 'Después', value: after, inline: true });
     }
   } else if (data.fields?.length) {
     const { before, after, rest } = splitComparisonFields(data.fields);
@@ -298,10 +259,10 @@ function createLogEmbed(guild, eventType, data) {
       });
 
       if (before !== null) {
-        inlineFields.push({ name: 'Before', value: before, inline: true });
+        inlineFields.push({ name: 'Antes', value: before, inline: true });
       }
       if (after !== null) {
-        inlineFields.push({ name: 'After', value: after, inline: true });
+        inlineFields.push({ name: 'Después', value: after, inline: true });
       }
     } else {
       description = buildLogDescription({
@@ -421,7 +382,7 @@ export async function setLoggingChannel(client, guildId, channelId) {
   return setLogChannel(client, guildId, 'audit', channelId);
 }
 
-export async function setLoggingEnabled(client, guildId, enabled) {
+export async function setLoggingHabilitado(client, guildId, enabled) {
   try {
     const config = await getGuildConfig(client, guildId);
     const logging = { ...config.logging, enabled };

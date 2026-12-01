@@ -129,11 +129,11 @@ export function formatChannelName(template, variables) {
             if (value === null || value === undefined) {
                 sanitized[key] = 'Unknown';
             } else {
-                
+
                 sanitized[key] = String(value)
                     .normalize('NFKC')
                     .replace(CONTROL_AND_INVISIBLE_CHARS_REGEX, '')
-                    .replace(/[@#:`\n\r\t]/g, '') 
+                    .replace(/[@#:`\n\r\t]/g, '')
                     .trim()
                     .substring(0, CHANNEL_VARIABLE_MAX_LENGTH);
             }
@@ -158,7 +158,7 @@ export function formatChannelName(template, variables) {
         formatted = formatted
             .normalize('NFKC')
             .replace(CONTROL_AND_INVISIBLE_CHARS_REGEX, '')
-            .replace(/[@#:`\n\r\t]/g, '') 
+            .replace(/[@#:`\n\r\t]/g, '')
             .replace(/\s+/g, ' ')
             .trim();
 
@@ -199,7 +199,7 @@ export async function initializeJoinToCreate(client, guildId, channelId, options
             validateChannelNameTemplate(options.nameTemplate);
         }
         if (options.bitrate) {
-            validateBitrate(options.bitrate / 1000); 
+            validateBitrate(options.bitrate / 1000);
         }
         if (options.userLimit !== undefined) {
             validateUserLimit(options.userLimit);
@@ -466,7 +466,7 @@ export async function logConfigurationChange(client, guildId, userId, action, de
             guildId,
             eventType: EVENT_TYPES.COUNTER_CONFIG,
             data: {
-                title: 'Join to Create Updated',
+                title: 'Unirse para crear actualizado',
                 lines: [
                     formatLogLine('Action', action),
                     formatLogLine('Details', typeof details === 'string' ? details : JSON.stringify(details)),

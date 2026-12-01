@@ -14,8 +14,8 @@ import { InteractionHelper } from '../../../utils/interactionHelper.js';
 import { logger } from '../../../utils/logger.js';
 
 import { replyUserError, ErrorTypes } from '../../../utils/errorHandler.js';
-export function getCategoryStatus(enabledEvents, category, auditEnabled) {
-  if (!auditEnabled) return false;
+export function getCategoryStatus(enabledEvents, category, auditHabilitado) {
+  if (!auditHabilitado) return false;
   const events = enabledEvents || {};
   if (events[`${category}.*`] === false) return false;
   const categoryEvents = EVENT_TYPES_BY_CATEGORY[category] || [];
@@ -29,9 +29,9 @@ async function formatChannelMention(guild, id) {
   return channel ? channel.toString() : `⚠️ Missing (${id})`;
 }
 
-function countEnabledCategories(enabledEvents, auditEnabled) {
+function countHabilitadoCategories(enabledEvents, auditHabilitado) {
   const enabled = DASHBOARD_CATEGORIES.filter((key) =>
-    getCategoryStatus(enabledEvents, key, auditEnabled),
+    getCategoryStatus(enabledEvents, key, auditHabilitado),
   ).length;
   return { enabled, total: DASHBOARD_CATEGORIES.length };
 }
@@ -40,7 +40,7 @@ export async function buildLoggingDashboardView(interaction, client) {
   const guildConfig = await getGuildConfig(client, interaction.guildId);
   const loggingStatus = await getLoggingStatus(client, interaction.guildId);
 
-  const auditEnabled = Boolean(loggingStatus.enabled);
+  const auditHabilitado = Boolean(loggingStatus.enabled);
   const channels = loggingStatus.channels || {};
 
   const auditChannel = await formatChannelMention(interaction.guild, channels.audit);
@@ -50,30 +50,30 @@ export async function buildLoggingDashboardView(interaction, client) {
   const transcriptChannel = await formatChannelMention(interaction.guild, guildConfig.ticketTranscriptChannelId);
 
   const ignore = loggingStatus.ignore || { users: [], channels: [] };
-  const { enabled: enabledCount, total } = countEnabledCategories(loggingStatus.enabledEvents, auditEnabled);
+  const { enabled: enabledCount, total } = countHabilitadoCategories(loggingStatus.enabledEvents, auditHabilitado);
 
   const embed = new EmbedBuilder()
-    .setTitle('📝 Logging Dashboard')
-    .setDescription(`Manage server logging for **${interaction.guild.name}**. Use the menu below to configure channels, categories, and filters.`)
-    .setColor(auditEnabled ? getColor('success') : getColor('warning'))
+    .setTitle('panel de registro')
+    .setDescription(`Administre el registro del servidor para **${interaction.guild.name}**. Utilice el menú a continuación para configurar canales, categorías y filtros.`)
+    .setColor(auditHabilitado ? getColor('success') : getColor('warning'))
     .addFields(
       {
-        name: 'Logging Status',
-        value: auditEnabled ? '✅ Enabled' : '❌ Disabled',
+        name: 'estado de registro',
+        value: auditHabilitado ? '✅ Habilitado' : '❌ Deshabilitado',
         inline: true,
       },
       {
-        name: 'Event Categories',
-        value: auditEnabled ? `${enabledCount}/${total} enabled` : '`Logging disabled`',
+        name: 'Categorías de eventos',
+        value: auditHabilitado ? `${enabledCount}/${total} enabled` : '`Registro deshabilitado`',
         inline: true,
       },
       {
-        name: 'Ignore Filters',
+        name: 'Ignorar filtros',
         value: `${ignore.users?.length || 0} users · ${ignore.channels?.length || 0} channels`,
         inline: true,
       },
       {
-        name: 'Log Channels',
+        name: 'canales de registro',
         value: [
           `**Audit:** ${auditChannel}`,
           `**Applications:** ${applicationsChannel}`,
@@ -82,7 +82,7 @@ export async function buildLoggingDashboardView(interaction, client) {
         inline: false,
       },
       {
-        name: 'Ticket Channels (read-only)',
+        name: 'Canales de entradas (lectura en solitario)',
         value: [
           `**Ticket Logs:** ${lifecycleChannel}`,
           `**Transcripts:** ${transcriptChannel}`,
@@ -90,36 +90,36 @@ export async function buildLoggingDashboardView(interaction, client) {
         inline: false,
       },
     )
-    .setFooter({ text: 'Ticket channels: configure via /ticket dashboard' })
+    .setFooter({ text: 'Canales de tickets: configurar a través del panel /ticket' })
     .setTimestamp();
 
-  const components = createLoggingDashboardComponents(loggingStatus.enabledEvents, auditEnabled);
+  const components = createLoggingDashboardComponents(loggingStatus.enabledEvents, auditHabilitado);
   return { embed, components };
 }
 
 export async function buildLoggingCategoriesView(interaction, client) {
   const loggingStatus = await getLoggingStatus(client, interaction.guildId);
-  const auditEnabled = Boolean(loggingStatus.enabled);
+  const auditHabilitado = Boolean(loggingStatus.enabled);
 
   const categoryLines = DASHBOARD_CATEGORIES.map((key) => {
-    const on = getCategoryStatus(loggingStatus.enabledEvents, key, auditEnabled);
+    const on = getCategoryStatus(loggingStatus.enabledEvents, key, auditHabilitado);
     const label = DASHBOARD_CATEGORY_LABELS[key] || key;
     return `${on ? '✅' : '❌'} ${label}`;
   }).join('\n');
 
   const embed = new EmbedBuilder()
-    .setTitle('📋 Event Categories')
+    .setTitle('Categorías de eventos')
     .setDescription(
-      auditEnabled
+      auditHabilitado
         ? 'Toggle which types of events are logged to your audit channel.'
         : '⚠️ Logging is disabled. Enable it from the main dashboard to send logs.',
     )
     .setColor(getColor('info'))
-    .addFields({ name: 'Category Status', value: categoryLines, inline: false })
-    .setFooter({ text: 'Green = logging on · Red = logging off' })
+    .addFields({ name: 'Estado de la categoría', value: categoryLines, inline: false })
+    .setFooter({ text: 'Verde = iniciar sesión · Rojo = cerrar sesión' })
     .setTimestamp();
 
-  const components = createLoggingCategoryViewComponents(loggingStatus.enabledEvents, auditEnabled);
+  const components = createLoggingCategoryViewComponents(loggingStatus.enabledEvents, auditHabilitado);
   return { embed, components };
 }
 
@@ -136,14 +136,14 @@ export async function buildLoggingFilterView(interaction, client) {
     : '*No ignored channels*';
 
   const embed = new EmbedBuilder()
-    .setTitle('🔇 Log Ignore Filters')
-    .setDescription('Users and channels on this list will be skipped when sending audit logs.')
+    .setTitle('Registrador ignorar filtros')
+    .setDescription('Los usuarios y canales de esta lista se omitirán al enviar registros de auditoría.')
     .setColor(getColor('info'))
     .addFields(
-      { name: 'Ignored Users', value: userLines.slice(0, 1024), inline: false },
-      { name: 'Ignored Channels', value: channelLines.slice(0, 1024), inline: false },
+      { name: 'Usuarios ignorados', value: userLines.slice(0, 1024), inline: false },
+      { name: 'canales ignorados', value: channelLines.slice(0, 1024), inline: false },
     )
-    .setFooter({ text: 'Use the buttons below to add or remove filters' })
+    .setFooter({ text: 'Utilice los botones a continuación para agregar o eliminar filtros' })
     .setTimestamp();
 
   const components = createLoggingFilterComponents();
@@ -180,7 +180,7 @@ export default {
   async execute(interaction, config, client) {
     try {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
-        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need **Manage Server** permissions to view the logging dashboard.' });
+        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Necesita permisos **Administrar servidor** para ver el panel de registro.' });
       }
 
       await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
@@ -188,7 +188,7 @@ export default {
       await InteractionHelper.safeEditReply(interaction, { embeds: [embed], components });
     } catch (error) {
       logger.error('logging_dashboard error:', error);
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to load the logging dashboard.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo cargar el panel de registro.' });
     }
   },
 };

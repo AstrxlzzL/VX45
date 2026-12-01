@@ -11,19 +11,19 @@ import ticketConfig from './modules/ticket_dashboard.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("ticket")
-        .setDescription("Manages the server's ticket system.")
+        .setDescription("Gestiona el sistema de tickets del servidor.")
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("setup")
                 .setDescription(
-                    "Sets up the ticket creation panel in a specified channel.",
+                    "Configura el panel de creación de tickets en un canal específico.",
                 )
                 .addChannelOption((option) =>
                     option
 .setName("panel_channel")
                         .setDescription(
-                            "The channel where the ticket panel will be sent.",
+                            "El canal donde se enviará el panel de tickets.",
                         )
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true),
@@ -33,7 +33,7 @@ export default {
                     option
                         .setName("panel_message")
                         .setDescription(
-                            "The main message/description for the ticket panel.",
+                            "El mensaje/descripción principal del panel de tickets.",
                         )
                         .setRequired(true),
                 )
@@ -41,7 +41,7 @@ export default {
                     option
                         .setName("button_label")
                         .setDescription(
-                            "The label for the ticket creation button (default: Create Ticket)",
+                            "La etiqueta para el botón de creación de ticket (predeterminado: Crear ticket)",
                         )
                         .setRequired(false),
                 )
@@ -49,7 +49,7 @@ export default {
                     option
                         .setName("category")
                         .setDescription(
-                            "The category where new tickets will be created (optional).",
+                            "La categoría donde se crearán nuevos tickets (opcional).",
                         )
                         .addChannelTypes(ChannelType.GuildCategory)
                         .setRequired(false),
@@ -58,7 +58,7 @@ export default {
                     option
                         .setName("closed_category")
                         .setDescription(
-                            "The category where closed tickets will be moved (optional).",
+                            "La categoría donde se moverán los tickets cerrados (opcional).",
                         )
                         .addChannelTypes(ChannelType.GuildCategory)
                         .setRequired(false),
@@ -67,14 +67,14 @@ export default {
                     option
                         .setName("staff_role")
                         .setDescription(
-                            "The role that can access tickets (optional).",
+                            "El rol que puede acceder a los tickets (opcional).",
                         )
                         .setRequired(false),
                 )
                 .addIntegerOption((option) =>
                     option
                         .setName("max_tickets_per_user")
-                        .setDescription("Maximum number of tickets a user can create (default: 3)")
+                        .setDescription("Número máximo de tickets que un usuario puede crear (predeterminado: 3)")
                         .setMinValue(1)
                         .setMaxValue(10)
                         .setRequired(false),
@@ -82,14 +82,14 @@ export default {
                 .addBooleanOption((option) =>
                     option
                         .setName("dm_on_close")
-                        .setDescription("Send DM to user when their ticket is closed (default: true)")
+                        .setDescription("Enviar DM al usuario cuando su ticket esté cerrado (predeterminado: verdadero)")
                         .setRequired(false),
                 ),
         )
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("dashboard")
-                .setDescription("Open the interactive ticket system dashboard"),
+                .setDescription("Abra el panel interactivo del sistema de tickets"),
         ),
     category: "ticket",
 
@@ -109,7 +109,7 @@ export default {
                 guildId: interaction.guildId,
                 commandName: 'ticket'
             });
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the `Manage Channels` permission for this action.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Necesita el permiso "Administrar canales" para esta acción.' });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -121,7 +121,7 @@ export default {
         if (subcommand === "setup") {
             const existingConfig = await getGuildConfig(client, interaction.guildId);
             if (existingConfig?.ticketPanelChannelId) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a ticket system set up (panel in <#${existingConfig.ticketPanelChannelId}>).\n\nOnly one ticket system is supported per server. Use \`/ticket dashboard\` to edit or update the existing setup, or select **Delete System** from the dashboard to remove it and start fresh.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Este servidor ya tiene un sistema de tickets configurado (panel en <#${existingConfig.ticketPanelChannelId}>).\\n\\nSolo se admite un sistema de tickets por servidor. Utilice \\\`/ticket panel\\\` para editar o actualizar la configuración existente, o seleccione **Eliminar sistema** en el panel para eliminarlo y comenzar de nuevo.` });
             }
 
             const panelChannel =
@@ -129,15 +129,15 @@ export default {
             const categoryChannel = interaction.options.getChannel("category");
             const closedCategoryChannel = interaction.options.getChannel("closed_category");
             const staffRole = interaction.options.getRole("staff_role");
-const panelMessage = interaction.options.getString("panel_message") || "Click the button below to create a support ticket.";
+const panelMessage = interaction.options.getString("panel_message") || "Pulsa el botón de abajo para crear un ticket de soporte.";
             const buttonLabel =
                 interaction.options.getString("button_label") ||
-"Create Ticket";
+"Crear ticket";
             const maxTicketsPerUser = interaction.options.getInteger("max_tickets_per_user") || 3;
 const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
 
-            const setupEmbed = createEmbed({ 
-                title: "Support Tickets", 
+            const setupEmbed = createEmbed({
+                title: "Boletos de soporte",
 description: panelMessage,
                 color: getColor('info')
             });
@@ -147,7 +147,7 @@ description: panelMessage,
                     .setCustomId("create_ticket")
 .setLabel(buttonLabel)
                     .setStyle(ButtonStyle.Primary)
-                    .setEmoji("📩"),
+                    ,
             );
 
             try {
@@ -184,27 +184,27 @@ description: panelMessage,
                 }
 
                 let successMessage = `The ticket creation panel has been sent to ${panelChannel}.`;
-                
+
                 if (categoryChannel) {
                     successMessage += `New tickets will be created in the **${categoryChannel.name}** category.`;
                 } else {
                     successMessage += 'New tickets will be created in a new "Tickets" category.';
                 }
-                
+
                 if (closedCategoryChannel) {
                     successMessage += `Closed tickets will be moved to **${closedCategoryChannel.name}**.`;
                 }
-                
+
                 if (staffRole) {
                     successMessage += `**${staffRole.name}** role will have access to tickets.`;
                 }
-                
-                successMessage += `\n\n**Max Tickets Per User:** ${maxTicketsPerUser}\n**DM on Close:** ${dmOnClose ? 'Enabled' : 'Disabled'}`;
+
+                successMessage += `\n\n**Max Tickets Per User:** ${maxTicketsPerUser}\n**DM on Close:** ${dmOnClose ? 'Habilitado' : 'Deshabilitado'}`;
 
                 await InteractionHelper.safeEditReply(interaction, {
                     embeds: [
                         successEmbed(
-                            "Ticket Panel Set Up",
+                            "Configuración del panel de tickets",
                             successMessage,
                         ),
                     ],
@@ -224,49 +224,49 @@ description: panelMessage,
                 });
 
                 const logEmbed = createEmbed({
-                    title: "Ticket System Setup (Configuration Log)",
-                    description: `The ticket panel was set up in ${panelChannel} by ${interaction.user}.`,
+                    title: "Configuración del sistema de tickets (registro de configuración)",
+                    description: `El panel de tickets fue configurado en ${panelChannel} por ${interaction.user}.`,
                     color: getColor('warning')
                 })
                     .addFields(
                         {
-                            name: "Panel Channel",
+                            name: "Canal del panel",
                             value: panelChannel.toString(),
                             inline: true,
                         },
                         {
-                            name: "Ticket Category",
+                            name: "Categoría de entrada",
                             value: categoryChannel
                                 ? categoryChannel.toString()
                                 : "None specified.",
                             inline: true,
                         },
                         {
-                            name: "Closed Category",
+                            name: "Categoría cerrada",
                             value: closedCategoryChannel
                                 ? closedCategoryChannel.toString()
                                 : "None specified.",
                             inline: true,
                         },
                         {
-                            name: "Staff Role",
+                            name: "Rol del personal",
                             value: staffRole
                                 ? staffRole.toString()
                                 : "None specified.",
                             inline: true,
                         },
                         {
-                            name: "Max Tickets Per User",
+                            name: "Entradas máximas por usuario",
                             value: maxTicketsPerUser.toString(),
                             inline: true,
                         },
                         {
-                            name: "DM on Close",
-                            value: dmOnClose ? 'Enabled' : 'Disabled',
+                            name: "DM al cerrar",
+                            value: dmOnClose ? 'Habilitado' : 'Deshabilitado',
                             inline: true,
                         },
                         {
-                            name: "Moderator",
+                            name: "moderador",
                             value: `${interaction.user.tag} (${interaction.user.id})`,
                             inline: false,
                         },
@@ -281,7 +281,7 @@ description: panelMessage,
                     commandName: 'ticket_setup'
                 });
                 if (interaction.deferred || interaction.replied) {
-                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not send the ticket panel or save configuration. Check the bot\'s permissions (especially the ability to send messages in the target channel) and database connection.' }).catch(err => {
+                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo enviar el panel de tickets ni guardar la configuración. Verifique los permisos del bot (especialmente la capacidad de enviar mensajes en el canal de destino) y la conexión a la base de datos.' }).catch(err => {
                         logger.error('Failed to send error reply', {
                             error: err.message,
                             guildId: interaction.guildId

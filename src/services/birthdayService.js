@@ -6,35 +6,35 @@ import { logger } from '../utils/logger.js';
 import { TitanBotError, ErrorTypes } from '../utils/errorHandler.js';
 
 export function validateBirthday(month, day) {
-  
+
   if (typeof month !== 'number' || typeof day !== 'number') {
     return {
       isValid: false,
-      error: 'Month and day must be numbers'
+      error: 'El mes y el día deben ser números'
     };
   }
 
   if (month < 1 || month > 12) {
     return {
       isValid: false,
-      error: 'Month must be between 1 and 12'
+      error: 'El mes debe estar entre 1 y 12'
     };
   }
 
   if (day < 1 || day > 31) {
     return {
       isValid: false,
-      error: 'Day must be between 1 and 31'
+      error: 'El día debe estar entre 1 y 31'
     };
   }
 
   const currentYear = new Date().getFullYear();
   const date = new Date(currentYear, month - 1, day);
-  
+
   if (isNaN(date.getTime()) || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return {
       isValid: false,
-      error: 'Invalid date. Please check the month and day combination (e.g., February 29th only exists in leap years)'
+      error: 'Fecha no válida. Revisa la combinación de mes y día. El 29 de febrero solo existe en años bisiestos.'
     };
   }
 
@@ -43,7 +43,7 @@ export function validateBirthday(month, day) {
 
 export async function setBirthday(client, guildId, userId, month, day) {
   try {
-    
+
     const validation = validateBirthday(month, day);
     if (!validation.isValid) {
       logger.warn('Birthday validation failed', {
@@ -53,7 +53,7 @@ export async function setBirthday(client, guildId, userId, month, day) {
         day,
         error: validation.error
       });
-      
+
       throw new TitanBotError(
         validation.error,
         ErrorTypes.VALIDATION,
@@ -63,7 +63,7 @@ export async function setBirthday(client, guildId, userId, month, day) {
     }
 
     const success = await dbSetBirthday(client, guildId, userId, month, day);
-    
+
     if (!success) {
       throw new TitanBotError(
         'Failed to save birthday to database',
@@ -97,7 +97,7 @@ export async function setBirthday(client, guildId, userId, month, day) {
       month,
       day
     });
-    
+
     throw error;
   }
 }
@@ -106,7 +106,7 @@ export async function getUserBirthday(client, guildId, userId) {
   try {
     const birthdays = await getGuildBirthdays(client, guildId);
     const birthdayData = birthdays[userId];
-    
+
     if (!birthdayData) {
       return null;
     }
@@ -129,7 +129,7 @@ export async function getUserBirthday(client, guildId, userId) {
 export async function getAllBirthdays(client, guildId) {
   try {
     const birthdays = await getGuildBirthdays(client, guildId);
-    
+
     if (!birthdays || Object.keys(birthdays).length === 0) {
       return [];
     }
@@ -158,9 +158,9 @@ export async function getAllBirthdays(client, guildId) {
 
 export async function deleteBirthday(client, guildId, userId) {
   try {
-    
+
     const birthday = await getUserBirthday(client, guildId, userId);
-    
+
     if (!birthday) {
       return {
         status: 'not_found',
@@ -168,7 +168,7 @@ export async function deleteBirthday(client, guildId, userId) {
     }
 
     const success = await dbDeleteBirthday(client, guildId, userId);
-    
+
     if (!success) {
       throw new TitanBotError(
         'Failed to delete birthday from database',
@@ -199,25 +199,25 @@ export async function deleteBirthday(client, guildId, userId) {
 export async function getUpcomingBirthdays(client, guildId, limit = 5) {
   try {
     const birthdays = await getGuildBirthdays(client, guildId);
-    
+
     if (!birthdays || Object.keys(birthdays).length === 0) {
       return [];
     }
 
     const today = new Date();
     const currentYear = today.getFullYear();
-    
+
     const upcomingBirthdays = [];
-    
+
     for (const [userId, userData] of Object.entries(birthdays)) {
       let nextBirthday = new Date(currentYear, userData.month - 1, userData.day);
 
       if (nextBirthday < today) {
         nextBirthday = new Date(currentYear + 1, userData.month - 1, userData.day);
       }
-      
+
       const daysUntil = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
-      
+
       upcomingBirthdays.push({
         userId,
         month: userData.month,
@@ -299,7 +299,7 @@ export async function checkBirthdays(client) {
       const trackingKey = getBirthdayTrackingKey(guildId);
       const trackingData = (await client.db.get(trackingKey)) || {};
       const updatedTrackingData = { ...trackingData };
-      
+
       for (const userId of Object.keys(trackingData)) {
         try {
           if (birthdayRoleId) {
@@ -341,13 +341,13 @@ export async function checkBirthdays(client) {
       if (birthdayMembers.length > 0) {
         await client.db.set(trackingKey, updatedTrackingData);
         const mentionList = birthdayMembers.map(m => m.toString()).join(', ');
-        
+
         await channel.send({
           embeds: [{
-            title: '🎉 Happy Birthday! 🎂',
-            description: `A very happy birthday to ${mentionList}! Wishing you an amazing day! 🎈`,
+            title: 'feliz',
+            description: `Feliz cumpleaños, ${mentionList}. Que tengas un buen día.`,
             color: 0xff69b4,
-            footer: { text: 'Birthday Bot' },
+            footer: { text: 'Avisos de cumpleaños' },
             timestamp: new Date()
           }]
         });

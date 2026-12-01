@@ -9,13 +9,13 @@ export function parsePrefixCommand(content, prefix) {
   }
 
   const withoutPrefix = content.slice(prefix.length).trim();
-  
+
   if (!withoutPrefix) {
     return null;
   }
 
   const args = parseArguments(withoutPrefix);
-  
+
   if (args.length === 0) {
     return null;
   }
@@ -40,7 +40,7 @@ function parseArguments(input) {
 
     if (inQuote) {
       if (char === quoteChar) {
-        
+
         inQuote = false;
         args.push(current);
         current = '';
@@ -49,7 +49,7 @@ function parseArguments(input) {
       }
     } else {
       if (char === '"' || char === "'") {
-        
+
         if (current.trim()) {
           args.push(current.trim());
           current = '';
@@ -57,7 +57,7 @@ function parseArguments(input) {
         inQuote = true;
         quoteChar = char;
       } else if (char === ' ') {
-        
+
         if (current.trim()) {
           args.push(current.trim());
           current = '';
@@ -81,9 +81,9 @@ export function mapArgumentsToOptions(args, commandData) {
   let subcommandGroupName = null;
 
   const cmdData = commandData.toJSON ? commandData.toJSON() : commandData;
-  
+
   if (!cmdData || !cmdData.options) {
-    
+
     return {
       _positional: args,
       get: (name) => args[0] || null,
@@ -148,7 +148,7 @@ export function mapArgumentsToOptions(args, commandData) {
   for (let i = 0; i < Math.min(currentArgs.length, optionDefs.length); i++) {
     const optionDef = optionDefs[i];
     const value = currentArgs[i];
-    
+
     options[optionDef.name] = value;
   }
 
@@ -171,21 +171,21 @@ export function mapArgumentsToOptions(args, commandData) {
       : subcommandGroup?.options?.map((g) => g.name).join(',') || 'none';
     missing.push({
       name: subcommandGroup ? 'subcommand group' : 'subcommand',
-      description: `Available: ${availableSubcommands}`,
+      description: `Disponible: ${availableSubcommands}`,
       type: 1,
     });
   } else if (hasSubcommands && args.length > 0 && !subcommandName) {
     missing.push({
-      name: 'subcommand',
-      description: `Available: ${subcommands.map((s) => s.name).join(', ')}`,
+      name: 'subcomando',
+      description: `Disponible: ${subcommands.map((s) => s.name).join(', ')}`,
       type: 1,
     });
   } else if (subcommandGroup && subcommandGroupName && !subcommandName) {
     const group = subcommandGroup.options?.find((g) => g.name === subcommandGroupName);
     const availableSubcommands = group?.options?.map((s) => s.name).join(',') || 'none';
     missing.push({
-      name: 'subcommand',
-      description: `Available: ${availableSubcommands}`,
+      name: 'subcomando',
+      description: `Disponible: ${availableSubcommands}`,
       type: 1,
     });
   }

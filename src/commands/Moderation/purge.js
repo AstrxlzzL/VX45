@@ -9,11 +9,11 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("purge")
-    .setDescription("Delete a specific amount of messages")
+    .setDescription("Eliminar una cantidad específica de mensajes")
     .addIntegerOption((option) =>
       option
         .setName("amount")
-        .setDescription("Number of messages (1-100)")
+        .setDescription("Número de mensajes (1-100)")
         .setRequired(true),
     )
 .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
@@ -37,7 +37,7 @@ export default {
     const channel = interaction.channel;
 
     if (amount < 1 || amount > 100)
-      return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please specify a number between 1 and 100.' });
+      return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Por favor especifique un número entre 1 y 100.' });
 
     try {
       const fetched = await channel.messages.fetch({ limit: amount });
@@ -64,15 +64,15 @@ export default {
       await InteractionHelper.safeEditReply(interaction, {
         embeds: [
           successEmbed(
-            "Messages Purged",
-            `Deleted ${deletedCount} messages in ${channel}.`,
+            "mensajes eliminados",
+            `Mensajes ${deletedCount} eliminados en ${channel}.`,
           ),
         ],
         flags: MessageFlags.Ephemeral,
       });
 
       setTimeout(() => {
-        interaction.deleteReply().catch(err => 
+        interaction.deleteReply().catch(err =>
           logger.debug('Failed to auto-delete purge response:', err)
         );
       }, 3000);

@@ -221,7 +221,7 @@ export function validateGuildConfigOrThrow(rawConfig, context = {}) {
   }
 
   throw createError(
-    'Invalid guild configuration payload',
+    'Carga útil de configuración de gremio no válida',
     ErrorTypes.VALIDATION,
     'Configuration payload is invalid. Please review provided values and try again.',
     {

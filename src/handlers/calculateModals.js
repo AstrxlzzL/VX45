@@ -12,24 +12,24 @@ async function calculateModalHandler(interaction, client, args) {
         const operation = args[0];
         const operandInput = interaction.fields.first();
         const contextKey = operandInput?.customId?.split(':')[1];
-        
+
         if (!contextKey) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to retrieve calculation context.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo recuperar el contexto de cálculo.' });
         }
 
         const { calculationContexts } = await import('../commands/Tools/calculate.js');
         const context = calculationContexts.get(contextKey);
-        
+
         if (!context) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This calculation has expired. Please start a new calculation.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Este cálculo ha caducado. Por favor comience un nuevo cálculo.' });
         }
 
         await interaction.deferReply({ ephemeral: false });
 
         const operand = interaction.fields.getTextInputValue(operandInput.customId);
-        
+
         if (!operand || isNaN(operand)) {
-            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please provide a valid number.' });
+            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Por favor proporcione un número válido.' });
         }
 
         const { expression, formattedResult, operator } = context;
@@ -38,7 +38,7 @@ async function calculateModalHandler(interaction, client, args) {
         let newResult;
         try {
             newResult = evaluate(newExpression);
-            
+
             let formattedNewResult;
             if (typeof newResult === "number") {
                 formattedNewResult = newResult.toLocaleString("en-US", {
@@ -56,8 +56,8 @@ async function calculateModalHandler(interaction, client, args) {
             }
 
             const updatedEmbed = successEmbed(
-                "🧮 Calculation Result",
-                `**Expression:** \`${newExpression.replace(/`/g, "\`")}\`\n` +
+                "Resultado del cálculo",
+                `**Expresión:** \\\`${nuevaExpresión.replace(/`/g, "\`")}\`\n` +
                     `**Result:** \`${formattedNewResult}\`\n\n` +
                     `*Use the buttons in the channel message to perform more operations.*`,
             );
@@ -77,12 +77,12 @@ async function calculateModalHandler(interaction, client, args) {
             calculationContexts.delete(contextKey);
 
             await interaction.editReply({
-                embeds: [successEmbed('✅ Calculated', `\`${newExpression}\` = \`${formattedNewResult}\``)],
+                embeds: [successEmbed('calculado', `\`${newExpression}\` = \`${formattedNewResult}\``)],
             });
 
         } catch (calcError) {
             logger.error('Calculate evaluation error:', calcError);
-            await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to evaluate the expression.' });
+            await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo evaluar la expresión.' });
         }
     } catch (error) {
         logger.error('Calculate modal handler error:', error);

@@ -50,8 +50,8 @@ async function sendEphemeralFollowUp(interaction, payload) {
 }
 
 function buildDashboardEmbed(cfg, guild) {
-    const welcomeChannel = cfg.channelId ? `<#${cfg.channelId}>` : '`Not set`';
-    const goodbyeChannel = cfg.goodbyeChannelId ? `<#${cfg.goodbyeChannelId}>` : '`Not set`';
+    const welcomeChannel = cfg.channelId ? `<#${cfg.channelId}>` : '`Sin configurar`';
+    const goodbyeChannel = cfg.goodbyeChannelId ? `<#${cfg.goodbyeChannelId}>` : '`Sin configurar`';
 
     const rawWelcome = cfg.welcomeMessage || 'Welcome {user} to {server}!';
     const rawGoodbye = cfg.leaveMessage || '{user.tag} has left the server.';
@@ -59,97 +59,97 @@ function buildDashboardEmbed(cfg, guild) {
     const goodbyePreview = `\`${rawGoodbye.length > 55 ? rawGoodbye.substring(0, 55) + '…' : rawGoodbye}\``;
 
     return new EmbedBuilder()
-        .setTitle('👋 Greet System Dashboard')
+        .setTitle('Panel de control del sistema de saludo')
         .setDescription(
-            `Manage welcome & goodbye settings for **${guild.name}**.\nUse the toggles to enable/disable each side, then select an option to edit.`,
+            `Administre la configuración de bienvenida y despedida para **${guild.name}**.\\nUtilice los controles para habilitar/deshabilitar cada lado, luego seleccione una opción para editar.`,
         )
         .setColor(getColor('info'))
         .addFields(
-            { name: 'Welcome Channel', value: welcomeChannel, inline: true },
-            { name: 'Welcome Status', value: cfg.enabled ? 'Enabled' : 'Disabled', inline: true },
-            { name: 'Welcome Ping', value: cfg.welcomePing ? 'On' : 'Off', inline: true },
-            { name: 'Goodbye Channel', value: goodbyeChannel, inline: true },
-            { name: 'Goodbye Status', value: cfg.goodbyeEnabled ? 'Enabled' : 'Disabled', inline: true },
-            { name: 'Goodbye Ping', value: cfg.goodbyePing ? 'On' : 'Off', inline: true },
-            { name: 'Welcome Message', value: welcomePreview, inline: false },
-            { name: 'Goodbye Message', value: goodbyePreview, inline: false },
+            { name: 'Canal de bienvenida', value: welcomeChannel, inline: true },
+            { name: 'Estado de bienvenida', value: cfg.enabled ? 'Habilitado' : 'Deshabilitado', inline: true },
+            { name: 'Mención al dar la bienvenida', value: cfg.welcomePing ? 'Activada' : 'Desactivada', inline: true },
+            { name: 'Adiós canal', value: goodbyeChannel, inline: true },
+            { name: 'Adiós estado', value: cfg.goodbyeHabilitado ? 'Habilitado' : 'Deshabilitado', inline: true },
+            { name: 'Adiós ping', value: cfg.goodbyePing ? 'Activada' : 'Desactivada', inline: true },
+            { name: 'Mensaje de bienvenida', value: welcomePreview, inline: false },
+            { name: 'Mensaje de despedida', value: goodbyePreview, inline: false },
         )
-        .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'El panel se cierra después de 10 minutos de inactividad' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`greet_cfg_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Seleccione una opción para configurar...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Welcome Channel')
-                .setDescription('Set the channel where welcome messages are sent')
+                .setLabel('Canal de bienvenida')
+                .setDescription('Establecer el canal donde se envían los mensajes de bienvenida')
                 .setValue('welcome_channel')
-                .setEmoji('🟢'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Welcome Message')
-                .setDescription('Edit the text shown when a member joins')
+                .setLabel('Mensaje de bienvenida')
+                .setDescription('Editar el texto que se muestra cuando un miembro se une')
                 .setValue('welcome_message')
-                .setEmoji('💬'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Welcome Image')
-                .setDescription('Set the image for welcome messages')
+                .setLabel('Imagen de bienvenida')
+                .setDescription('Establecer la imagen para mensajes de bienvenida')
                 .setValue('welcome_image')
-                .setEmoji('🖼️'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Goodbye Channel')
-                .setDescription('Set the channel where goodbye messages are sent')
+                .setLabel('Adiós canal')
+                .setDescription('Configura el canal donde se envían los mensajes de despedida')
                 .setValue('goodbye_channel')
-                .setEmoji('🔴'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Goodbye Message')
-                .setDescription('Edit the text shown when a member leaves')
+                .setLabel('Mensaje de despedida')
+                .setDescription('Editar el texto que se muestra cuando un miembro se va')
                 .setValue('goodbye_message')
-                .setEmoji('💬'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Goodbye Image')
-                .setDescription('Set the image for goodbye messages')
+                .setLabel('imagen de adios')
+                .setDescription('Establecer la imagen para mensajes de despedida')
                 .setValue('goodbye_image')
-                .setEmoji('🖼️'),
+                ,
         );
 }
 
 function buildButtonRow(cfg, guildId, disabled = false) {
     const welcomeOn = cfg.enabled === true;
-    const goodbyeOn = cfg.goodbyeEnabled === true;
+    const goodbyeOn = cfg.goodbyeHabilitado === true;
     const welcomePingOn = cfg.welcomePing === true;
     const goodbyePingOn = cfg.goodbyePing === true;
-    
+
     return [
         new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`greet_cfg_toggle_welcome_${guildId}`)
-                .setLabel('Welcome')
+                .setLabel('bienvenido')
                 .setStyle(welcomeOn ? ButtonStyle.Success : ButtonStyle.Danger)
-                .setEmoji('🟢')
-                .setDisabled(disabled),
+
+                .setDeshabilitado(disabled),
             new ButtonBuilder()
                 .setCustomId(`greet_cfg_toggle_goodbye_${guildId}`)
-                .setLabel('Goodbye')
+                .setLabel('Adiós')
                 .setStyle(goodbyeOn ? ButtonStyle.Success : ButtonStyle.Danger)
-                .setEmoji('🔴')
-                .setDisabled(disabled),
+
+                .setDeshabilitado(disabled),
         ),
         new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`greet_cfg_ping_welcome_${guildId}`)
-                .setLabel('Ping Welcome')
+                .setLabel('bienvenido')
                 .setStyle(welcomePingOn ? ButtonStyle.Primary : ButtonStyle.Secondary)
-                .setEmoji('🔔')
-                .setDisabled(disabled),
+
+                .setDeshabilitado(disabled),
             new ButtonBuilder()
                 .setCustomId(`greet_cfg_ping_goodbye_${guildId}`)
-                .setLabel('Ping Goodbye')
+                .setLabel('Adiós')
                 .setStyle(goodbyePingOn ? ButtonStyle.Primary : ButtonStyle.Secondary)
-                .setEmoji('🔔')
-                .setDisabled(disabled),
+
+                .setDeshabilitado(disabled),
         ),
     ];
 }
@@ -277,19 +277,19 @@ export default {
                         await sendEphemeralFollowUp(btnInteraction, {
                             embeds: [
                                 successEmbed(
-                                    '✅ Welcome Updated',
-                                    `Welcome messages are now **${cfg.enabled ? 'enabled' : 'disabled'}**.`,
+                                    'Bienvenido Actualizado',
+                                    `Los mensajes de bienvenida ahora son **${cfg.enabled ? 'enabled' : 'disabled'}**.`,
                                 ),
                             ],
                         });
                     } else if (customId === `greet_cfg_toggle_goodbye_${guildId}`) {
-                        cfg.goodbyeEnabled = !cfg.goodbyeEnabled;
+                        cfg.goodbyeHabilitado = !cfg.goodbyeHabilitado;
                         await saveWelcomeConfig(client, guildId, cfg);
                         await sendEphemeralFollowUp(btnInteraction, {
                             embeds: [
                                 successEmbed(
-                                    '✅ Goodbye Updated',
-                                    `Goodbye messages are now **${cfg.goodbyeEnabled ? 'enabled' : 'disabled'}**.`,
+                                    'Adiós actualizado',
+                                    `Los mensajes de despedida ahora son **${cfg.goodbyeHabilitado ? 'enabled' : 'disabled'}**.`,
                                 ),
                             ],
                         });
@@ -299,8 +299,8 @@ export default {
                         await sendEphemeralFollowUp(btnInteraction, {
                             embeds: [
                                 successEmbed(
-                                    '✅ Welcome Ping Updated',
-                                    `Joining users will${cfg.welcomePing ? '' : ' **not**'} be pinged in the welcome message.`,
+                                    'Ping de bienvenida actualizado',
+                                    `A los usuarios que se unan se les hará ping a ${cfg.welcomePing ? '' : ' **not**'} en el mensaje de bienvenida.`,
                                 ),
                             ],
                         });
@@ -310,8 +310,8 @@ export default {
                         await sendEphemeralFollowUp(btnInteraction, {
                             embeds: [
                                 successEmbed(
-                                    '✅ Goodbye Ping Updated',
-                                    `Leaving users will${cfg.goodbyePing ? '' : ' **not**'} be pinged in the goodbye message.`,
+                                    'Adiós Ping Actualizado',
+                                    `A los usuarios salientes se les hará ping a ${cfg.goodbyePing ? '' : ' **not**'} en el mensaje de despedida.`,
                                 ),
                             ],
                         });
@@ -330,8 +330,8 @@ export default {
                         await InteractionHelper.safeEditReply(interaction, {
                             embeds: [
                                 new EmbedBuilder()
-                                    .setTitle('Dashboard Timed Out')
-                                    .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                                    .setTitle('Panel de control agotado')
+                                    .setDescription('Este panel se ha cerrado debido a inactividad. Ejecute el comando nuevamente para continuar.')
                                     .setColor(getColor('error'))
                             ],
                             components: [],
@@ -360,16 +360,16 @@ async function handleWelcomeChannel(selectInteraction, rootInteraction, cfg, gui
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('greet_cfg_welcome_channel')
-        .setPlaceholder('Select a text channel...')
+        .setPlaceholder('Seleccione un canal de texto...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await sendEphemeralFollowUp(selectInteraction, {
         embeds: [
             new EmbedBuilder()
-                .setTitle('🟢 Welcome Channel')
+                .setTitle('Canal de bienvenida')
                 .setDescription(
-                    `**Current:** ${cfg.channelId ?`<#${cfg.channelId}>`: '`Not set`'}\n\nSelect the channel where welcome messages will be sent.`,
+                    `**Actual:** ${cfg.channelId ?`<#${cfg.channelId}>`: '`Sin configurar`'}\n\nSelecciona el canal donde se enviarán los mensajes de bienvenida.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -393,7 +393,7 @@ async function handleWelcomeChannel(selectInteraction, rootInteraction, cfg, gui
         if (!botHasPermission(channel, ['ViewChannel', 'SendMessages', 'EmbedLinks'])) {
             await replyUserError(chanInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: `I need **View Channel**, **Send Messages**, and **Embed Links** in ${channel}.`,
+                message: `Necesito **Ver canal**, **Enviar mensajes** e **Incrustar enlaces** en ${channel}.`,
             });
             return;
         }
@@ -402,7 +402,7 @@ async function handleWelcomeChannel(selectInteraction, rootInteraction, cfg, gui
         await saveWelcomeConfig(client, guildId, cfg);
 
         await sendEphemeralFollowUp(chanInteraction, {
-            embeds: [successEmbed('Channel Updated', `Welcome messages will now be sent in ${channel}.`)],
+            embeds: [successEmbed('Canal actualizado', `Los mensajes de bienvenida ahora se enviarán en ${channel}.`)],
         });
 
         await refreshDashboard(rootInteraction, cfg, guildId);
@@ -412,7 +412,7 @@ async function handleWelcomeChannel(selectInteraction, rootInteraction, cfg, gui
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No channel was selected. The setting was not changed.',
+                message: 'No se seleccionó ningún canal. La configuración no fue cambiada.',
             }).catch(() => {});
         }
     });
@@ -421,12 +421,12 @@ async function handleWelcomeChannel(selectInteraction, rootInteraction, cfg, gui
 async function handleWelcomeMessage(selectInteraction, rootInteraction, cfg, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('greet_cfg_welcome_message')
-        .setTitle('Edit Welcome Message')
+        .setTitle('Editar mensaje de bienvenida')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('message_input')
-                    .setLabel('Message (variables: {user}, {server}, etc)')
+                    .setLabel('Mensaje (variables: {user}, {server}, etc.)')
                     .setStyle(TextInputStyle.Paragraph)
                     .setValue(cfg.welcomeMessage || 'Welcome {user} to {server}!')
                     .setMaxLength(2000)
@@ -455,7 +455,7 @@ async function handleWelcomeMessage(selectInteraction, rootInteraction, cfg, gui
     await saveWelcomeConfig(client, guildId, cfg);
 
     await submitted.reply({
-        embeds: [successEmbed('Welcome Message Updated', 'The welcome message has been saved.')],
+        embeds: [successEmbed('Mensaje de bienvenida actualizado', 'El mensaje de bienvenida ha sido guardado.')],
         flags: MessageFlags.Ephemeral,
     });
 
@@ -465,24 +465,24 @@ async function handleWelcomeMessage(selectInteraction, rootInteraction, cfg, gui
 async function handleWelcomeImage(selectInteraction, rootInteraction, cfg, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('greet_cfg_welcome_image')
-        .setTitle('Set Welcome Image');
+        .setTitle('Establecer imagen de bienvenida');
 
     const imageHint = new TextDisplayBuilder()
-        .setContent('Provide a direct image URL **or** upload a file below. If both are given, the uploaded file takes priority. Leave the URL blank and skip the upload to remove the image.');
+        .setContent('Proporcione una URL de imagen directa **o** cargue un archivo a continuación. Si se dan ambos, el archivo subido tiene prioridad. Deje la URL en blanco y omita la carga para eliminar la imagen.');
 
     const urlLabel = new LabelBuilder()
-        .setLabel('Image URL (optional)')
+        .setLabel('URL de la imagen (opcional)')
         .setTextInputComponent(
             new TextInputBuilder()
                 .setCustomId('image_input')
-                .setPlaceholder('https://example.com/welcome.png')
+                .setPlaceholder('https://ejemplo.com/bienvenido.png')
                 .setStyle(TextInputStyle.Short)
                 .setValue(cfg.welcomeImage || '')
                 .setRequired(false),
         );
 
     const uploadLabel = new LabelBuilder()
-        .setLabel('Or upload an image file (optional)')
+        .setLabel('O cargue un archivo de imagen (opcional)')
         .setFileUploadComponent(
             new FileUploadBuilder()
                 .setCustomId('image_upload')
@@ -516,11 +516,11 @@ async function handleWelcomeImage(selectInteraction, rootInteraction, cfg, guild
         try {
             new URL(imageUrl);
             if (!['http:', 'https:'].includes(new URL(imageUrl).protocol)) {
-                await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'Image URL must start with `http://` or `https://`.' });
+                await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'La URL de la imagen debe comenzar con `http://` o `https://`.' });
                 return;
             }
         } catch {
-            await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'Please provide a valid image URL.' });
+            await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'Proporcione una URL de imagen válida.' });
             return;
         }
     }
@@ -529,7 +529,7 @@ async function handleWelcomeImage(selectInteraction, rootInteraction, cfg, guild
     await saveWelcomeConfig(client, guildId, cfg);
 
     await submitted.reply({
-        embeds: [successEmbed('Welcome Image Updated', `Image ${imageUrl ? 'updated' : 'removed'} successfully.`)],
+        embeds: [successEmbed('Imagen de bienvenida actualizada', `Imagen ${imageUrl ? 'updated' : 'removed'} exitosamente.`)],
         flags: MessageFlags.Ephemeral,
     });
 
@@ -547,8 +547,8 @@ async function handleWelcomePing(selectInteraction, rootInteraction, cfg, guildI
     await sendEphemeralFollowUp(selectInteraction, {
         embeds: [
             successEmbed(
-                '✅ Welcome Ping Updated',
-                `Joining users will${cfg.welcomePing ? '' : ' **not**'} be pinged in the welcome message.`,
+                'Ping de bienvenida actualizado',
+                `A los usuarios que se unan se les hará ping a ${cfg.welcomePing ? '' : ' **not**'} en el mensaje de bienvenida.`,
             ),
         ],
     });
@@ -563,16 +563,16 @@ async function handleGoodbyeChannel(selectInteraction, rootInteraction, cfg, gui
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('greet_cfg_goodbye_channel')
-        .setPlaceholder('Select a text channel...')
+        .setPlaceholder('Seleccione un canal de texto...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await sendEphemeralFollowUp(selectInteraction, {
         embeds: [
             new EmbedBuilder()
-                .setTitle('🔴 Goodbye Channel')
+                .setTitle('Adiós Canal')
                 .setDescription(
-                    `**Current:** ${cfg.goodbyeChannelId ?`<#${cfg.goodbyeChannelId}>`: '`Not set`'}\n\nSelect the channel where goodbye messages will be sent.`,
+                    `**Actual:** ${cfg.goodbyeChannelId ?`<#${cfg.goodbyeChannelId}>`: '`Sin configurar`'}\n\nSelecciona el canal donde se enviarán los mensajes de despedida.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -596,7 +596,7 @@ async function handleGoodbyeChannel(selectInteraction, rootInteraction, cfg, gui
         if (!botHasPermission(channel, ['ViewChannel', 'SendMessages', 'EmbedLinks'])) {
             await replyUserError(chanInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: `I need **View Channel**, **Send Messages**, and **Embed Links** in ${channel}.`,
+                message: `Necesito **Ver canal**, **Enviar mensajes** e **Incrustar enlaces** en ${channel}.`,
             });
             return;
         }
@@ -605,7 +605,7 @@ async function handleGoodbyeChannel(selectInteraction, rootInteraction, cfg, gui
         await saveWelcomeConfig(client, guildId, cfg);
 
         await sendEphemeralFollowUp(chanInteraction, {
-            embeds: [successEmbed('Channel Updated', `Goodbye messages will now be sent in ${channel}.`)],
+            embeds: [successEmbed('Canal actualizado', `Los mensajes de despedida ahora se enviarán en ${channel}.`)],
         });
 
         await refreshDashboard(rootInteraction, cfg, guildId);
@@ -615,7 +615,7 @@ async function handleGoodbyeChannel(selectInteraction, rootInteraction, cfg, gui
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No channel was selected. The setting was not changed.',
+                message: 'No se seleccionó ningún canal. La configuración no fue cambiada.',
             }).catch(() => {});
         }
     });
@@ -624,12 +624,12 @@ async function handleGoodbyeChannel(selectInteraction, rootInteraction, cfg, gui
 async function handleGoodbyeMessage(selectInteraction, rootInteraction, cfg, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('greet_cfg_goodbye_message')
-        .setTitle('Edit Goodbye Message')
+        .setTitle('Editar mensaje de despedida')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('message_input')
-                    .setLabel('Message (variables: {user}, {server}, etc)')
+                    .setLabel('Mensaje (variables: {user}, {server}, etc.)')
                     .setStyle(TextInputStyle.Paragraph)
                     .setValue(cfg.leaveMessage || '{user.tag} has left the server.')
                     .setMaxLength(2000)
@@ -658,7 +658,7 @@ async function handleGoodbyeMessage(selectInteraction, rootInteraction, cfg, gui
     await saveWelcomeConfig(client, guildId, cfg);
 
     await submitted.reply({
-        embeds: [successEmbed('Goodbye Message Updated', 'The goodbye message has been saved.')],
+        embeds: [successEmbed('Mensaje de despedida actualizado', 'El mensaje de despedida ha sido guardado.')],
         flags: MessageFlags.Ephemeral,
     });
 
@@ -668,17 +668,17 @@ async function handleGoodbyeMessage(selectInteraction, rootInteraction, cfg, gui
 async function handleGoodbyeImage(selectInteraction, rootInteraction, cfg, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('greet_cfg_goodbye_image')
-        .setTitle('Set Goodbye Image');
+        .setTitle('Establecer imagen de despedida');
 
     const imageHint = new TextDisplayBuilder()
-        .setContent('Provide a direct image URL **or** upload a file below. If both are given, the uploaded file takes priority. Leave the URL blank and skip the upload to remove the image.');
+        .setContent('Proporcione una URL de imagen directa **o** cargue un archivo a continuación. Si se dan ambos, el archivo subido tiene prioridad. Deje la URL en blanco y omita la carga para eliminar la imagen.');
 
     const urlLabel = new LabelBuilder()
-        .setLabel('Image URL (optional)')
+        .setLabel('URL de la imagen (opcional)')
         .setTextInputComponent(
             new TextInputBuilder()
                 .setCustomId('image_input')
-                .setPlaceholder('https://example.com/goodbye.png')
+                .setPlaceholder('https://ejemplo.com/adiós.png')
                 .setStyle(TextInputStyle.Short)
                 .setValue(
                     typeof cfg.leaveEmbed?.image === 'string'
@@ -689,7 +689,7 @@ async function handleGoodbyeImage(selectInteraction, rootInteraction, cfg, guild
         );
 
     const uploadLabel = new LabelBuilder()
-        .setLabel('Or upload an image file (optional)')
+        .setLabel('O cargue un archivo de imagen (opcional)')
         .setFileUploadComponent(
             new FileUploadBuilder()
                 .setCustomId('image_upload')
@@ -723,11 +723,11 @@ async function handleGoodbyeImage(selectInteraction, rootInteraction, cfg, guild
         try {
             new URL(imageUrl);
             if (!['http:', 'https:'].includes(new URL(imageUrl).protocol)) {
-                await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'Image URL must start with `http://` or `https://`.' });
+                await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'La URL de la imagen debe comenzar con `http://` o `https://`.' });
                 return;
             }
         } catch {
-            await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'Please provide a valid image URL.' });
+            await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'Proporcione una URL de imagen válida.' });
             return;
         }
     }
@@ -743,7 +743,7 @@ async function handleGoodbyeImage(selectInteraction, rootInteraction, cfg, guild
     await saveWelcomeConfig(client, guildId, cfg);
 
     await submitted.reply({
-        embeds: [successEmbed('Goodbye Image Updated', `Image ${imageUrl ? 'updated' : 'removed'} successfully.`)],
+        embeds: [successEmbed('Imagen de adiós actualizada', `Imagen ${imageUrl ? 'updated' : 'removed'} exitosamente.`)],
         flags: MessageFlags.Ephemeral,
     });
 
@@ -761,8 +761,8 @@ async function handleGoodbyePing(selectInteraction, rootInteraction, cfg, guildI
     await sendEphemeralFollowUp(selectInteraction, {
         embeds: [
             successEmbed(
-                '✅ Goodbye Ping Updated',
-                `Leaving users will${cfg.goodbyePing ? '' : ' **not**'} be pinged in the goodbye message.`,
+                'Adiós Ping Actualizado',
+                `A los usuarios salientes se les hará ping a ${cfg.goodbyePing ? '' : ' **not**'} en el mensaje de despedida.`,
             ),
         ],
     });

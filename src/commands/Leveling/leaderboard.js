@@ -7,7 +7,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('leaderboard')
-    .setDescription("Shows the server's level leaderboard")
+    .setDescription("Muestra la tabla de clasificación de niveles del servidor.")
     .setDMPermission(false),
   category: 'Leveling',
 
@@ -21,7 +21,7 @@ export default {
         embeds: [
           new EmbedBuilder()
             .setColor('#f1c40f')
-            .setDescription('The leveling system is currently disabled on this server.')
+            .setDescription('El sistema de nivelación está actualmente deshabilitado en este servidor.')
         ],
         flags: MessageFlags.Ephemeral
       });
@@ -39,9 +39,9 @@ export default {
     }
 
     const embed = new EmbedBuilder()
-      .setTitle('Level Leaderboard')
+      .setTitle('Tabla de clasificación de niveles')
       .setColor('#2ecc71')
-      .setDescription("Top 10 most active members in this server:")
+      .setDescription("Top 10 de los miembros más activos en este servidor:")
       .setTimestamp();
 
     const leaderboardText = await Promise.all(
@@ -65,7 +65,7 @@ export default {
     );
 
     embed.addFields({
-      name: 'Rankings',
+      name: 'Clasificaciones',
       value: leaderboardText.join('\n')
     });
 

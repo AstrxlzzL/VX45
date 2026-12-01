@@ -36,12 +36,12 @@ export default {
         guildId: newMessage.guild.id,
         eventType: EVENT_TYPES.MESSAGE_EDIT,
         data: {
-          title: 'Message edited',
+          title: 'Mensaje editado',
           lines: metaLines,
           quoted: true,
           fields: [
-            { name: 'Before', value: oldContentTruncated, inline: true },
-            { name: 'After', value: newContentTruncated, inline: true },
+            { name: 'Antes', value: oldContentTruncated, inline: true },
+            { name: 'Después', value: newContentTruncated, inline: true },
           ],
           userId: newMessage.author?.id,
           channelId: newMessage.channel.id,

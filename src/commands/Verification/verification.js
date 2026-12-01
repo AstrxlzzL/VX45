@@ -12,35 +12,35 @@ import verificationDashboard from './modules/verification_dashboard.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("verification")
-        .setDescription("Manage the server verification system")
+        .setDescription("Administrar el sistema de verificación del servidor.")
         .addSubcommand(subcommand =>
             subcommand
                 .setName("setup")
-                .setDescription("Set up the verification system")
+                .setDescription("Configurar el sistema de verificación")
                 .addChannelOption(option =>
                     option
                         .setName("verification_channel")
-                        .setDescription("Channel where verification messages will be sent")
+                        .setDescription("Canal donde se enviarán los mensajes de verificación")
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true)
                 )
                 .addRoleOption(option =>
                     option
                         .setName("verified_role")
-                        .setDescription("Role to give to verified users")
+                        .setDescription("Rol a dar a los usuarios verificados")
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option
                         .setName("message")
-                        .setDescription("Custom verification message")
+                        .setDescription("Mensaje de verificación personalizado")
                         .setMaxLength(2000)
                         .setRequired(false)
                 )
                 .addStringOption(option =>
                     option
                         .setName("button_text")
-                        .setDescription("Text for the verification button")
+                        .setDescription("Texto para el botón de verificación")
                         .setMaxLength(80)
                         .setRequired(false)
                 )
@@ -48,18 +48,18 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName("remove")
-                .setDescription("Remove verification from a user")
+                .setDescription("Quitar la verificación de un usuario")
                 .addUserOption(option =>
                     option
                         .setName("user")
-                        .setDescription("User to remove verification from")
+                        .setDescription("Usuario para eliminar la verificación de")
                         .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("dashboard")
-                .setDescription("Open the verification system configuration dashboard")
+                .setDescription("Abra el panel de configuración del sistema de verificación")
         ),
 
     async execute(interaction, config, client) {
@@ -69,7 +69,7 @@ export default {
 
             if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
                 throw createError(
-                    'Missing ManageGuild permission for verification admin subcommand',
+                    'Falta el permiso de ManageGuild para el subcomando de administrador de verificación',
                     ErrorTypes.PERMISSION,
                     'You need the **Manage Server** permission to use this verification subcommand.',
                     { subcommand, requiredPermission: 'ManageGuild', userId: interaction.user.id }
@@ -85,7 +85,7 @@ export default {
                     return await verificationDashboard.execute(interaction, config, client);
                 default:
                     throw createError(
-                        `Unknown subcommand: ${subcommand}`,
+                        `Subcomando desconocido: ${subcommand}`,
                         ErrorTypes.VALIDATION,
                         "Please select a valid subcommand.",
                         { subcommand }
@@ -106,7 +106,7 @@ async function handleSetup(interaction, guild, client) {
 
     if (!botMember) {
         throw createError(
-            'Bot member not found in guild cache',
+            'Miembro del bot no encontrado en el caché del gremio',
             ErrorTypes.CONFIGURATION,
             'I could not verify my permissions in this server. Please try again in a moment.',
             { guildId: guild.id }
@@ -118,13 +118,13 @@ async function handleSetup(interaction, guild, client) {
         PermissionFlagsBits.SendMessages,
         PermissionFlagsBits.EmbedLinks
     ];
-    const missingChannelPerms = requiredChannelPermissions.filter(perm => 
+    const missingChannelPerms = requiredChannelPermissions.filter(perm =>
         !verificationChannel.permissionsFor(botMember).has(perm)
     );
-    
+
     if (missingChannelPerms.length > 0) {
         throw createError(
-            `Missing channel permissions: ${missingChannelPerms.join(', ')}`,
+            `Permisos de canal faltantes: ${missingChannelPerms.join(', ')}`,
             ErrorTypes.PERMISSION,
             'I need **View Channel**, **Send Messages**, and **Embed Links** in the verification channel.',
             { missingPermissions: missingChannelPerms, channel: verificationChannel.id }
@@ -133,7 +133,7 @@ async function handleSetup(interaction, guild, client) {
 
     if (!botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
         throw createError(
-            "Missing ManageRoles permission",
+            "Falta el permiso ManageRoles",
             ErrorTypes.PERMISSION,
             "I need the 'Manage Roles' permission to give verified roles.",
             { missingPermission: "ManageRoles" }
@@ -142,7 +142,7 @@ async function handleSetup(interaction, guild, client) {
 
     if (verifiedRole.id === guild.id || verifiedRole.managed) {
         throw createError(
-            'Invalid verified role selected',
+            'Rol verificado no válido seleccionado',
             ErrorTypes.VALIDATION,
             'Please choose a normal assignable role (not @everyone or an integration-managed role).',
             { roleId: verifiedRole.id, managed: verifiedRole.managed }
@@ -161,17 +161,17 @@ async function handleSetup(interaction, guild, client) {
 
     const guildConfig = await getGuildConfig(client, guild.id);
     const welcomeConfig = await getWelcomeConfig(client, guild.id);
-    const hasAutoVerifyEnabled = Boolean(guildConfig.verification?.autoVerify?.enabled);
+    const hasAutoVerifyHabilitado = Boolean(guildConfig.verification?.autoVerify?.enabled);
     const hasAutoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
 
-    if (hasAutoVerifyEnabled || hasAutoRoleConfigured) {
+    if (hasAutoVerifyHabilitado || hasAutoRoleConfigured) {
         throw createError(
-            'Verification setup blocked by conflicting onboarding system',
+            'Configuración de verificación bloqueada por un sistema de incorporación en conflicto',
             ErrorTypes.CONFIGURATION,
             'You cannot enable the verification system while **AutoVerify** or **AutoRole** is configured. Disable those first.',
             {
                 guildId: guild.id,
-                hasAutoVerifyEnabled,
+                hasAutoVerifyHabilitado,
                 hasAutoRoleConfigured,
                 expected: true,
                 suppressErrorLog: true
@@ -182,7 +182,7 @@ async function handleSetup(interaction, guild, client) {
     await InteractionHelper.safeDefer(interaction);
 
     const verifyEmbed = createEmbed({
-        title: "Server Verification",
+        title: "Verificación del servidor",
         description: message,
         color: getColor('success')
     });
@@ -192,7 +192,7 @@ async function handleSetup(interaction, guild, client) {
             .setCustomId("verify_user")
             .setLabel(buttonText)
             .setStyle(ButtonStyle.Success)
-            .setEmoji("✅")
+
     );
 
     const verifyMessage = await verificationChannel.send({
@@ -213,7 +213,7 @@ async function handleSetup(interaction, guild, client) {
 
     await InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed(
-            'Verification System Updated',
+            'Sistema de verificación actualizado',
             [
                 `Channel: ${verificationChannel}`,
                 `Verified Role: ${verifiedRole}`,
@@ -233,7 +233,7 @@ async function handleRemove(interaction, guild, client) {
 
     if (result.status === 'not_verified') {
         return await InteractionHelper.safeReply(interaction, {
-            embeds: [infoEmbed('Not Verified', `${targetUser.tag} does not currently have the verified role.`)],
+            embeds: [infoEmbed('No verificado', `${targetUser.tag} actualmente no tiene el rol verificado.`)],
             flags: MessageFlags.Ephemeral
         });
     }
@@ -245,6 +245,6 @@ async function handleRemove(interaction, guild, client) {
     });
 
     return await InteractionHelper.safeReply(interaction, {
-        embeds: [successEmbed('Verification Removed', `Verification removed from ${targetUser.tag}.`)]
+        embeds: [successEmbed('Verificación eliminada', `Verificación eliminada de ${targetUser.tag}.`)]
     });
 }

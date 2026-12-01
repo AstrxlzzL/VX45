@@ -2,11 +2,11 @@ import countdownButtonHandler from '../../../handlers/countdownButtons.js';
 
 export default [
   {
-    name: 'countdown_pause',
+    name: 'cuenta regresiva pausa',
     execute: countdownButtonHandler,
   },
   {
-    name: 'countdown_cancel',
+    name: 'cuenta regresiva_cancelar',
     execute: countdownButtonHandler,
   },
 ];

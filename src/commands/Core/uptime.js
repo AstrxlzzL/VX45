@@ -6,12 +6,12 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("uptime")
-    .setDescription("Check how long the bot has been online"),
+    .setDescription("Muestra cuánto tiempo lleva conectado el bot"),
 
   async execute(interaction) {
     try {
       await InteractionHelper.safeDefer(interaction);
-      
+
       let totalSeconds = interaction.client.uptime / 1000;
       let days = Math.floor(totalSeconds / 86400);
       totalSeconds %= 86400;
@@ -20,20 +20,20 @@ export default {
       let minutes = Math.floor(totalSeconds / 60);
       let seconds = Math.floor(totalSeconds % 60);
 
-      const uptimeStr = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+      const uptimeStr = `${days} d ${hours} h ${minutes} min ${seconds} s`;
 
       await InteractionHelper.safeEditReply(interaction, {
-        embeds: [createEmbed({ 
-          title: "System Uptime", 
-          description: `\`\`\`${uptimeStr}\`\`\`` 
+        embeds: [createEmbed({
+          title: "Tiempo activo del sistema",
+          description: `\`\`\`${uptimeStr}\`\`\``
         })],
       });
     } catch (error) {
       logger.error('Uptime command error:', error);
-      
+
       try {
         return await InteractionHelper.safeEditReply(interaction, {
-          embeds: [createEmbed({ title: 'System Error', description: 'Could not compute uptime.', color: 'error' })],
+          embeds: [createEmbed({ title: 'Error del sistema', description: 'No se pudo calcular el tiempo activo.', color: 'error' })],
           flags: MessageFlags.Ephemeral,
         });
       } catch (replyError) {

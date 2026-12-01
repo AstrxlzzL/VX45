@@ -8,11 +8,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('balance')
-        .setDescription("Check your or someone else's balance")
+        .setDescription("Consulta tu saldo o el de otra persona")
         .addUserOption(option =>
             option
                 .setName('user')
-                .setDescription('User to check balance for')
+                .setDescription('Usuario para consultar el saldo de')
                 .setRequired(false)
         ),
 
@@ -30,7 +30,7 @@ export default {
 
         if (targetUser.bot) {
             throw createError(
-                "Bot user queried for balance",
+                "Usuario de bot solicitó saldo",
                 ErrorTypes.VALIDATION,
                 "Bots don't have an economy balance."
             );
@@ -42,7 +42,7 @@ export default {
 
         if (!userData) {
             throw createError(
-                "Failed to load economy data",
+                "No se pudieron cargar los datos económicos",
                 ErrorTypes.DATABASE,
                 "Failed to load economy data. Please try again later.",
                 { userId: targetUser.id, guildId }
@@ -55,28 +55,28 @@ export default {
         const bank = typeof userData.bank === 'number' ? userData.bank : 0;
 
             const embed = createEmbed({
-                title: `${targetUser.username}'s Balance`,
-                description: `Here is the current financial status for ${targetUser.username}.`,
+                title: `Saldo de ${targetUser.username}`,
+                description: `Aquí está el estado financiero actual de ${targetUser.username}.`,
             })
                 .addFields(
                     {
-                        name: "💵 Cash",
+                        name: "Efectivo",
                         value: `$${wallet.toLocaleString()}`,
                         inline: true,
                     },
                     {
-                        name: "🏦 Bank",
+                        name: "Banco",
                         value: `$${bank.toLocaleString()} / $${maxBank.toLocaleString()}`,
                         inline: true,
                     },
                     {
-                        name: "💰 Total",
+                        name: "Total",
                         value: `$${(wallet + bank).toLocaleString()}`,
                         inline: true,
                     }
                 )
                 .setFooter({
-                    text: `Requested by ${interaction.user.tag}`,
+                    text: `Solicitado por ${interaction.user.tag}`,
                     iconURL: interaction.user.displayAvatarURL(),
                 });
 

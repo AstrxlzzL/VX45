@@ -9,34 +9,34 @@ const JAIL_TIME = 2 * 60 * 60 * 1000;
 const FINE_RATE = 0.2;
 
 const CRIME_TYPES = [
-    { name: "Pickpocketing", min: 100, max: 500, risk: 0.3 },
-    { name: "Burglary", min: 300, max: 1000, risk: 0.4 },
-    { name: "Bank Heist", min: 1000, max: 5000, risk: 0.6 },
-    { name: "Art Theft", min: 2000, max: 10000, risk: 0.7 },
-    { name: "Cybercrime", min: 5000, max: 20000, risk: 0.8 },
+    { name: "carteristas", min: 100, max: 500, risk: 0.3 },
+    { name: "Robo con fractura", min: 300, max: 1000, risk: 0.4 },
+    { name: "Atraco a un banco", min: 1000, max: 5000, risk: 0.6 },
+    { name: "robo de arte", min: 2000, max: 10000, risk: 0.7 },
+    { name: "cibercrimen", min: 5000, max: 20000, risk: 0.8 },
 ];
 
 export default {
     data: new SlashCommandBuilder()
         .setName('crime')
-        .setDescription('Commit a crime to earn money (risky)')
+        .setDescription('Comete un delito para ganar dinero (arriesgado)')
         .addStringOption(option =>
             option
                 .setName('type')
-                .setDescription('Type of crime to commit')
+                .setDescription('Tipo de delito a cometer')
                 .setRequired(true)
                 .addChoices(
-                    { name: 'Pickpocketing', value: 'pickpocketing' },
-                    { name: 'Burglary', value: 'burglary' },
-                    { name: 'Bank Heist', value: 'bank-heist' },
-                    { name: 'Art Theft', value: 'art-theft' },
-                    { name: 'Cybercrime', value: 'cybercrime' },
+                    { name: 'carteristas', value: 'pickpocketing' },
+                    { name: 'Robo con fractura', value: 'burglary' },
+                    { name: 'Atraco a un banco', value: 'bank-heist' },
+                    { name: 'robo de arte', value: 'art-theft' },
+                    { name: 'cibercrimen', value: 'cybercrime' },
                 )
         ),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         await InteractionHelper.safeDefer(interaction);
-            
+
             const userId = interaction.user.id;
             const guildId = interaction.guildId;
             const now = Date.now();
@@ -48,7 +48,7 @@ export default {
             if (isJailed) {
                 const timeLeft = Math.ceil((userData.jailedUntil - now) / (1000 * 60));
                 throw createError(
-                    "User is in jail",
+                    "El usuario está en la cárcel",
                     ErrorTypes.RATE_LIMIT,
                     `You're in jail for ${timeLeft} more minutes!`,
                     { jailTimeRemaining: userData.jailedUntil - now }
@@ -58,7 +58,7 @@ export default {
             if (now < lastCrime + CRIME_COOLDOWN) {
                 const timeLeft = Math.ceil((lastCrime + CRIME_COOLDOWN - now) / (1000 * 60));
                 throw createError(
-                    "Crime cooldown active",
+                    "Tiempo de reutilización del crimen activo",
                     ErrorTypes.RATE_LIMIT,
                     `You need to wait ${timeLeft} more minutes before committing another crime.`,
                     { remaining: lastCrime + CRIME_COOLDOWN - now, cooldownType: 'crime' }
@@ -72,7 +72,7 @@ export default {
 
             if (!crime) {
                 throw createError(
-                    "Invalid crime type",
+                    "Tipo de delito no válido",
                     ErrorTypes.VALIDATION,
                     "Please select a valid crime type.",
                     { crimeType }
@@ -89,14 +89,14 @@ export default {
 
             if (isSuccess) {
                 userData.wallet = (userData.wallet || 0) + amountEarned;
-                
+
                 await setEconomyData(client, guildId, userId, userData);
-                
+
                 const embed = successEmbed(
-                    "🕵️ Crime Successful!",
-                    `You successfully committed ${crime.name} and earned **${amountEarned}** coins!`
+                    "¡Crimen exitoso!",
+                    `¡Comprometió exitosamente ${crime.name} y ganó monedas **${amountEarned}**!`
                 );
-                
+
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
             } else {
                 // Fine is based on the potential haul of the attempted crime
@@ -104,15 +104,15 @@ export default {
                 const fine = Math.min(Math.floor(potentialHaul * FINE_RATE), userData.wallet || 0);
                 userData.wallet = Math.max(0, (userData.wallet || 0) - fine);
                 userData.jailedUntil = now + JAIL_TIME;
-                
+
                 await setEconomyData(client, guildId, userId, userData);
-                
+
                 const embed = warningEmbed(
-                    "🚔 Crime Failed!",
-                    `You were caught while attempting ${crime.name} and have been sent to jail! ` +
+                    "¡El crimen fracasó!",
+                    `¡Lo atraparon mientras intentaba ${crime.name} y lo enviaron a la cárcel!` +
                     `You were fined ${fine.toLocaleString()} coins and will be in jail for 2 hours.`
                 );
-                
+
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
             }
     }, { command: 'crime' })

@@ -59,16 +59,16 @@ export function buildNowPlayingEmbed(track, player, guildData) {
     const duration = formatDuration(track?.info?.length || 0);
 
     return createEmbed({
-        title: 'Now Playing',
+        title: 'ahora jugando',
         description: track?.info?.title || 'Unknown track',
         color: 'primary',
         fields: [
-            { name: 'Artist', value: track?.info?.author || 'Unknown', inline: true },
-            { name: 'Requester', value: requesterLabel, inline: true },
-            { name: 'Progress', value: `${position} / ${duration}`, inline: true },
-            { name: 'Volume', value: `${guildData?.volume ?? 75}%`, inline: true },
-            { name: 'Loop', value: getLoopLabel(guildData?.loop), inline: true },
-            { name: 'Queue', value: `${player?.queue?.length || 0} track(s)`, inline: true },
+            { name: 'Artista', value: track?.info?.author || 'Unknown', inline: true },
+            { name: 'Solicitante', value: requesterLabel, inline: true },
+            { name: 'progreso', value: `${position} / ${duration}`, inline: true },
+            { name: 'Volumen', value: `${guildData?.volume ?? 75}%`, inline: true },
+            { name: 'Bucle', value: getLoopLabel(guildData?.loop), inline: true },
+            { name: 'Reajuste salarial', value: `${player?.queue?.length || 0} track(s)`, inline: true },
         ],
         thumbnail: getTrackArtwork(track),
         footer: player?.paused ? 'Paused' : 'Playing',
@@ -84,11 +84,11 @@ export function buildQueueEmbed(queue, currentTrack, page = 0) {
 
     let description = '';
     if (currentTrack) {
-        description += `**Now Playing**\n${currentTrack.info?.title || 'Unknown'} — ${currentTrack.info?.author || 'Unknown'}\n\n`;
+        description += `**Reproduciendo ahora**\\n${currentTrack.info?.title || 'Unknown'} — ${currentTrack.info?.author || 'Unknown'}\\n\\n`;
     }
 
     if (slice.length === 0) {
-        description += 'The queue is empty.';
+        description += 'La cola está vacía.';
     } else {
         description += slice
             .map((track, index) => {
@@ -99,7 +99,7 @@ export function buildQueueEmbed(queue, currentTrack, page = 0) {
     }
 
     return createEmbed({
-        title: 'Music Queue',
+        title: 'cola de musica',
         description: description.substring(0, 4096),
         color: 'info',
         footer: `Page ${safePage + 1} of ${totalPages} • ${totalTracks} queued`,
@@ -111,54 +111,54 @@ export function buildPlayerButtonRows(player, guildData) {
     const row1 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.PAUSE)
-            .setLabel('Pause')
+            .setLabel('pausar')
             .setStyle(ButtonStyle.Primary)
-            .setEmoji('⏸️')
-            .setDisabled(Boolean(paused)),
+
+            .setDeshabilitado(Boolean(paused)),
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.RESUME)
-            .setLabel('Resume')
+            .setLabel('Reanudar')
             .setStyle(ButtonStyle.Success)
-            .setEmoji('▶️')
-            .setDisabled(!paused),
+
+            .setDeshabilitado(!paused),
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.SKIP)
-            .setLabel('Skip')
+            .setLabel('saltar')
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji('⏭️'),
+            ,
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.STOP)
-            .setLabel('Stop')
+            .setLabel('Detener')
             .setStyle(ButtonStyle.Danger)
-            .setEmoji('⏹️'),
+            ,
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.SHUFFLE)
-            .setLabel('Shuffle')
+            .setLabel('Barajar')
             .setStyle(guildData?.shuffle ? ButtonStyle.Success : ButtonStyle.Secondary)
-            .setEmoji('🔀'),
+            ,
     );
 
     const row2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.LOOP)
-            .setLabel('Loop')
+            .setLabel('Bucle')
             .setStyle(guildData?.loop !== 'none' ? ButtonStyle.Success : ButtonStyle.Secondary)
-            .setEmoji('🔁'),
+            ,
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.VOL_DOWN)
-            .setLabel('Vol -')
+            .setLabel('Bajar volumen')
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji('🔉'),
+            ,
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.VOL_UP)
-            .setLabel('Vol +')
+            .setLabel('Subir volumen')
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji('🔊'),
+            ,
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.QUEUE)
-            .setLabel('Queue')
+            .setLabel('Cola de reproducción')
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji('📋'),
+            ,
     );
 
     return [row1, row2];

@@ -20,26 +20,26 @@ function buildSharedTodoViewPayload(listData, listId, guild) {
     return {
       embeds: [
         successEmbed(
-          `📋 **${listData.name}**\n\n` +
-          `👑 **Owner:** ${ownerName}\n` +
-          `👥 **Members:** ${memberList}\n\n` +
-          '*This list is currently empty. Use the "Add Task" button to add tasks!*',
-          `Shared List (ID: \`${listId}\`)`
+          `**${listData.name}**\\n\\n` +
+          `**Responsable:** ${ownerName}\n` +
+          `**Integrantes:** ${memberList}\n\n` +
+          '*Esta lista está vacía. Usa el botón «Añadir tarea» para agregar una.*',
+          `Lista compartida (ID: \`${listId}\`)`
         )
       ],
       components: [
         new ActionRowBuilder().addComponents(
           new ButtonBuilder()
             .setCustomId(`shared_todo_add_${listId}`)
-            .setLabel('Add Task')
+            .setLabel('Agregar tarea')
             .setStyle(ButtonStyle.Primary),
           new ButtonBuilder()
             .setCustomId(`shared_todo_complete_${listId}`)
-            .setLabel('Complete Task')
+            .setLabel('Completar tarea')
             .setStyle(ButtonStyle.Success),
           new ButtonBuilder()
             .setCustomId(`shared_todo_remove_${listId}`)
-            .setLabel('Remove Task')
+            .setLabel('Eliminar tarea')
             .setStyle(ButtonStyle.Danger)
         )
       ]
@@ -48,35 +48,35 @@ function buildSharedTodoViewPayload(listData, listId, guild) {
 
   const taskList = tasks
     .map(task =>
-      `${task.completed ? '✅' : '📝'} #${task.id} ${task.text} ` +
+      `${task.completed ? 'Completada' : 'Pendiente'} #${task.id} ${task.text} ` +
       `\`[${new Date(task.createdAt).toLocaleDateString()}]` +
-      (task.completed ? ` • Completed by <@${task.completedBy}>` : '') + '`'
+      (task.completed ? ` • Completada por <@${task.completedBy}>` : '') + '`'
     )
     .join('\n');
 
   return {
     embeds: [
       successEmbed(
-        `📋 **${listData.name}**\n\n` +
-        `👑 **Owner:** ${ownerName}\n` +
-        `👥 **Members:** ${memberList}\n\n` +
-        `**Tasks:**\n${taskList}`,
-        `Shared List (ID: \`${listId}\`)`
+        `**${listData.name}**\\n\\n` +
+        `**Responsable:** ${ownerName}\n` +
+        `**Integrantes:** ${memberList}\n\n` +
+        `**Tareas:**\n${taskList}`,
+        `Lista compartida (ID: \`${listId}\`)`
       )
     ],
     components: [
       new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`shared_todo_add_${listId}`)
-          .setLabel('Add Task')
+          .setLabel('Agregar tarea')
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`shared_todo_complete_${listId}`)
-          .setLabel('Complete Task')
+          .setLabel('Completar tarea')
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId(`shared_todo_remove_${listId}`)
-          .setLabel('Remove Task')
+          .setLabel('Eliminar tarea')
           .setStyle(ButtonStyle.Danger)
       )
     ]
@@ -114,23 +114,23 @@ async function refreshSharedTodoMessage(interaction, listId, messageId) {
 }
 
 const sharedTodoAddHandler = {
-  name: 'shared_todo_add',
+  name: 'compartido_todo_add',
   async execute(interaction, client, args) {
     const listId = args[0];
     const sourceMessageId = interaction.message?.id;
 
     if (!listId || !/^[a-zA-Z0-9_-]{1,64}$/.test(listId)) {
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Invalid shared list ID.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'ID de lista compartida no válida.' });
       return;
     }
-    
+
     const modal = new ModalBuilder()
       .setCustomId(`shared_todo_add_modal:${listId}:${sourceMessageId || ''}`)
-      .setTitle('Add Task to Shared List');
+      .setTitle('Agregar tarea a la lista compartida');
 
     const taskInput = new TextInputBuilder()
       .setCustomId('task_text')
-      .setLabel('Enter the task description')
+      .setLabel('Ingrese la descripción de la tarea')
       .setStyle(TextInputStyle.Short)
       .setRequired(true)
       .setMaxLength(200);
@@ -143,26 +143,26 @@ const sharedTodoAddHandler = {
 };
 
 const sharedTodoCompleteHandler = {
-  name: 'shared_todo_complete',
+  name: 'compartido_todo_completo',
   async execute(interaction, client, args) {
     const listId = args[0];
     const sourceMessageId = interaction.message?.id;
 
     if (!listId || !/^[a-zA-Z0-9_-]{1,64}$/.test(listId)) {
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Invalid shared list ID.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'ID de lista compartida no válida.' });
       return;
     }
-    
+
     const modal = new ModalBuilder()
       .setCustomId(`shared_todo_complete_modal:${listId}:${sourceMessageId || ''}`)
-      .setTitle('Complete Task in Shared List');
+      .setTitle('Completar tarea en lista compartida');
 
     const taskIdInput = new TextInputBuilder()
       .setCustomId('task_id')
-      .setLabel('Enter the task ID to complete')
+      .setLabel('Ingrese el ID de la tarea para completar')
       .setStyle(TextInputStyle.Short)
       .setRequired(true)
-      .setPlaceholder('e.g., 1, 2, 3');
+      .setPlaceholder('por ejemplo, 1, 2, 3');
 
     const actionRow = new ActionRowBuilder().addComponents(taskIdInput);
     modal.addComponents(actionRow);
@@ -172,26 +172,26 @@ const sharedTodoCompleteHandler = {
 };
 
 const sharedTodoRemoveHandler = {
-  name: 'shared_todo_remove',
+  name: 'compartido_todo_remove',
   async execute(interaction, client, args) {
     const listId = args[0];
     const sourceMessageId = interaction.message?.id;
 
     if (!listId || !/^[a-zA-Z0-9_-]{1,64}$/.test(listId)) {
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Invalid shared list ID.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'ID de lista compartida no válida.' });
       return;
     }
 
     const modal = new ModalBuilder()
       .setCustomId(`shared_todo_remove_modal:${listId}:${sourceMessageId || ''}`)
-      .setTitle('Remove Task from Shared List');
+      .setTitle('Eliminar tarea de la lista compartida');
 
     const taskIdInput = new TextInputBuilder()
       .setCustomId('task_id')
-      .setLabel('Enter the task ID to remove')
+      .setLabel('Ingrese el ID de la tarea para eliminar')
       .setStyle(TextInputStyle.Short)
       .setRequired(true)
-      .setPlaceholder('e.g., 1, 2, 3');
+      .setPlaceholder('por ejemplo, 1, 2, 3');
 
     const actionRow = new ActionRowBuilder().addComponents(taskIdInput);
     modal.addComponents(actionRow);
@@ -201,7 +201,7 @@ const sharedTodoRemoveHandler = {
 };
 
 const sharedTodoAddModalHandler = {
-  name: 'shared_todo_add_modal',
+  name: 'compartido_todo_add_modal',
   async execute(interaction, client, args) {
     const listId = args[0];
     const sourceMessageId = args[1] || null;
@@ -211,26 +211,26 @@ const sharedTodoAddModalHandler = {
     try {
       const allowed = await checkRateLimit(`${userId}:shared_todo_add`, 5, 30000);
       if (!allowed) {
-        return await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'You are adding tasks too quickly. Please wait and try again.' });
+        return await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Estás agregando tareas demasiado rápido. Espere e inténtelo de nuevo.' });
       }
 
       if (!listId || !/^[a-zA-Z0-9_-]{1,64}$/.test(listId)) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Invalid shared list ID.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'ID de lista compartida no válida.' });
       }
 
       if (!taskText || taskText.trim().length === 0) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Task text cannot be empty.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'El texto de la tarea no puede estar vacío.' });
       }
 
       const listKey = `shared_todo_${listId}`;
       let listData = await getFromDb(listKey, null);
-      
+
       if (!listData) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Shared list not found.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Lista compartida no encontrada.' });
       }
 
       if (!listData.members || !listData.members.includes(userId)) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You don\'t have access to this list.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No tienes acceso a esta lista.' });
       }
 
       if (!listData.tasks) listData.tasks = [];
@@ -243,14 +243,14 @@ const sharedTodoAddModalHandler = {
         createdAt: new Date().toISOString(),
         createdBy: userId
       };
-      
+
       listData.tasks.push(newTask);
       await setInDb(listKey, listData);
 
       await refreshSharedTodoMessage(interaction, listId, sourceMessageId);
 
       return interaction.reply({
-        embeds: [successEmbed("Task Added", `Added "${taskText}" to the shared list.`)],
+        embeds: [successEmbed("Tarea agregada", `Se agregó "${taskText}" a la lista compartida.`)],
         flags: MessageFlags.Ephemeral
       });
 
@@ -262,7 +262,7 @@ const sharedTodoAddModalHandler = {
 };
 
 const sharedTodoCompleteModalHandler = {
-  name: 'shared_todo_complete_modal',
+  name: 'compartido_todo_completo_modal',
   async execute(interaction, client, args) {
     const listId = args[0];
     const sourceMessageId = args[1] || null;
@@ -272,50 +272,50 @@ const sharedTodoCompleteModalHandler = {
     try {
       const allowed = await checkRateLimit(`${userId}:shared_todo_complete`, 5, 30000);
       if (!allowed) {
-        return await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'You are completing tasks too quickly. Please wait and try again.' });
+        return await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Estás completando tareas demasiado rápido. Espere e inténtelo de nuevo.' });
       }
 
       if (!listId || !/^[a-zA-Z0-9_-]{1,64}$/.test(listId)) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Invalid shared list ID.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'ID de lista compartida no válida.' });
       }
 
       if (!Number.isInteger(taskId) || taskId <= 0) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Task ID must be a positive number.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'El ID de la tarea debe ser un número positivo.' });
       }
 
       const listKey = `shared_todo_${listId}`;
       let listData = await getFromDb(listKey, null);
-      
+
       if (!listData) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Shared list not found.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Lista compartida no encontrada.' });
       }
 
       if (!listData.members || !listData.members.includes(userId)) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You don\'t have access to this list.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No tienes acceso a esta lista.' });
       }
 
       if (!listData.tasks) listData.tasks = [];
 
       const task = listData.tasks.find(t => t.id === taskId);
-      
+
       if (!task) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Task not found.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Tarea no encontrada.' });
       }
 
       if (task.completed) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Task #${task.id} is already completed.` });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `La tarea #${task.id} ya se completó.` });
       }
-      
+
       task.completed = true;
       task.completedBy = userId;
       task.completedAt = new Date().toISOString();
-      
+
       await setInDb(listKey, listData);
 
       await refreshSharedTodoMessage(interaction, listId, sourceMessageId);
-      
+
       return interaction.reply({
-        embeds: [successEmbed("Task Completed", `Marked "${task.text}" as complete!`)],
+        embeds: [successEmbed("Tarea completada", `¡Marcado "${task.text}" como completo!`)],
         flags: MessageFlags.Ephemeral
       });
 
@@ -327,7 +327,7 @@ const sharedTodoCompleteModalHandler = {
 };
 
 const sharedTodoRemoveModalHandler = {
-  name: 'shared_todo_remove_modal',
+  name: 'compartido_todo_remove_modal',
   async execute(interaction, client, args) {
     const listId = args[0];
     const sourceMessageId = args[1] || null;
@@ -337,26 +337,26 @@ const sharedTodoRemoveModalHandler = {
     try {
       const allowed = await checkRateLimit(`${userId}:shared_todo_remove`, 5, 30000);
       if (!allowed) {
-        return await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'You are removing tasks too quickly. Please wait and try again.' });
+        return await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Estás eliminando tareas demasiado rápido. Espere e inténtelo de nuevo.' });
       }
 
       if (!listId || !/^[a-zA-Z0-9_-]{1,64}$/.test(listId)) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Invalid shared list ID.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'ID de lista compartida no válida.' });
       }
 
       if (!Number.isInteger(taskId) || taskId <= 0) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Task ID must be a positive number.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'El ID de la tarea debe ser un número positivo.' });
       }
 
       const listKey = `shared_todo_${listId}`;
       const listData = await getFromDb(listKey, null);
 
       if (!listData) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Shared list not found.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Lista compartida no encontrada.' });
       }
 
       if (!listData.members || !listData.members.includes(userId)) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You don\'t have access to this list.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No tienes acceso a esta lista.' });
       }
 
       if (!Array.isArray(listData.tasks)) {
@@ -365,7 +365,7 @@ const sharedTodoRemoveModalHandler = {
 
       const taskIndex = listData.tasks.findIndex(task => task.id === taskId);
       if (taskIndex === -1) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Task not found.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Tarea no encontrada.' });
       }
 
       const [removedTask] = listData.tasks.splice(taskIndex, 1);
@@ -374,7 +374,7 @@ const sharedTodoRemoveModalHandler = {
       await refreshSharedTodoMessage(interaction, listId, sourceMessageId);
 
       return interaction.reply({
-        embeds: [successEmbed('Task Removed', `Removed "${removedTask.text}" from the shared list.`)],
+        embeds: [successEmbed('Tarea eliminada', `Se eliminó "${removedTask.text}" de la lista compartida.`)],
         flags: MessageFlags.Ephemeral
       });
     } catch (error) {

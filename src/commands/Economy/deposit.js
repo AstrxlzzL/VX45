@@ -7,33 +7,33 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('deposit')
-        .setDescription('Deposit money from your wallet into your bank')
+        .setDescription('Deposite dinero de su billetera en su banco')
         .addStringOption(option =>
             option
                 .setName('amount')
-                .setDescription('Amount to deposit (number or "all")')
+                .setDescription('Cantidad que quieres depositar (número o «all»)')
                 .setRequired(true)
         ),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
         if (!deferred) return;
-        
+
         const userId = interaction.user.id;
             const guildId = interaction.guildId;
             const amountInput = interaction.options.getString("amount");
 
             const userData = await getEconomyData(client, guildId, userId);
-            
+
             if (!userData) {
                 throw createError(
-                    "Failed to load economy data",
+                    "No se pudieron cargar los datos económicos",
                     ErrorTypes.DATABASE,
                     "Failed to load your economy data. Please try again later.",
                     { userId, guildId }
                 );
             }
-            
+
             const maxBank = getMaxBankCapacity(userData);
             let depositAmount;
 
@@ -44,7 +44,7 @@ export default {
 
                 if (isNaN(depositAmount) || depositAmount <= 0) {
                     throw createError(
-                        "Invalid deposit amount",
+                        "Monto de depósito no válido",
                         ErrorTypes.VALIDATION,
                         `Please enter a valid number or 'all'. You entered: \`${amountInput}\``,
                         { amountInput, userId }
@@ -54,7 +54,7 @@ export default {
 
             if (depositAmount === 0) {
                 throw createError(
-                    "Zero deposit amount",
+                    "Monto de deposito cero",
                     ErrorTypes.VALIDATION,
                     "You have no cash to deposit.",
                     { userId, walletBalance: userData.wallet }
@@ -78,7 +78,7 @@ export default {
 
             if (availableSpace <= 0) {
                 throw createError(
-                    "Bank is full",
+                    "el banco esta lleno",
                     ErrorTypes.VALIDATION,
                     `Your bank is currently full (Max Capacity: $${maxBank.toLocaleString()}). Purchase a **Bank Upgrade** to increase your limit.`,
                     { maxBank, currentBank: userData.bank, userId }
@@ -104,7 +104,7 @@ export default {
 
             if (depositAmount === 0) {
                 throw createError(
-                    "No space or cash for deposit",
+                    "No hay espacio ni efectivo para depósito.",
                     ErrorTypes.VALIDATION,
                     "The amount you tried to deposit was either 0 or exceeded your bank capacity after checking your cash balance.",
                     { depositAmount, availableSpace, walletBalance: userData.wallet }
@@ -117,17 +117,17 @@ export default {
             await setEconomyData(client, guildId, userId, userData);
 
             const embed = successEmbed(
-                'Deposit Successful',
-                `You successfully deposited **$${depositAmount.toLocaleString()}** into your bank.`
+                'depósito exitoso',
+                `Depositaste exitosamente **$${depositAmount.toLocaleString()}** en tu banco.`
             )
                 .addFields(
                     {
-                        name: "New Cash Balance",
+                        name: "Nuevo saldo de efectivo",
                         value: `$${userData.wallet.toLocaleString()}`,
                         inline: true,
                     },
                     {
-                        name: "New Bank Balance",
+                        name: "Nuevo saldo bancario",
                         value: `$${userData.bank.toLocaleString()} / $${maxBank.toLocaleString()}`,
                         inline: true,
                     },

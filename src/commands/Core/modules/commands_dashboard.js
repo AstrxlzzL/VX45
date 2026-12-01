@@ -26,9 +26,9 @@ export const DASHBOARD_REFRESH = 'cmdaccess_refresh';
 export const DASHBOARD_HOME = 'cmdaccess_home';
 
 const STATUS = {
-  enabled: '🟢',
-  partial: '🟡',
-  disabled: '🔴',
+  enabled: 'Activado',
+  partial: 'Parcial',
+  disabled: 'Desactivado',
 };
 
 function customId(base, guildId, suffix = '') {
@@ -36,7 +36,7 @@ function customId(base, guildId, suffix = '') {
 }
 
 function getCategoryStatus(category) {
-  if (category.categoryDisabled) {
+  if (category.categoryDeshabilitado) {
     return STATUS.disabled;
   }
   if (category.disabledCount === 0) {
@@ -74,28 +74,28 @@ function chunkLines(lines, maxLength = 980) {
 }
 
 export function buildOverviewEmbed(snapshot, guild) {
-  const fullyEnabled = snapshot.categories.filter((c) => !c.categoryDisabled && c.disabledCount === 0).length;
-  const partial = snapshot.categories.filter((c) => !c.categoryDisabled && c.disabledCount > 0).length;
-  const disabled = snapshot.categories.filter((c) => c.categoryDisabled).length;
+  const fullyHabilitado = snapshot.categories.filter((c) => !c.categoryDeshabilitado && c.disabledCount === 0).length;
+  const partial = snapshot.categories.filter((c) => !c.categoryDeshabilitado && c.disabledCount > 0).length;
+  const disabled = snapshot.categories.filter((c) => c.categoryDeshabilitado).length;
 
   const categoryLines = snapshot.categories.map((category) => {
     const icon = getCategoryStatus(category);
-    const subcommandNote = category.commands.some((c) => c.isSubcommand) ? ' · incl. subcommands' : '';
-    return `${icon} ${category.icon} **${category.displayName}** — ${category.enabledCount}/${category.totalCount}${subcommandNote}`;
+    const subcommandNote = category.commands.some((c) => c.isSubcommand) ? ' · incluye subcomandos' : '';
+    return `${icon} **${category.displayName}** — ${category.enabledCount}/${category.totalCount}${subcommandNote}`;
   });
 
   const fields = [
     {
-      name: '📊 Summary',
+ name: 'resumen',
       value: [
-        `**${snapshot.enabledTotal}/${snapshot.totalCommands}** entries enabled`,
-        `${STATUS.enabled} ${fullyEnabled} fully on · ${STATUS.partial} ${partial} partial · ${STATUS.disabled} ${disabled} off`,
+        `**${snapshot.enabledTotal}/${snapshot.totalCommands}** comandos activados`,
+        `${fullyHabilitado} activadas · ${partial} parciales · ${disabled} desactivadas`,
       ].join('\n'),
       inline: false,
     },
     {
-      name: '🔑 Legend',
-      value: `${STATUS.enabled} All enabled · ${STATUS.partial} Some disabled · ${STATUS.disabled} Category off`,
+ name: 'Estados',
+      value: `Activados: todos disponibles · Parciales: algunos desactivados · Desactivados: categoría desactivada`,
       inline: false,
     },
   ];
@@ -103,54 +103,54 @@ export function buildOverviewEmbed(snapshot, guild) {
   const chunks = chunkLines(categoryLines);
   chunks.forEach((chunk, index) => {
     fields.push({
-      name: index === 0 ? '📁 Categories' : '📁 Categories (cont.)',
+ name: index === 0 ? 'Categorías' : 'Categorías (continuación)',
       value: chunk,
       inline: false,
     });
   });
 
   fields.push({
-    name: 'How to Use',
+ name: 'uso',
     value: [
-      '• Select a category below to manage commands and subcommands',
-      '• `/commands disable` — turn off a category or specific command',
-      '• `/commands enable` — turn something back on',
+      'Selecciona una categoría para administrar sus comandos y subcomandos',
+      '`/commands disable` desactiva una categoría o un comando',
+      '`/commands enable` vuelve a activar una categoría o un comando',
     ].join('\n'),
   });
 
-  return createEmbed({
-    title: '⚙️ Command Access',
-    description: `Manage slash and prefix commands for **${guild.name}**. Subcommands (e.g. \`birthday list\`) are listed separately.`,
+ return createEmbed({
+ title: 'Administración de comandos',
+ description: `Administra los comandos de barra y de prefijo de **${guild.name}**. Los subcomandos, como \`birthday list\`, aparecen por separado.`,
     color: 'info',
     fields,
-    footer: '🔒 commands & configwizard always stay available',
+    footer: 'Los comandos commands y configwizard siempre están disponibles.',
   });
 }
 
 export function buildCategoryEmbed(category, guild) {
-  const statusIcon = getCategoryStatus(category);
-  const statusText = category.categoryDisabled
-    ? 'Category disabled'
+
+  const statusText = category.categoryDeshabilitado
+    ? 'Categoría desactivada'
     : category.disabledCount === 0
-      ? 'All entries enabled'
-      : `${category.disabledCount} of ${category.totalCount} disabled`;
+      ? 'Todos los comandos están activados'
+      : `${category.disabledCount} de ${category.totalCount} desactivados`;
 
   const commandLines = category.commands.map((command) => {
     const enabled = category.enabledCommands.includes(command.name);
     const icon = enabled ? STATUS.enabled : STATUS.disabled;
-    const lock = command.protected ? ' 🔒' : '';
+    const lock = command.protected ? ' (protegido)' : '';
     return `${icon} ${formatCommandLabel(command)}${lock}`;
   });
 
   const fields = [
     {
-      name: `${statusIcon} Status`,
+ name: `Estado: ${statusText}`,
       value: statusText,
       inline: true,
     },
     {
-      name: '📈 Count',
-      value: `${category.enabledCount}/${category.totalCount} enabled`,
+ name: 'cantidad',
+      value: `${category.enabledCount}/${category.totalCount} activados`,
       inline: true,
     },
   ];
@@ -158,27 +158,27 @@ export function buildCategoryEmbed(category, guild) {
   const chunks = chunkLines(commandLines);
   chunks.forEach((chunk, index) => {
     fields.push({
-      name: index === 0 ? '📋 Commands & Subcommands' : '📋 (cont.)',
+ name: index === 0 ? 'Comandos y subcomandos' : 'Continuación',
       value: chunk,
       inline: false,
     });
   });
 
   fields.push({
-    name: 'How to Use',
+ name: 'uso',
     value: [
-      '• Use the dropdown to toggle individual commands or subcommands',
-      '• **Disable All** turns off the whole category',
-      '• **Clear Overrides** re-enables individually disabled entries',
+      'Usa la lista para activar o desactivar comandos y subcomandos',
+      '**Desactivar todos** desactiva toda la categoría',
+      '**Restablecer excepciones** reactiva los comandos desactivados por separado',
     ].join('\n'),
   });
 
-  return createEmbed({
-    title: `${category.icon} ${category.displayName}`,
-    description: `Command access for **${guild.name}**.`,
-    color: category.categoryDisabled ? 'error' : category.disabledCount > 0 ? 'warning' : 'success',
+ return createEmbed({
+ title: category.displayName,
+ description: `Estado de los comandos de **${guild.name}**.`,
+    color: category.categoryDeshabilitado ? 'error' : category.disabledCount > 0 ? 'warning' : 'success',
     fields,
-    footer: '🔒 Protected entries cannot be disabled',
+    footer: 'Los comandos protegidos no se pueden desactivar.',
   });
 }
 
@@ -186,24 +186,23 @@ export function buildOverviewComponents(guildId, snapshot) {
   const categoryOptions = snapshot.categories.slice(0, 25).map((category) => {
     const status = getCategoryStatus(category);
     return new StringSelectMenuOptionBuilder()
-      .setLabel(`${category.displayName}`.slice(0, 100))
-      .setDescription(`${status} ${category.enabledCount}/${category.totalCount} enabled`.slice(0, 100))
+ .setLabel(`${category.displayName}`.slice(0, 100))
+ .setDescription(`${status} ${category.enabledCount}/${category.totalCount} activados`.slice(0, 100))
       .setValue(category.key)
-      .setEmoji(category.icon);
+      ;
   });
 
   return [
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(customId(DASHBOARD_CATEGORY_SELECT, guildId))
-        .setPlaceholder('📁 Select a category...')
+ .setPlaceholder('Selecciona una categoría...')
         .addOptions(categoryOptions),
     ),
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_REFRESH, guildId))
-        .setLabel('Refresh')
-        .setEmoji('🔄')
+ .setLabel('Refrescar')
         .setStyle(ButtonStyle.Secondary),
     ),
   ];
@@ -218,8 +217,8 @@ export function buildCategoryComponents(guildId, category) {
       : command.name.slice(0, 100);
 
     return new StringSelectMenuOptionBuilder()
-      .setLabel(label)
-      .setDescription((enabled ? '🟢 Enabled — click to disable' : '🔴 Disabled — click to enable').slice(0, 100))
+ .setLabel(label)
+ .setDescription((enabled ? 'Activado: selecciona para desactivar' : 'Desactivado: selecciona para activar').slice(0, 100))
       .setValue(command.name);
   });
 
@@ -227,28 +226,23 @@ export function buildCategoryComponents(guildId, category) {
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_HOME, guildId))
-        .setLabel('Back')
-        .setEmoji('◀️')
+ .setLabel('Atrás')
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_TOGGLE_CATEGORY, guildId, category.key))
-        .setLabel(category.categoryDisabled ? 'Enable Category' : 'Disable Category')
-        .setEmoji(category.categoryDisabled ? '🟢' : '🔴')
-        .setStyle(category.categoryDisabled ? ButtonStyle.Success : ButtonStyle.Danger),
+ .setLabel(category.categoryDeshabilitado ? 'Activar categoría' : 'Desactivar categoría')
+        .setStyle(category.categoryDeshabilitado ? ButtonStyle.Success : ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_ENABLE_ALL, guildId, category.key))
-        .setLabel('Enable All')
-        .setEmoji('✅')
+ .setLabel('Habilitar todo')
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_DISABLE_ALL, guildId, category.key))
-        .setLabel('Disable All')
-        .setEmoji('⛔')
+ .setLabel('Deshabilitar todo')
         .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_RESET_COMMANDS, guildId, category.key))
-        .setLabel('Clear Overrides')
-        .setEmoji('🧹')
+ .setLabel('Borrar anulaciones')
         .setStyle(ButtonStyle.Secondary),
     ),
   ];
@@ -258,7 +252,7 @@ export function buildCategoryComponents(guildId, category) {
       new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId(customId(DASHBOARD_COMMAND_SELECT, guildId, category.key))
-          .setPlaceholder('Toggle a command or subcommand...')
+ .setPlaceholder('Selecciona un comando para activarlo o desactivarlo...')
           .addOptions(commandOptions),
       ),
     );
@@ -301,7 +295,7 @@ export async function handleDashboardComponent(interaction, client) {
 
   if (guildId !== interaction.guildId) {
     return interaction.reply({
-      content: 'This dashboard belongs to another server.',
+ content: 'Este panel pertenece a otro servidor.',
       ephemeral: true,
     });
   }
@@ -343,7 +337,7 @@ export async function handleDashboardComponent(interaction, client) {
     const snapshot = getCommandAccessSnapshot(client, config);
     const category = snapshot.categories.find((entry) => entry.key === categoryKey);
 
-    if (category?.categoryDisabled) {
+    if (category?.categoryDeshabilitado) {
       await enableCategory(client, guildId, categoryKey);
     } else {
       await disableCategory(client, guildId, categoryKey);
@@ -373,7 +367,7 @@ export async function handleDashboardComponent(interaction, client) {
     return interaction.editReply({ embeds: [view.embed], components: view.components });
   }
 
-  return interaction.editReply({ content: 'Unknown dashboard action.', embeds: [], components: [] });
+ return interaction.editReply({ content: 'No se reconoce esta acción del panel.', embeds: [], components: [] });
 }
 
 export function isCommandAccessCustomId(customIdValue) {

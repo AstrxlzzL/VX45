@@ -16,17 +16,17 @@ export default {
                 const startIndex = (page - 1) * ITEMS_PER_PAGE;
                 const pageItems = shopItems.slice(startIndex, startIndex + ITEMS_PER_PAGE);
                 const embed = new EmbedBuilder()
-                    .setTitle('Store')
+                    .setTitle('Almacenar')
                     .setColor(getColor('primary'))
-                    .setDescription('Use `/buy item_id:<id> quantity:<amount>` to purchase an item.');
+                    .setDescription('Utilice `/buy item_id:<id> cantidad:<cantidad>` para comprar un artículo.');
                 pageItems.forEach(item => {
                     embed.addFields({
                         name: `${item.name} (${item.id})`,
-                        value: `**Type:** ${item.type}\n **Price:** $${item.price.toLocaleString()}\n${item.description}`,
+                        value: `**Tipo:** ${item.type}\n **Price:** $${item.price.toLocaleString()}\n${item.description}`,
                         inline: false,
                     });
                 });
-                embed.setFooter({ text: `Page ${page}/${totalPages}` });
+                embed.setFooter({ text: `Página ${page}/${totalPages}` });
                 return embed;
             };
 
@@ -36,14 +36,14 @@ export default {
                     new ActionRowBuilder().addComponents(
                         new ButtonBuilder()
                             .setCustomId('shop_prev')
-                            .setLabel('⬅️ Previous')
+                            .setLabel('Anterior')
                             .setStyle(ButtonStyle.Secondary)
-                            .setDisabled(page === 1),
+                            .setDeshabilitado(page === 1),
                         new ButtonBuilder()
                             .setCustomId('shop_next')
-                            .setLabel('Next ➡️')
+                            .setLabel('Siguiente')
                             .setStyle(ButtonStyle.Secondary)
-                            .setDisabled(page === totalPages),
+                            .setDeshabilitado(page === totalPages),
                     ),
                 ];
             };
@@ -61,7 +61,7 @@ export default {
 
             collector.on('collect', async (buttonInteraction) => {
                 if (buttonInteraction.user.id !== interaction.user.id) {
-                    await buttonInteraction.reply({ content: '❌ You cannot use these buttons. Run `/shop` to get your own shop view.', flags: 64 });
+                    await buttonInteraction.reply({ content: 'No puedes utilizar estos botones. Ejecute `/shop` para obtener su propia vista de tienda.', flags: 64 });
                     return;
                 }
                 const { customId } = buttonInteraction;
@@ -79,7 +79,7 @@ export default {
             collector.on('end', async () => {
                 try {
                     const disabledComponents = createShopComponents(currentPage);
-                    disabledComponents.forEach(row => row.components.forEach(btn => btn.setDisabled(true)));
+                    disabledComponents.forEach(row => row.components.forEach(btn => btn.setDeshabilitado(true)));
                     await message.edit({ components: disabledComponents });
                 } catch (error) {
                     logger.debug('shop_browse: could not disable components on collector end', {

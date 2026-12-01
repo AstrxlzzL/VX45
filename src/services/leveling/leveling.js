@@ -34,13 +34,13 @@ export function getLevelFromXp(xp) {
 
   let level = 0;
   let xpNeeded = 0;
-  
+
   while (xp >= getXpForLevel(level) && level < MAX_LEVEL) {
     xpNeeded = getXpForLevel(level);
     xp -= xpNeeded;
     level++;
   }
-  
+
   return {
     level: Math.min(level, MAX_LEVEL),
     currentXp: xp,
@@ -58,7 +58,7 @@ export function calculateTotalXp(level, currentXp = 0) {
 
 export async function getLeaderboard(client, guildId, limit = 10) {
   try {
-    
+
     if (!guildId || typeof guildId !== 'string') {
       throw new TitanBotError(
         'Invalid guild ID',
@@ -76,17 +76,17 @@ export async function getLeaderboard(client, guildId, limit = 10) {
       logger.warn(`Guild ${guildId} not found in cache`);
       return [];
     }
-    
+
     const members = await guild.members.fetch().catch(error => {
       logger.error(`Failed to fetch members for guild ${guildId}:`, error);
       return new Map();
     });
 
     const leaderboard = [];
-    
+
     for (const [userId, member] of members) {
       if (member.user.bot) continue;
-      
+
       const data = await getUserLevelData(client, guildId, userId);
       if (data && (data.totalXp > 0 || data.level > 0)) {
         leaderboard.push({
@@ -97,15 +97,15 @@ export async function getLeaderboard(client, guildId, limit = 10) {
         });
       }
     }
-    
+
     leaderboard.sort((a, b) => b.totalXp - a.totalXp);
-    
+
     leaderboard.forEach((entry, index) => {
       entry.rank = index + 1;
     });
-    
+
     return leaderboard.slice(0, limit);
-    
+
   } catch (error) {
     logger.error('Error getting leaderboard:', error);
     if (error instanceof TitanBotError) throw error;
@@ -119,31 +119,31 @@ export async function getLeaderboard(client, guildId, limit = 10) {
 
 export function createLeaderboardEmbed(leaderboard, guild) {
   const embed = new EmbedBuilder()
-    .setTitle(`🏆 ${guild.name} Leaderboard`)
+    .setTitle(`Tabla de clasificación ${guild.name}`)
     .setColor('#2ecc71')
     .setTimestamp();
-    
+
   if (!leaderboard || leaderboard.length === 0) {
-    embed.setDescription('No users on the leaderboard yet!');
+    embed.setDescription('¡Aún no hay usuarios en la clasificación!');
     return embed;
   }
-  
+
   const top3 = leaderboard.slice(0, 3);
   const rest = leaderboard.slice(3);
-  
+
   const top3Text = top3.map((user, index) => {
     const medal = ['🥇', '🥈', '🥉'][index];
     return `${medal} **#${user.rank}** ${user.username} - Level ${user.level} (${user.totalXp} XP)`;
   }).join('\n');
-  
+
   const restText = rest.map(user => {
     return `**#${user.rank}** ${user.username} - Level ${user.level} (${user.totalXp} XP)`;
   }).join('\n');
-  
+
   embed.setDescription(
-    `**Top Members**\n${top3Text}${restText ? '\n\n' + restText : ''}`
+    `**Miembros principales**\\n${top3Text}${restText ? '\\n\\n' + restText : ''}`
   );
-  
+
   return embed;
 }
 
@@ -192,7 +192,7 @@ export async function getUserLevelData(client, guildId, userId) {
 
     const key = getUserLevelKey(guildId, userId);
     const data = await client.db.get(key);
-    
+
     if (!data) {
       return {
         xp: 0,
@@ -202,7 +202,7 @@ export async function getUserLevelData(client, guildId, userId) {
         rank: 0
       };
     }
-    
+
     return {
       xp: Math.max(0, data.xp || 0),
       level: Math.max(0, Math.min(data.level || 0, MAX_LEVEL)),
@@ -287,7 +287,7 @@ export async function saveLevelingConfig(client, guildId, config) {
 
     guildConfig.leveling = config;
     await setGuildConfig(client, guildId, guildConfig);
-    
+
     logger.info(`Leveling config updated for guild ${guildId}`);
   } catch (error) {
     logger.error(`Error saving leveling config for guild ${guildId}:`, error);
@@ -338,7 +338,7 @@ export async function addLevels(client, guildId, userId, levels) {
     userData.totalXp = newTotalXp;
 
     await saveUserLevelData(client, guildId, userId, userData);
-    
+
     logger.info(`Added ${levels} levels to user ${userId} in guild ${guildId}`);
     return userData;
   } catch (error) {
@@ -382,7 +382,7 @@ export async function removeLevels(client, guildId, userId, levels) {
     userData.totalXp = newTotalXp;
 
     await saveUserLevelData(client, guildId, userId, userData);
-    
+
     logger.info(`Removed ${levels} levels from user ${userId} in guild ${guildId}`);
     return userData;
   } catch (error) {
@@ -416,7 +416,7 @@ export async function setUserLevel(client, guildId, userId, level) {
     }
 
     const userData = await getUserLevelData(client, guildId, userId);
-    
+
     const newXp = 0;
     const newTotalXp = calculateTotalXp(level, newXp);
 
@@ -425,7 +425,7 @@ export async function setUserLevel(client, guildId, userId, level) {
     userData.totalXp = newTotalXp;
 
     await saveUserLevelData(client, guildId, userId, userData);
-    
+
     logger.info(`Set level for user ${userId} to ${level} in guild ${guildId}`);
     return userData;
   } catch (error) {
@@ -450,7 +450,7 @@ export async function deleteUserLevelData(client, guildId, userId) {
 
     const key = getUserLevelKey(guildId, userId);
     await client.db.delete(key);
-    
+
     logger.debug(`Deleted level data for user ${userId} in guild ${guildId}`);
   } catch (error) {
     logger.error(`Error deleting level data for user ${userId}:`, error);

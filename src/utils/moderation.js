@@ -28,7 +28,7 @@ function buildModerationLogData(event) {
   const targetIdMatch = event.target?.match(/\((\d+)\)/);
   const targetId = targetIdMatch?.[1];
   const executorIdMatch = event.executor?.match(/\((\d+)\)/);
-  const executorTag = event.executor?.split(' (')[0] || 'Moderator';
+  const executorTag = event.executor?.split(' (')[0] || 'Moderador';
 
   const lines = [];
   if (event.target) {
@@ -117,17 +117,17 @@ export async function storeModerationCase({ guildId, caseId, caseData }) {
       createdAt: new Date().toISOString(),
       caseId
     };
-    
+
     await setInDb(caseKey, caseDataWithTimestamp);
-    
+
     const caseListKey = `moderation_cases_list_${guildId}`;
     const caseList = await getFromDb(caseListKey, []);
     caseList.push(caseDataWithTimestamp);
-    
+
     if (caseList.length > 1000) {
       caseList.splice(0, caseList.length - 1000);
     }
-    
+
     await setInDb(caseListKey, caseList);
     return true;
   } catch (error) {
@@ -139,28 +139,28 @@ export async function storeModerationCase({ guildId, caseId, caseData }) {
 export async function getModerationCases(guildId, filters = {}) {
   try {
     const { userId, moderatorId, action, limit = 50, offset = 0 } = filters;
-    
+
     const allCases = [];
-    
+
     const caseListKey = `moderation_cases_list_${guildId}`;
     const caseList = await getFromDb(caseListKey, []);
-    
+
     let filteredCases = caseList;
-    
+
     if (userId) {
       filteredCases = filteredCases.filter(case_ => case_.targetUserId === userId);
     }
-    
+
     if (moderatorId) {
       filteredCases = filteredCases.filter(case_ => case_.moderatorId === moderatorId);
     }
-    
+
     if (action) {
       filteredCases = filteredCases.filter(case_ => case_.action === action);
     }
-    
+
     filteredCases.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    
+
     return filteredCases.slice(offset, offset + limit);
   } catch (error) {
     logger.error("Error getting moderation cases:", error);
@@ -170,7 +170,7 @@ export async function getModerationCases(guildId, filters = {}) {
 
 export async function logModerationAction({ client, guild, event }) {
   const caseId = await generateCaseId(client, guild.id);
-  
+
   await storeModerationCase({
     guildId: guild.id,
     caseId,
@@ -185,7 +185,7 @@ export async function logModerationAction({ client, guild, event }) {
       moderatorId: event.metadata?.moderatorId
     }
   });
-  
+
   await logEvent({
     client,
     guild,
@@ -194,6 +194,6 @@ export async function logModerationAction({ client, guild, event }) {
       caseId
     }
   });
-  
+
   return caseId;
 }

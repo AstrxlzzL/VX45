@@ -5,6 +5,6 @@ export async function execute(interaction, client) {
 }
 
 export default {
-    name: 'reaction_roles',
+    name: 'roles_reacción',
     execute
 };

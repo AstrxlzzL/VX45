@@ -143,7 +143,7 @@ export function createEmbed({
   if (Array.isArray(fields) && fields.length > 0) {
     const validFields = fields.filter(f => f && f.name && f.value);
     if (validFields.length > 0) {
-      embed.addFields(validFields.slice(0, 25)); 
+      embed.addFields(validFields.slice(0, 25));
     }
   }
 
@@ -155,7 +155,7 @@ export function createEmbed({
         embed.setAuthor(author);
       }
     } catch (error) {
-      
+
     }
   } else if (botConfig.embeds?.author?.name) {
     embed.setAuthor({
@@ -173,7 +173,7 @@ export function createEmbed({
         embed.setFooter(footer);
       }
     } catch (error) {
-      
+
     }
   } else if (botConfig.embeds?.footer?.text) {
     const defaultFooter = {
@@ -191,7 +191,7 @@ export function createEmbed({
         embed.setThumbnail(thumbnail.url);
       }
     } catch (error) {
-      
+
     }
   } else if (botConfig.embeds?.thumbnail) {
     embed.setThumbnail(botConfig.embeds.thumbnail);
@@ -205,7 +205,7 @@ export function createEmbed({
         embed.setImage(image.url);
       }
     } catch (error) {
-      
+
     }
   }
 
@@ -219,7 +219,7 @@ export function createEmbed({
     try {
       embed.setURL(url);
     } catch (error) {
-      
+
     }
   }
 

@@ -7,19 +7,18 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("flip")
-    .setDescription("Flips a coin (Heads or Tails)."),
+    .setDescription("Lanza una moneda."),
   category: 'Fun',
 
   async execute(interaction, config, client) {
-    const result = Math.random() < 0.5 ? "Heads" : "Tails";
-    const emoji = result === "Heads" ? "🪙" : "🔮";
+    const result = Math.random() < 0.5 ? "Cara" : "Cruz";
 
-    const embed = successEmbed(
-      "Heads or Tails?",
-      `The coin landed on... **${result}** ${emoji}!`,
-    );
+const embed = successEmbed(
+    "Lanzamiento de moneda",
+      `Resultado: **${result}**.`,
+      );
 
-    await InteractionHelper.safeReply(interaction, { embeds: [embed] });
+await InteractionHelper.safeReply(interaction, { embeds: [embed] });
     logger.debug(`Flip command executed by user ${interaction.user.id} in guild ${interaction.guildId}`);
-  },
-};
+    },
+  };

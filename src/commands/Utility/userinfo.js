@@ -5,11 +5,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("userinfo")
-    .setDescription("Get detailed information about a user")
+    .setDescription("Obtener información detallada sobre un usuario")
     .addUserOption((option) =>
       option
         .setName("target")
-        .setDescription("The user to inspect (defaults to you)"),
+        .setDescription("El usuario a inspeccionar (por defecto usted)"),
     ),
 
   async execute(interaction) {
@@ -29,10 +29,10 @@ export default {
     const createdTimestamp = Math.floor(user.createdAt.getTime() / 1000);
     const joinedTimestamp = member?.joinedAt ? Math.floor(member.joinedAt.getTime() / 1000) : null;
 
-    const embed = createEmbed({ title: `User Info: ${user.username}` })
+    const embed = createEmbed({ title: `Información de usuario: ${user.username}` })
       .setThumbnail(user.displayAvatarURL({ size: 256 }))
       .addFields(
-        { name: "ID", value: user.id, inline: true },
+        { name: "IDENTIFICACIÓN", value: user.id, inline: true },
         { name: "Bot", value: user.bot ? "Yes" : "No", inline: true },
         {
           name: "Roles",
@@ -46,17 +46,17 @@ export default {
           inline: true,
         },
         {
-          name: "Account Created",
+          name: "Cuenta creada",
           value: `<t:${createdTimestamp}:R>`,
           inline: false,
         },
         {
-          name: "Joined Server",
+          name: "Servidor unido",
           value: joinedTimestamp ? `<t:${joinedTimestamp}:R>` : "Not in server",
           inline: false,
         },
         {
-          name: "Highest Role",
+          name: "Papel más alto",
           value: member?.roles?.highest?.name || "None",
           inline: true,
         },

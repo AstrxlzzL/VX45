@@ -28,17 +28,17 @@ const WIZARD_BUTTON_ID = 'config_wizard';
 const activeWizardSessions = new Set();
 
 const DM_DISABLED_HELP = [
-    '1. Right-click this server\'s name (mobile: tap the server name at the top).',
-    '2. Open **Privacy Settings**.',
-    '3. Turn on **Allow direct messages from server members**.',
-    '4. Click **Start Setup Wizard** again.',
+    '1. Haz clic derecho en el nombre del servidor (en móvil, toca el nombre en la parte superior).',
+    '2. Abre **Ajustes de privacidad**.',
+    '3. Activa **Permitir mensajes directos de miembros del servidor**.',
+    '4. Haz clic de nuevo en **Iniciar el asistente de configuración**.',
 ].join('\n');
 
 async function notifyWizardStarted(buttonInteraction) {
     await buttonInteraction.followUp({
-        embeds: [infoEmbed(
-            'Setup Wizard Started',
-            'Check your DMs — I sent you the first setup question there.\n\nAnswer each question in that DM. Type `skip` to keep the current value.',
+ embeds: [infoEmbed(
+            'Asistente iniciado',
+            'Revisa tus mensajes directos. Allí encontrarás la primera pregunta. Responde cada pregunta en ese chat. Escribe `skip` para conservar el valor actual.',
         )],
         flags: MessageFlags.Ephemeral,
     }).catch(() => {});
@@ -47,13 +47,13 @@ async function notifyWizardStarted(buttonInteraction) {
 async function notifyWizardDmBlocked(buttonInteraction) {
     await replyUserError(buttonInteraction, {
         type: ErrorTypes.USER_INPUT,
-        message: `I couldn't send you a DM. Enable DMs from this server, then try again.\n\n${DM_DISABLED_HELP}`,
+ message: `No pude enviarte un mensaje directo. Activa los mensajes directos para este servidor y vuelve a intentarlo.\n\n${DM_DISABLED_HELP}`,
     }).catch(() => {});
 }
 
 function formatChannelMention(guild, channelId) {
     if (!channelId) {
-        return '`Not set`';
+        return '`Sin configurar`';
     }
     const channel = guild.channels.cache.get(channelId);
     return channel ? `<#${channelId}>` : `#${channelId}`;
@@ -61,7 +61,7 @@ function formatChannelMention(guild, channelId) {
 
 function formatRoleMention(guild, roleId) {
     if (!roleId) {
-        return '`Not set`';
+        return '`Sin configurar`';
     }
     const role = guild.roles.cache.get(roleId);
     return role ? `<@&${roleId}>` : `@${roleId}`;
@@ -85,58 +85,58 @@ function getBotPresenceText() {
 function getThemeColorLines() {
     const colors = botConfig.embeds.colors;
     return [
-        `🎨 Primary \`${colors.primary}\` · Success \`${colors.success}\``,
-        `⚠️ Warning \`${colors.warning}\` · Error \`${colors.error}\``,
+        `Primario \`${colors.primary}\` · Success \`${colors.success}\``,
+        `Advertencia \`${colors.warning}\` · Error \`${colors.error}\``,
     ].join('\n');
 }
 
 function buildDashboardEmbed(config, guild) {
     const setupDone = config.setupWizardCompleted;
 
-    return createEmbed({
-        title: '⚙️ Server Configuration',
-        description: `Core settings for **${guild.name}**. Pick an option below or run the setup wizard.`,
+ return createEmbed({
+ title: 'Configuración del servidor',
+ description: `Configuración principal de **${guild.name}**. Selecciona una opción o inicia el asistente.`,
         color: 'info',
         fields: [
             {
-                name: '⌨️ Server Prefix',
+ name: 'Prefijo del servidor',
                 value: `\`${config.prefix || getCommandPrefix()}\``,
                 inline: true,
             },
             {
-                name: '🛡️ Moderator Role',
+ name: 'Rol de moderación',
                 value: formatRoleMention(guild, config.modRole),
                 inline: true,
             },
             {
-                name: '📋 Log Channel',
+ name: 'Canal de registros',
                 value: formatChannelMention(guild, config.logging?.channels?.audit),
                 inline: true,
             },
             {
-                name: '💚 Bot Status',
+ name: 'Estado del bot',
                 value: getBotPresenceText(),
                 inline: false,
             },
             {
-                name: '🎨 Embed Theme',
-                value: `${getThemeColorLines()}\n-# Colors are set in bot config and apply globally.`,
+ name: 'Tema de los mensajes',
+                value: `${getThemeColorLines()}\n-# Los colores se configuran en los ajustes del bot y se aplican en todo el servidor.`,
                 inline: false,
             },
             {
-                name: '⚡ Command Access',
-                value: 'Use `/commands dashboard` to enable or disable commands and subcommands.',
+ name: 'Acceso a comandos',
+                value: 'Usa `/commands dashboard` para activar o desactivar comandos y subcomandos.',
                 inline: false,
             },
             {
-                name: `${setupDone ? '✅' : '📝'} Setup`,
+ name: `configuración`,
                 value: setupDone
-                    ? 'Setup wizard completed — re-run anytime to update settings.'
-                    : 'Run the setup wizard to configure your server quickly.',
+                    ? 'El asistente se completó. Puedes iniciarlo de nuevo para actualizar los ajustes.'
+                    : 'Inicia el asistente para configurar el servidor.',
                 inline: false,
             },
         ],
-        footer: 'Dashboard closes after 10 minutes of inactivity',
+        footer: 'El panel se cierra tras 10 minutos de inactividad.',
     });
 }
 
@@ -144,23 +144,23 @@ function buildSettingsSelect(guildId) {
     return new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
             .setCustomId(`${DASHBOARD_CUSTOM_ID}:${guildId}`)
-            .setPlaceholder('⚙️ Select a setting to edit...')
+ .setPlaceholder('Selecciona un ajuste para editar...')
             .addOptions(
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('Server Prefix')
-                    .setDescription('Change the text command prefix')
-                    .setValue('prefix')
-                    .setEmoji('⌨️'),
+ .setLabel('Prefijo del servidor')
+ .setDescription('Cambia el prefijo de los comandos de texto')
+                    .setValue('prefix'),
+
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('Moderator Role')
-                    .setDescription('Role used for moderation commands')
-                    .setValue('modRole')
-                    .setEmoji('🛡️'),
+ .setLabel('Rol de moderación')
+ .setDescription('Rol utilizado para los comandos de moderación')
+                    .setValue('modRole'),
+
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('Log Channel')
-                    .setDescription('Channel for system log messages')
+ .setLabel('Canal de registros')
+ .setDescription('Canal para los mensajes de registro del sistema')
                     .setValue('logChannelId')
-                    .setEmoji('📋'),
+
             ),
     );
 }
@@ -169,8 +169,7 @@ function buildButtonRow(config, guildId) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`${WIZARD_BUTTON_ID}:${guildId}`)
-            .setLabel(config.setupWizardCompleted ? 'Re-run Setup Wizard' : 'Start Setup Wizard')
-            .setEmoji('📝')
+ .setLabel(config.setupWizardCompleted ? 'Iniciar de nuevo el asistente de configuración' : 'Iniciar el asistente de configuración')
             .setStyle(config.setupWizardCompleted ? ButtonStyle.Secondary : ButtonStyle.Success),
     );
 }
@@ -192,9 +191,9 @@ function extractId(value) {
 
 async function askQuestion(dmChannel, userId, prompt, stepNumber, totalSteps) {
     await dmChannel.send({
-        embeds: [createEmbed({
-            title: `Setup Question ${stepNumber}/${totalSteps}`,
-            description: prompt,
+ embeds: [createEmbed({
+ title: `Pregunta ${stepNumber}/${totalSteps}`,
+ description: prompt,
             color: 'primary',
         })],
     });
@@ -207,7 +206,7 @@ async function askQuestion(dmChannel, userId, prompt, stepNumber, totalSteps) {
 
     if (!collected || !collected.size) {
         await dmChannel.send({
-            embeds: [buildUserErrorEmbed(ErrorTypes.RATE_LIMIT, 'You did not answer in time. Run the setup wizard again when ready.')],
+            embeds: [buildUserErrorEmbed(ErrorTypes.RATE_LIMIT, 'No respondiste a tiempo. Cuando quieras, inicia de nuevo el asistente.')],
         });
         return null;
     }
@@ -215,7 +214,7 @@ async function askQuestion(dmChannel, userId, prompt, stepNumber, totalSteps) {
     const answer = collected.first().content.trim();
     if (answer.toLowerCase() === 'cancel') {
         await dmChannel.send({
-            embeds: [infoEmbed('Setup Cancelled', 'Setup wizard stopped. Your saved answers are still applied.')],
+ embeds: [infoEmbed('asistente cancelado', 'El asistente se detuvo. Los cambios guardados siguen aplicados.')],
         });
         return { cancelled: true };
     }
@@ -225,32 +224,32 @@ async function askQuestion(dmChannel, userId, prompt, stepNumber, totalSteps) {
 
 function formatSavedAck(key, value, guild) {
     if (key === 'prefix') {
-        return `Server prefix saved as \`${value}\`.`;
+        return `Se guardó el prefijo del servidor: \`${value}\`.`;
     }
 
     if (key === 'logChannelId') {
         if (value === null) {
-            return 'Log channel cleared.';
+            return 'Se quitó el canal de registros.';
         }
         const channel = guild.channels.cache.get(value);
-        return `Log channel saved as ${channel ?? `<#${value}>`}.`;
+        return `Se guardó el canal de registros: ${channel ?? `<#${value}>`}.`;
     }
 
     if (key === 'modRole') {
         if (value === null) {
-            return 'Moderator role cleared.';
+            return 'Se quitó el rol de moderación.';
         }
         const role = guild.roles.cache.get(value);
-        return `Moderator role saved as ${role ?? `<@&${value}>`}.`;
+        return `Se guardó el rol de moderación: ${role ?? `<@&${value}>`}.`;
     }
 
-    return 'Setting saved.';
+    return 'Se guardó el ajuste.';
 }
 
 async function validateGuildChannelId(guild, channelId) {
     const channel = guild.channels.cache.get(channelId) ?? await guild.channels.fetch(channelId).catch(() => null);
     if (!channel || !channel.isTextBased()) {
-        throw new Error('That channel was not found in this server or is not a text channel.');
+        throw new Error('No se encontró el canal en este servidor o no es un canal de texto.');
     }
     return channel.id;
 }
@@ -258,7 +257,7 @@ async function validateGuildChannelId(guild, channelId) {
 async function validateGuildRoleId(guild, roleId) {
     const role = guild.roles.cache.get(roleId) ?? await guild.roles.fetch(roleId).catch(() => null);
     if (!role) {
-        throw new Error('That role was not found in this server.');
+        throw new Error('No se encontró el rol en este servidor.');
     }
     return role.id;
 }
@@ -274,7 +273,7 @@ async function runSetupWizard(buttonInteraction, config, guild, client, rootInte
 
     if (activeWizardSessions.has(user.id)) {
         await buttonInteraction.followUp({
-            embeds: [warningEmbed('Setup Already Running', 'You already have a setup wizard open in your DMs. Reply there to continue, or type `cancel` to stop it.')],
+ embeds: [warningEmbed('Asistente en curso', 'Ya tienes un asistente abierto en tus mensajes directos. Responde allí para continuar o escribe `cancel` para detenerlo.')],
             flags: MessageFlags.Ephemeral,
         }).catch(() => {});
         return;
@@ -299,40 +298,40 @@ async function runSetupWizard(buttonInteraction, config, guild, client, rootInte
     const prompts = [
         {
             key: 'prefix',
-            skipMessage: 'Keeping the current server prefix.',
-            question: 'What command prefix should this server use?\nCurrent: `' + (config.prefix || getCommandPrefix()) + '`\nReply `skip` to keep it, or `cancel` to stop.',
+            skipMessage: 'Se conservará el prefijo actual del servidor.',
+            question: '¿Qué prefijo usarán los comandos de este servidor?\nActual: `' + (config.prefix || getCommandPrefix()) + '`\nEscribe `skip` para conservarlo o `cancel` para detener el asistente.',
             parse: async (answer) => {
                 const normalized = answer.trim();
                 if (normalized.toLowerCase() === 'skip') return undefined;
                 if (/\s/.test(normalized) || normalized.length < 1 || normalized.length > 10) {
-                    throw new Error('Prefix must be 1-10 characters with no spaces.');
+                    throw new Error('El prefijo debe tener entre 1 y 10 caracteres y no puede incluir espacios.');
                 }
                 return normalized;
             },
         },
         {
             key: 'logChannelId',
-            skipMessage: 'Keeping the current log channel.',
-            question: 'Which channel should receive bot logs?\nSend a channel mention, channel ID, `none` to clear, `skip` to keep the current value, or `cancel` to stop.',
+            skipMessage: 'Se conservará el canal de registros actual.',
+            question: '¿En qué canal se publicarán los registros del bot?\nEnvía una mención o el ID del canal. Escribe `none` para quitarlo, `skip` para conservar el valor actual o `cancel` para detener el asistente.',
             parse: async (answer) => {
                 const normalized = answer.trim();
                 if (normalized.toLowerCase() === 'skip') return undefined;
                 if (normalized.toLowerCase() === 'none') return null;
                 const id = extractId(normalized);
-                if (!id) throw new Error('Provide a valid channel mention or ID from this server.');
+                if (!id) throw new Error('Proporciona una mención válida o el ID de un canal de este servidor.');
                 return validateGuildChannelId(guild, id);
             },
         },
         {
             key: 'modRole',
-            skipMessage: 'Keeping the current moderator role.',
-            question: 'What role should moderators have?\nSend a role mention, role ID, `none` to clear, `skip` to keep the current value, or `cancel` to stop.',
+            skipMessage: 'Se conservará el rol de moderación actual.',
+            question: '¿Qué rol se asignará al equipo de moderación?\nEnvía una mención o el ID del rol. Escribe `none` para quitarlo, `skip` para conservar el valor actual o `cancel` para detener el asistente.',
             parse: async (answer) => {
                 const normalized = answer.trim();
                 if (normalized.toLowerCase() === 'skip') return undefined;
                 if (normalized.toLowerCase() === 'none') return null;
                 const id = extractId(normalized);
-                if (!id) throw new Error('Provide a valid role mention or ID from this server.');
+                if (!id) throw new Error('Proporciona una mención válida o el ID de un rol de este servidor.');
                 return validateGuildRoleId(guild, id);
             },
         },
@@ -345,9 +344,9 @@ async function runSetupWizard(buttonInteraction, config, guild, client, rootInte
     try {
         try {
             await dmChannel.send({
-                embeds: [createEmbed({
-                    title: '📝 Setup Wizard',
-                    description: 'Answer each question in this DM.\n\n• Type `skip` to keep the current value\n• Type `cancel` to stop the wizard',
+ embeds: [createEmbed({
+ title: 'Asistente de configuración',
+ description: 'Responde cada pregunta en este mensaje directo.\n\nEscribe `skip` para conservar el valor actual.\nEscribe `cancel` para detener el asistente.',
                     color: 'info',
                 })],
             });
@@ -389,13 +388,13 @@ async function runSetupWizard(buttonInteraction, config, guild, client, rootInte
 
                     if (value === undefined) {
                         await dmChannel.send({
-                            embeds: [infoEmbed('Skipped', prompt.skipMessage)],
+ embeds: [infoEmbed('Saltado', prompt.skipMessage)],
                         });
                     } else {
                         await ConfigService.updateSetting(client, guild.id, prompt.key, value, user.id);
                         changes[prompt.key] = value;
                         await dmChannel.send({
-                            embeds: [successEmbed('Saved', formatSavedAck(prompt.key, value, guild))],
+ embeds: [successEmbed('Guardado', formatSavedAck(prompt.key, value, guild))],
                         });
 
                         try {
@@ -410,7 +409,7 @@ async function runSetupWizard(buttonInteraction, config, guild, client, rootInte
                 } catch (error) {
                     errors.push(`• ${prompt.key}: ${error.message}`);
                     await dmChannel.send({
-                        embeds: [buildUserErrorEmbed(ErrorTypes.VALIDATION, `${error.message}\n\nPlease reply again with a valid answer, \`skip\`, or \`cancel\`.`)],
+                        embeds: [buildUserErrorEmbed(ErrorTypes.VALIDATION, `${error.message}\n\nResponde de nuevo con un valor válido, \`skip\` o \`cancel\`.`)],
                     });
                 }
             }
@@ -429,26 +428,26 @@ async function runSetupWizard(buttonInteraction, config, guild, client, rootInte
         }
 
         const summaryTitle = wizardCancelled
-            ? (Object.keys(changes).length > 0 ? 'Setup Stopped' : 'Setup Cancelled')
-            : (errors.length > 0 ? 'Setup Complete' : 'Setup Complete');
+            ? (Object.keys(changes).length > 0 ? 'Asistente detenido' : 'Asistente cancelado')
+            : (errors.length > 0 ? 'Configuración completada' : 'Configuración completada');
 
         const summaryBody = wizardCancelled
             ? (Object.keys(changes).length > 0
-                ? `Setup stopped early. Saved **${Object.keys(changes).length}** setting(s) before stopping.`
-                : 'Setup wizard stopped before any changes were saved.')
+                ? `El asistente se detuvo. Se guardaron **${Object.keys(changes).length}** ajustes.`
+                : 'El asistente se detuvo antes de guardar cambios.')
             : (Object.keys(changes).length > 0
-                ? `Updated **${Object.keys(changes).length}** setting(s).${errors.length > 0 ? ' Some answers needed retries.' : ''}`
-                : 'No changes were applied.');
+                ? `Se actualizaron **${Object.keys(changes).length}** ajustes.${errors.length > 0 ? ' Algunas respuestas necesitaron varios intentos.' : ''}`
+                : 'No se aplicaron cambios.');
 
-        const summaryEmbed = createEmbed({
-            title: wizardCancelled ? `⚠️ ${summaryTitle}` : `✅ ${summaryTitle}`,
-            description: summaryBody,
+ const summaryEmbed = createEmbed({
+ title: wizardCancelled ? `Cancelado: ${summaryTitle}` : `Completado: ${summaryTitle}`,
+ description: summaryBody,
             color: wizardCancelled ? 'warning' : (errors.length > 0 ? 'warning' : 'success'),
         });
 
         if (errors.length > 0) {
             const uniqueErrors = [...new Set(errors)];
-            summaryEmbed.addFields({ name: 'Issues', value: uniqueErrors.join('\n').slice(0, 1024) });
+ summaryEmbed.addFields({ name: 'Problemas', value: uniqueErrors.join('\n').slice(0, 1024) });
         }
 
         await dmChannel.send({ embeds: [summaryEmbed] });
@@ -470,19 +469,19 @@ async function showSettingModal(selectInteraction, guildId, setting) {
     if (setting === 'logChannelId') {
         const modal = new ModalBuilder()
             .setCustomId(modalCustomId)
-            .setTitle('📋 Update Log Channel');
+ .setTitle('Actualizar el canal de registros');
 
         const channelSelect = new ChannelSelectMenuBuilder()
             .setCustomId('log_channel')
-            .setPlaceholder('Select a text channel...')
+ .setPlaceholder('Selecciona un canal de texto...')
             .setMinValues(1)
             .setMaxValues(1)
             .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
             .setRequired(true);
 
         const channelLabel = new LabelBuilder()
-            .setLabel('Log Channel')
-            .setDescription('Channel where system log messages will be sent')
+ .setLabel('Canal de registros')
+ .setDescription('Canal donde se enviarán los mensajes de registro')
             .setChannelSelectMenuComponent(channelSelect);
 
         modal.addLabelComponents(channelLabel);
@@ -493,18 +492,18 @@ async function showSettingModal(selectInteraction, guildId, setting) {
     if (setting === 'modRole') {
         const modal = new ModalBuilder()
             .setCustomId(modalCustomId)
-            .setTitle('🛡️ Update Moderator Role');
+ .setTitle('Actualizar el rol de moderación');
 
         const roleSelect = new RoleSelectMenuBuilder()
             .setCustomId('mod_role')
-            .setPlaceholder('Select a moderator role...')
+ .setPlaceholder('Selecciona un rol de moderación...')
             .setMinValues(1)
             .setMaxValues(1)
             .setRequired(true);
 
         const roleLabel = new LabelBuilder()
-            .setLabel('Moderator Role')
-            .setDescription('Role used for moderation commands')
+ .setLabel('Rol de moderación')
+ .setDescription('Rol utilizado para los comandos de moderación')
             .setRoleSelectMenuComponent(roleSelect);
 
         modal.addLabelComponents(roleLabel);
@@ -514,11 +513,11 @@ async function showSettingModal(selectInteraction, guildId, setting) {
 
     const modal = new ModalBuilder()
         .setCustomId(modalCustomId)
-        .setTitle('Update Server Prefix');
+ .setTitle('Actualizar el prefijo del servidor');
 
     const textInput = new TextInputBuilder()
         .setCustomId('value')
-        .setLabel('New prefix (1-10 characters, no spaces)')
+ .setLabel('Nuevo prefijo (1-10 caracteres, sin espacios)')
         .setStyle(TextInputStyle.Short)
         .setRequired(true)
         .setMinLength(1)
@@ -532,7 +531,7 @@ function resolveSettingModalValue(setting, submitted) {
     if (setting === 'logChannelId') {
         const channelId = submitted.fields.getField('log_channel')?.values?.[0];
         if (!channelId) {
-            throw new Error('Please select a log channel.');
+            throw new Error('Selecciona un canal de registros.');
         }
         return channelId;
     }
@@ -540,14 +539,14 @@ function resolveSettingModalValue(setting, submitted) {
     if (setting === 'modRole') {
         const roleId = submitted.fields.getField('mod_role')?.values?.[0];
         if (!roleId) {
-            throw new Error('Please select a moderator role.');
+            throw new Error('Selecciona un rol de moderación.');
         }
         return roleId;
     }
 
     const prefix = submitted.fields.getTextInputValue('value')?.trim();
     if (!prefix || prefix.length < 1 || prefix.length > 10 || /\s/.test(prefix)) {
-        throw new Error('Prefix must be 1-10 characters with no spaces.');
+        throw new Error('El prefijo debe tener entre 1 y 10 caracteres y no puede incluir espacios.');
     }
     return prefix;
 }
@@ -555,15 +554,15 @@ function resolveSettingModalValue(setting, submitted) {
 function buildSettingSuccessMessage(setting, value, guild) {
     if (setting === 'logChannelId') {
         const channel = guild.channels.cache.get(value);
-        return `Log channel set to ${channel ?? `<#${value}>`}.`;
+        return `Se estableció el canal de registros: ${channel ?? `<#${value}>`}.`;
     }
 
     if (setting === 'modRole') {
         const role = guild.roles.cache.get(value);
-        return `Moderator role set to ${role ?? `<@&${value}>`}.`;
+        return `Se estableció el rol de moderación: ${role ?? `<@&${value}>`}.`;
     }
 
-    return `Server prefix set to \`${value}\`.`;
+    return `Se estableció el prefijo del servidor: \`${value}\`.`;
 }
 
 async function handleSettingModalSubmit(selectInteraction, rootInteraction, setting, guildId, client) {
@@ -587,7 +586,7 @@ async function handleSettingModalSubmit(selectInteraction, rootInteraction, sett
         await ConfigService.updateSetting(client, guildId, setting, value, submitted.user.id);
 
         await submitted.reply({
-            embeds: [successEmbed('Configuration Updated', buildSettingSuccessMessage(setting, value, submitted.guild))],
+ embeds: [successEmbed('configuración actualizada', buildSettingSuccessMessage(setting, value, submitted.guild))],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -597,7 +596,7 @@ async function handleSettingModalSubmit(selectInteraction, rootInteraction, sett
         logger.error('Config wizard modal submit error:', error);
         await replyUserError(submitted, {
             type: ErrorTypes.CONFIGURATION,
-            message: error.message || 'Please try again.',
+ message: error.message || 'Vuelve a intentarlo.',
         }).catch(() => {});
     }
 }
@@ -606,7 +605,7 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName('configwizard')
-        .setDescription('Open the server configuration dashboard and setup wizard')
+ .setDescription('Abre el panel de configuración del servidor y el asistente')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setDMPermission(false),
     category: 'Core',
@@ -621,7 +620,7 @@ export default {
             if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
                 return replyUserError(interaction, {
                     type: ErrorTypes.PERMISSION,
-                    message: 'You need the **Manage Server** permission to use this command.',
+ message: 'Necesitas el permiso **Administrar servidor** para usar este comando.',
                 });
             }
 
@@ -672,7 +671,7 @@ export default {
                     logger.error('Config dashboard interaction error:', error);
                     await replyUserError(componentInteraction, {
                         type: ErrorTypes.UNKNOWN,
-                        message: 'Failed to process your selection. Please try again.',
+ message: 'No se pudo procesar la selección. Vuelve a intentarlo.',
                     }).catch(() => {});
                 }
             });
@@ -680,7 +679,7 @@ export default {
             logger.error('Config command error:', error);
             await replyUserError(interaction, {
                 type: ErrorTypes.CONFIGURATION,
-                message: 'Failed to open configuration dashboard. Please try again.',
+ message: 'No se pudo abrir el panel de configuración. Vuelve a intentarlo.',
             });
         }
     },

@@ -9,17 +9,17 @@ import EconomyService from '../../services/economyService.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('pay')
-        .setDescription('Pay another user some of your cash')
+        .setDescription('Paga a otro usuario parte de tu dinero')
         .addUserOption(option =>
             option
                 .setName('user')
-                .setDescription('User to pay')
+                .setDescription('Usuario para pagar')
                 .setRequired(true)
         )
         .addIntegerOption(option =>
             option
                 .setName('amount')
-                .setDescription('Amount to pay')
+                .setDescription('cantidad a pagar')
                 .setRequired(true)
                 .setMinValue(1)
         ),
@@ -27,14 +27,14 @@ export default {
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
         if (!deferred) return;
-            
+
             const senderId = interaction.user.id;
             const receiver = interaction.options.getUser("user");
             const amount = interaction.options.getInteger("amount");
             const guildId = interaction.guildId;
 
-            logger.debug(`[ECONOMY] Pay command initiated`, { 
-                senderId, 
+            logger.debug(`[ECONOMY] Pay command initiated`, {
+                senderId,
                 receiverId: receiver.id,
                 amount,
                 guildId
@@ -42,25 +42,25 @@ export default {
 
             if (receiver.bot) {
                 throw createError(
-                    "Cannot pay bot",
+                    "no puedo pagar",
                     ErrorTypes.VALIDATION,
                     "You cannot pay a bot.",
                     { receiverId: receiver.id, isBot: true }
                 );
             }
-            
+
             if (receiver.id === senderId) {
                 throw createError(
-                    "Cannot pay self",
+                    "No puedo pagarme",
                     ErrorTypes.VALIDATION,
                     "You cannot pay yourself.",
                     { senderId, receiverId: receiver.id }
                 );
             }
-            
+
             if (amount <= 0) {
                 throw createError(
-                    "Invalid payment amount",
+                    "Monto de pago no válido",
                     ErrorTypes.VALIDATION,
                     "Amount must be greater than zero.",
                     { amount, senderId }
@@ -74,16 +74,16 @@ export default {
 
             if (!senderData) {
                 throw createError(
-                    "Failed to load sender economy data",
+                    "No se pudieron cargar los datos económicos del remitente",
                     ErrorTypes.DATABASE,
                     "Failed to load your economy data. Please try again later.",
                     { userId: senderId, guildId }
                 );
             }
-            
+
             if (!receiverData) {
                 throw createError(
-                    "Failed to load receiver economy data",
+                    "No se pudieron cargar los datos económicos del receptor",
                     ErrorTypes.DATABASE,
                     "Failed to load the receiver's economy data. Please try again later.",
                     { userId: receiver.id, guildId }
@@ -91,10 +91,10 @@ export default {
             }
 
             const result = await EconomyService.transferMoney(
-                client, 
-                guildId, 
-                senderId, 
-                receiver.id, 
+                client,
+                guildId,
+                senderId,
+                receiver.id,
                 amount
             );
 
@@ -102,23 +102,23 @@ export default {
             const updatedReceiverData = await getEconomyData(client, guildId, receiver.id);
 
             const embed = successEmbed(
-                'Payment Successful',
-                `You successfully paid **${receiver.username}** the amount of **$${amount.toLocaleString()}**!`
+                'pago exitoso',
+                `¡Pagó exitosamente **${receiver.username}** la cantidad de **$${amount.toLocaleString()}**!`
             )
                 .addFields(
                     {
-                        name: "Payment Amount",
+                        name: "Monto del pago",
                         value: `$${amount.toLocaleString()}`,
                         inline: true,
                     },
                     {
-                        name: "Your New Balance",
+                        name: "Tu nuevo saldo",
                         value: `$${updatedSenderData.wallet.toLocaleString()}`,
                         inline: true,
                     },
                 )
                 .setFooter({
-                    text: `Paid to ${receiver.tag}`,
+                    text: `Pagado a ${receiver.tag}`,
                     iconURL: receiver.displayAvatarURL(),
                 });
 
@@ -133,11 +133,11 @@ export default {
             });
 
             try {
-                const receiverEmbed = createEmbed({ 
-                    title: "Incoming Payment!", 
-                    description: `${interaction.user.username} paid you **$${amount.toLocaleString()}**.` 
+                const receiverEmbed = createEmbed({
+                    title: "¡Pago entrante!",
+                    description: ``
                 }).addFields({
-                    name: "Your New Cash",
+                    name: "Tu nuevo dinero en efectivo",
                     value: `$${updatedReceiverData.wallet.toLocaleString()}`,
                     inline: true,
                 });

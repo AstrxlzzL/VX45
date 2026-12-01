@@ -15,14 +15,14 @@ class EconomyService {
   static MINE_COOLDOWN = 60 * 60 * 1000;
   static FISH_COOLDOWN = 45 * 60 * 1000;
   static BEG_COOLDOWN = 30 * 60 * 1000;
-  
+
   static DAILY_AMOUNT = 1000;
   static MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
 
   static assertSafeBalance(value, context = {}) {
     if (!Number.isSafeInteger(value) || value < 0 || value > this.MAX_SAFE_INTEGER) {
       throw createError(
-        "Invalid balance state",
+        "Estado de saldo no válido",
         ErrorTypes.VALIDATION,
         "Operation would create an invalid account balance.",
         { value, ...context }
@@ -32,12 +32,12 @@ class EconomyService {
 
   static async claimDaily(client, guildId, userId) {
     logger.debug(`[ECONOMY_SERVICE] claimDaily requested`, { userId, guildId });
-    
+
     const userData = await getEconomyData(client, guildId, userId);
     if (!userData) {
       logger.error(`[ECONOMY_SERVICE] Failed to load economy data for daily`);
       throw createError(
-        "Failed to load economy data",
+        "No se pudieron cargar los datos económicos",
         ErrorTypes.DATABASE,
         "Failed to load your economy data. Please try again later.",
         { userId, guildId }
@@ -54,7 +54,7 @@ class EconomyService {
         timeRemaining: remaining
       });
       throw createError(
-        "Daily cooldown active",
+        "Enfriamiento diario activo",
         ErrorTypes.RATE_LIMIT,
         `You need to wait before claiming daily again. Try again in **${this.formatDuration(remaining)}**.`,
         { remaining, cooldownType: 'daily' }
@@ -69,7 +69,7 @@ class EconomyService {
 
     try {
       await setEconomyData(client, guildId, userId, userData);
-      
+
       logger.info(`[ECONOMY_TRANSACTION] Daily claimed`, {
         userId,
         guildId,
@@ -91,7 +91,7 @@ class EconomyService {
         amount: earned
       });
       throw createError(
-        "Failed to save daily claim",
+        "No se pudo guardar el reclamo diario",
         ErrorTypes.DATABASE,
         "Failed to process your daily. Please try again.",
         { userId, guildId }
@@ -109,7 +109,7 @@ class EconomyService {
 
     if (amount <= 0) {
       throw createError(
-        "Invalid transfer amount",
+        "Monto de transferencia no válido",
         ErrorTypes.VALIDATION,
         "Amount must be greater than zero.",
         { amount, senderId }
@@ -118,7 +118,7 @@ class EconomyService {
 
     if (senderId === receiverId) {
       throw createError(
-        "Cannot pay self",
+        "No puedo pagarme",
         ErrorTypes.VALIDATION,
         "You cannot pay yourself.",
         { senderId, receiverId }
@@ -138,7 +138,7 @@ class EconomyService {
         receiverLoaded: !!receiverData
       });
       throw createError(
-        "Failed to load economy data",
+        "No se pudieron cargar los datos económicos",
         ErrorTypes.DATABASE,
         "Failed to load economy data. Please try again later.",
         { senderId, receiverId, guildId }
@@ -152,7 +152,7 @@ class EconomyService {
         available: senderData.wallet
       });
       throw createError(
-        "Insufficient funds",
+        "Fondos insuficientes",
         ErrorTypes.VALIDATION,
         `You only have **$${senderData.wallet.toLocaleString()}** in cash.`,
         { required: amount, available: senderData.wallet, senderId }
@@ -170,25 +170,25 @@ class EconomyService {
     receiverData.wallet = receiverNext;
 
     try {
-      
+
       await setEconomyData(client, guildId, senderId, senderData);
-      
+
       try {
-        
+
         await setEconomyData(client, guildId, receiverId, receiverData);
       } catch (receiverError) {
-        
+
         logger.error(`[ECONOMY_CRITICAL] Failed to credit receiver ${receiverId}. Attempting rollback for sender ${senderId}...`, receiverError);
-        
+
         senderData.wallet = walletBefore;
         try {
           await setEconomyData(client, guildId, senderId, senderData);
           logger.info(`[ECONOMY_ROLLBACK] Successfully rolled back sender ${senderId} after receiver credit failure.`);
         } catch (rollbackError) {
           logger.error(`[ECONOMY_FATAL] ROLLBACK FAILED for sender ${senderId}! Data is now inconsistent.`, rollbackError);
-          
+
         }
-        
+
         throw receiverError;
       }
 
@@ -218,7 +218,7 @@ class EconomyService {
         receiverAfter: receiverData.wallet
       });
       throw createError(
-        "Failed to save transfer",
+        "No se pudo guardar la transferencia",
         ErrorTypes.DATABASE,
         "Failed to process transfer. Please try again.",
         { senderId, receiverId, amount }
@@ -229,7 +229,7 @@ class EconomyService {
   static async addMoney(client, guildId, userId, amount, source = 'unknown') {
     if (amount <= 0) {
       throw createError(
-        "Invalid amount",
+        "Cantidad no válida",
         ErrorTypes.VALIDATION,
         "Amount must be positive",
         { amount, userId, source }
@@ -263,7 +263,7 @@ class EconomyService {
   static async removeMoney(client, guildId, userId, amount, reason = 'unknown') {
     if (amount <= 0) {
       throw createError(
-        "Invalid amount",
+        "Cantidad no válida",
         ErrorTypes.VALIDATION,
         "Amount must be positive",
         { amount, userId, reason }
@@ -277,7 +277,7 @@ class EconomyService {
 
     if (balanceBefore < amount) {
       throw createError(
-        "Insufficient funds",
+        "Fondos insuficientes",
         ErrorTypes.VALIDATION,
         `You only have **$${balanceBefore.toLocaleString()}**.`,
         { required: amount, available: balanceBefore, reason }
@@ -310,7 +310,7 @@ class EconomyService {
 
     if (userData.wallet < amount) {
       throw createError(
-        "Insufficient cash",
+        "Efectivo insuficiente",
         ErrorTypes.VALIDATION,
         `You only have **$${userData.wallet.toLocaleString()}** in cash.`,
         { required: amount, available: userData.wallet }
@@ -320,7 +320,7 @@ class EconomyService {
     const currentBank = userData.bank || 0;
     if (currentBank + amount > maxBank) {
       throw createError(
-        "Bank capacity exceeded",
+        "Se superó la capacidad del banco",
         ErrorTypes.VALIDATION,
         `Your bank can only hold **$${maxBank.toLocaleString()}**. You would exceed capacity by **$${(currentBank + amount - maxBank).toLocaleString()}**.`,
         { capacity: maxBank, current: currentBank, requested: amount }
@@ -358,7 +358,7 @@ class EconomyService {
 
     if (bank < amount) {
       throw createError(
-        "Insufficient bank balance",
+        "Saldo bancario insuficiente",
         ErrorTypes.VALIDATION,
         `You only have **$${bank.toLocaleString()}** in your bank.`,
         { required: amount, available: bank }
@@ -405,7 +405,7 @@ class EconomyService {
   static validateAmount(amount, context = {}) {
     if (!Number.isInteger(amount)) {
       throw createError(
-        "Invalid amount - not an integer",
+        "Cantidad no válida: no es un número entero",
         ErrorTypes.VALIDATION,
         "Amount must be a whole number",
         context
@@ -414,7 +414,7 @@ class EconomyService {
 
     if (amount <= 0) {
       throw createError(
-        "Invalid amount - not positive",
+        "Importe no válido - no positivo",
         ErrorTypes.VALIDATION,
         "Amount must be positive",
         context
@@ -424,7 +424,7 @@ class EconomyService {
     if (amount > this.MAX_SAFE_INTEGER) {
       logger.error(`[ECONOMY] Amount exceeds MAX_SAFE_INTEGER`, { amount, context });
       throw createError(
-        "Amount too large",
+        "cantidad demasiado grande",
         ErrorTypes.VALIDATION,
         "The amount is too large to process",
         context
@@ -456,8 +456,8 @@ class EconomyService {
 wrapServiceClassMethods(EconomyService, (methodName) => ({
   service: 'EconomyService',
   operation: methodName,
-  message: `Economy service operation failed: ${methodName}`,
-  userMessage: 'An economy operation failed. Please try again in a moment.'
+  message: `Error en la operación del servicio económico: ${methodName}`,
+  userMessage: 'Una operación económica fracasó. Inténtelo de nuevo en un momento.'
 }));
 
 export default EconomyService;

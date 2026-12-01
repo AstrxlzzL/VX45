@@ -6,7 +6,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('unixtime')
-        .setDescription('Get the current Unix timestamp'),
+        .setDescription('Obtener la marca de tiempo actual de Unix'),
 
     async execute(interaction) {
         await InteractionHelper.safeExecute(
@@ -16,8 +16,8 @@ export default {
                 const unixTimestamp = Math.floor(now.getTime() / 1000);
 
                 const embed = successEmbed(
-                    '⏱️ Current Unix Timestamp',
-                    `**Seconds since Unix Epoch:** \`${unixTimestamp}\`\n` +
+                    'Marca de tiempo actual de Unix',
+                    `**Segundos desde la época Unix:** \\\`${unixTimestamp}\\\`\\n` +
                     `**Milliseconds since Unix Epoch:** \`${now.getTime()}\`\n\n` +
                     `**Human-readable (UTC):** ${now.toUTCString()}\n` +
                     `**ISO String:** ${now.toISOString()}`

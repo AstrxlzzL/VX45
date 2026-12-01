@@ -30,13 +30,13 @@ let lastCleanupAt = 0;
 
 export async function verifyUser(client, guildId, userId, options = {}) {
     const { source = 'manual', moderatorId = null } = options;
-    
+
     try {
-        
+
         const guild = client.guilds.cache.get(guildId);
         if (!guild) {
             throw createError(
-                `Guild ${guildId} not found`,
+                `Gremio ${guildId} no encontrado`,
                 ErrorTypes.CONFIGURATION,
                 "Guild not found in bot cache.",
                 { guildId }
@@ -48,7 +48,7 @@ export async function verifyUser(client, guildId, userId, options = {}) {
             member = await guild.members.fetch(userId);
         } catch (error) {
             throw createError(
-                `Member ${userId} not found in guild`,
+                `Miembro ${userId} no encontrado en el gremio`,
                 ErrorTypes.USER_INPUT,
                 "User is not in this server.",
                 { userId, guildId }
@@ -56,10 +56,10 @@ export async function verifyUser(client, guildId, userId, options = {}) {
         }
 
         const guildConfig = await getGuildConfig(client, guildId);
-        
+
         if (!guildConfig.verification?.enabled) {
             throw createError(
-                "Verification system disabled",
+                "Sistema de verificación desactivado",
                 ErrorTypes.CONFIGURATION,
                 "The verification system is not enabled on this server.",
                 { guildId }
@@ -72,7 +72,7 @@ export async function verifyUser(client, guildId, userId, options = {}) {
         const canAssignRole = await validateBotCanAssignRole(guild, verifiedRole.id);
         if (!canAssignRole) {
             throw createError(
-                'Bot cannot assign verified role',
+                'El bot no puede asignar un rol verificado',
                 ErrorTypes.PERMISSION,
                 "I can't assign the verified role. Please check my **Manage Roles** permission and role hierarchy.",
                 { guildId, roleId: verifiedRole.id }
@@ -120,8 +120,8 @@ export async function verifyUser(client, guildId, userId, options = {}) {
             service: 'verificationService',
             operation: 'verifyUser',
             type: ErrorTypes.UNKNOWN,
-            message: 'Verification operation failed: verifyUser',
-            userMessage: 'Verification failed. Please try again in a moment.',
+            message: 'La operación de verificación falló: verificarUsuario',
+            userMessage: 'La verificación falló. Inténtelo de nuevo en un momento.',
             context: { guildId, userId, source: options.source }
         });
         logger.error('Error verifying user', {
@@ -176,7 +176,7 @@ function pruneVerificationTrackers(now = Date.now()) {
 
 export async function autoVerifyOnJoin(client, guild, member, verificationConfig) {
     try {
-        
+
         if (!verificationConfig.autoVerify?.enabled) {
             return {
                 autoVerified: false,
@@ -269,8 +269,8 @@ export async function autoVerifyOnJoin(client, guild, member, verificationConfig
             service: 'verificationService',
             operation: 'autoVerifyOnJoin',
             type: ErrorTypes.UNKNOWN,
-            message: 'Verification operation failed: autoVerifyOnJoin',
-            userMessage: 'Automatic verification failed. Please verify manually.',
+            message: 'Error en la operación de verificación: autoVerifyOnJoin',
+            userMessage: 'La verificación automática falló. Por favor verifique manualmente.',
             context: { guildId: guild.id, userId: member.id }
         });
         logger.error('Error in auto-verification on join', {
@@ -279,7 +279,7 @@ export async function autoVerifyOnJoin(client, guild, member, verificationConfig
             error: typedError.message,
             errorCode: typedError.context?.errorCode
         });
-        
+
         return {
             autoVerified: false,
             reason: 'auto_verify_error',
@@ -291,12 +291,12 @@ export async function autoVerifyOnJoin(client, guild, member, verificationConfig
 
 export async function removeVerification(client, guildId, userId, options = {}) {
     const { moderatorId = null, reason = 'admin_removal' } = options;
-    
+
     try {
         const guild = client.guilds.cache.get(guildId);
         if (!guild) {
             throw createError(
-                `Guild ${guildId} not found`,
+                `Gremio ${guildId} no encontrado`,
                 ErrorTypes.CONFIGURATION,
                 "Guild not found.",
                 { guildId }
@@ -308,7 +308,7 @@ export async function removeVerification(client, guildId, userId, options = {}) 
             member = await guild.members.fetch(userId);
         } catch (error) {
             throw createError(
-                `Member ${userId} not found`,
+                `Miembro ${userId} no encontrado`,
                 ErrorTypes.USER_INPUT,
                 "User is not in this server.",
                 { userId }
@@ -316,10 +316,10 @@ export async function removeVerification(client, guildId, userId, options = {}) 
         }
 
         const guildConfig = await getGuildConfig(client, guildId);
-        
+
         if (!guildConfig.verification?.enabled) {
             throw createError(
-                "Verification system disabled",
+                "Sistema de verificación desactivado",
                 ErrorTypes.CONFIGURATION,
                 "The verification system is not enabled.",
                 { guildId }
@@ -329,7 +329,7 @@ export async function removeVerification(client, guildId, userId, options = {}) 
         const verifiedRole = guild.roles.cache.get(guildConfig.verification.roleId);
         if (!verifiedRole) {
             throw createError(
-                "Verified role not found",
+                "Rol verificado no encontrado",
                 ErrorTypes.CONFIGURATION,
                 "The verified role no longer exists.",
                 { roleId: guildConfig.verification.roleId }
@@ -339,7 +339,7 @@ export async function removeVerification(client, guildId, userId, options = {}) 
         const canAssignRole = await validateBotCanAssignRole(guild, verifiedRole.id);
         if (!canAssignRole) {
             throw createError(
-                'Bot cannot manage verified role',
+                'El bot no puede gestionar el rol verificado',
                 ErrorTypes.PERMISSION,
                 "I can't remove the verified role right now. Please check my **Manage Roles** permission and role hierarchy.",
                 { guildId, roleId: verifiedRole.id }
@@ -354,7 +354,7 @@ export async function removeVerification(client, guildId, userId, options = {}) 
         }
 
         await member.roles.remove(
-            verifiedRole.id, 
+            verifiedRole.id,
             `Verification removed by ${moderatorId || 'system'}: ${reason}`
         );
 
@@ -383,8 +383,8 @@ export async function removeVerification(client, guildId, userId, options = {}) 
             service: 'verificationService',
             operation: 'removeVerification',
             type: ErrorTypes.UNKNOWN,
-            message: 'Verification operation failed: removeVerification',
-            userMessage: 'Failed to remove verification. Please try again in a moment.',
+            message: 'La operación de verificación falló: eliminarVerificación',
+            userMessage: 'No se pudo eliminar la verificación. Inténtelo de nuevo en un momento.',
             context: { guildId, userId, reason }
         });
         logger.error('Error removing verification', {
@@ -401,7 +401,7 @@ export async function validateVerificationSetup(guild, verificationConfig) {
     const botMember = guild.members.me;
     if (!botMember) {
         throw createError(
-            'Bot member not available in guild cache',
+            'Miembro del bot no disponible en la caché del gremio',
             ErrorTypes.CONFIGURATION,
             "I couldn't verify my server permissions. Please try again.",
             { guildId: guild.id }
@@ -411,7 +411,7 @@ export async function validateVerificationSetup(guild, verificationConfig) {
     const verifiedRole = guild.roles.cache.get(verificationConfig.roleId);
     if (!verifiedRole) {
         throw createError(
-            "Verified role not found",
+            "Rol verificado no encontrado",
             ErrorTypes.CONFIGURATION,
             "The verified role was deleted. Please run `/verification setup` again.",
             { roleId: verificationConfig.roleId, guildId: guild.id }
@@ -422,7 +422,7 @@ export async function validateVerificationSetup(guild, verificationConfig) {
         const channel = guild.channels.cache.get(verificationConfig.channelId);
         if (!channel) {
             throw createError(
-                "Verification channel not found",
+                "Canal de verificación no encontrado",
                 ErrorTypes.CONFIGURATION,
                 "The verification channel was deleted.",
                 { channelId: verificationConfig.channelId, guildId: guild.id }
@@ -435,7 +435,7 @@ export async function validateVerificationSetup(guild, verificationConfig) {
 
         if (missingPerms.length > 0) {
             throw createError(
-                "Bot missing permissions in verification channel",
+                "Al bot le faltan permisos en el canal de verificación",
                 ErrorTypes.PERMISSION,
                 `I'm missing permissions in the verification channel: ${missingPerms.join(', ')}`,
                 { missingPerms, channelId: channel.id }
@@ -448,7 +448,7 @@ export async function validateVerificationSetup(guild, verificationConfig) {
 
 export async function validateBotCanAssignRole(guild, roleId) {
     const role = guild.roles.cache.get(roleId);
-    
+
     if (!role) {
         logger.warn('Cannot assign role - role not found', {
             guildId: guild.id,
@@ -515,17 +515,17 @@ export async function checkVerificationCooldown(userId, guildId, cooldownMs = de
 
     const key = `${guildId}:${userId}`;
     const lastVerified = verificationCooldowns.get(key);
-    
+
     if (lastVerified && Date.now() - lastVerified < cooldownMs) {
         const remaining = cooldownMs - (Date.now() - lastVerified);
         throw createError(
-            "User on verification cooldown",
+            "Usuario en tiempo de reutilización de verificación",
             ErrorTypes.RATE_LIMIT,
             `Please wait ${Math.ceil(remaining / 1000)} seconds before verifying again.`,
             { userId, guildId, cooldownRemaining: remaining }
         );
     }
-    
+
     verificationCooldowns.set(key, Date.now());
 }
 
@@ -545,7 +545,7 @@ export async function trackVerificationAttempt(
 
     if (recentAttempts.length >= maxAttempts) {
         throw createError(
-            "Too many verification attempts",
+            "Demasiados intentos de verificación",
             ErrorTypes.RATE_LIMIT,
             "You've attempted too many times. Please wait a moment.",
             { attempts: recentAttempts.length, maxAttempts }
@@ -559,18 +559,18 @@ export async function trackVerificationAttempt(
 async function sendAutoVerifyNotification(member, role, guild) {
     try {
         const { createEmbed } = await import('../utils/embeds.js');
-        
+
         const embed = createEmbed({
-            title: "🎉 Welcome to the Server!",
-            description: `You have been automatically verified in **${guild.name}**!`,
+            title: "¡Bienvenido al Servidor!",
+            description: `¡Has sido verificado automáticamente en **${guild.name}**!`,
             fields: [
                 {
-                    name: "✅ Role Assigned",
+                    name: "Rol asignado",
                     value: `You now have the ${role} role!`,
                     inline: false
                 },
                 {
-                    name: "📖 What's Next?",
+                    name: "¿Qué sigue?",
                     value: "You now have access to all server channels and features. Welcome!",
                     inline: false
                 }
@@ -585,7 +585,7 @@ async function sendAutoVerifyNotification(member, role, guild) {
             guildId: guild.id,
             reason: error.message
         });
-        
+
     }
 }
 
@@ -650,27 +650,27 @@ function sanitizeAuditMetadata(metadata = {}) {
 
 export function validateAutoVerifyCriteria(criteria, accountAgeDays) {
     const validCriteria = ['account_age', 'server_size', 'none'];
-    
+
     if (!validCriteria.includes(criteria)) {
         throw createError(
-            `Invalid auto-verify criteria: ${criteria}`,
+            `Criterios de verificación automática no válidos: ${criteria}`,
             ErrorTypes.VALIDATION,
             "Please select a valid criteria option.",
             { criteria, validCriteria }
         );
     }
-    
+
     if (criteria === 'account_age') {
         if (!accountAgeDays || accountAgeDays < minAutoVerifyAccountAgeDays || accountAgeDays > maxAutoVerifyAccountAgeDays) {
             throw createError(
-                "Invalid account age days",
+                "Días de antigüedad de la cuenta no válidos",
                 ErrorTypes.VALIDATION,
                 `Account age must be between ${minAutoVerifyAccountAgeDays} and ${maxAutoVerifyAccountAgeDays} days.`,
                 { accountAgeDays, minAutoVerifyAccountAgeDays, maxAutoVerifyAccountAgeDays }
             );
         }
     }
-    
+
     return { criteria, accountAgeDays };
 }
 

@@ -6,7 +6,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("serverinfo")
-    .setDescription("Get detailed information about the server"),
+    .setDescription("Obtenga información detallada sobre el servidor."),
 
   async execute(interaction) {
     const deferSuccess = await InteractionHelper.safeDefer(interaction);
@@ -24,24 +24,24 @@ export default {
 
     const createdTimestamp = Math.floor(guild.createdAt.getTime() / 1000);
 
-    const embed = createEmbed({ title: `Server Info: ${guild.name}`, description: `Server ID: ${guild.id}` })
+    const embed = createEmbed({ title: `Información del servidor: ${guild.name}`, description: `ID del servidor: ${guild.id}` })
       .setThumbnail(guild.iconURL({ size: 256 }))
       .addFields(
-        { name: "Owner", value: owner.user.tag, inline: true },
-        { name: "Members", value: `${guild.memberCount}`, inline: true },
+        { name: "Dueño", value: owner.user.tag, inline: true },
+        { name: "Miembros", value: `${guild.memberCount}`, inline: true },
         {
-          name: "Channels",
+          name: "canales",
           value: `${guild.channels.cache.size}`,
           inline: true,
         },
         { name: "Roles", value: `${guild.roles.cache.size}`, inline: true },
         {
-          name: "Boosts",
+          name: "Impulsa",
           value: `Level ${guild.premiumTier} (${guild.premiumSubscriptionCount})`,
           inline: true,
         },
         {
-          name: "Creation Date",
+          name: "Fecha de creación",
           value: `<t:${createdTimestamp}:R>`,
           inline: true,
         },

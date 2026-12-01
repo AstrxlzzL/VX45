@@ -8,11 +8,11 @@ export default {
         const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
 
         const embed = createEmbed({
-            title: 'Google Search',
-            description: `[Search for "${query}"](${searchUrl})`,
+            title: 'Búsqueda de Google',
+            description: `[Buscar "${query}"](${searchUrl})`,
             color: 'info'
         })
-        .setFooter({ text: 'Google Search Results' });
+        .setFooter({ text: 'Resultados de búsqueda de Google' });
 
         await InteractionHelper.safeReply(interaction, { embeds: [embed] });
 

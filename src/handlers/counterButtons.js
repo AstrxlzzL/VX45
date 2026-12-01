@@ -5,10 +5,10 @@ import { logger } from '../utils/logger.js';
 import { ErrorTypes, replyUserError, handleInteractionError } from '../utils/errorHandler.js';
 
 export const counterDeleteActionHandler = {
-  name: 'counter-delete',
+  name: 'contra-eliminar',
   async execute(interaction, client, args = []) {
     try {
-      
+
       try {
         await interaction.deferUpdate();
       } catch (error) {
@@ -19,25 +19,25 @@ export const counterDeleteActionHandler = {
       const [action, counterId, ownerId] = args;
 
       if (!interaction.inGuild()) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This action can only be used in a server.' }).catch(logger.error);
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Esta acción sólo se puede utilizar en un servidor.' }).catch(logger.error);
         return;
       }
 
       if (!action || !counterId) {
-        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Counter delete action data is missing.' }).catch(logger.error);
+        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Faltan datos de la acción de eliminación del contador.' }).catch(logger.error);
         return;
       }
 
       if (ownerId && interaction.user.id !== ownerId) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Only the user who initiated this deletion can use these buttons.' }).catch(logger.error);
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Sólo el usuario que inició esta eliminación puede utilizar estos botones.' }).catch(logger.error);
         return;
       }
 
       if (action === 'cancel') {
         await interaction.editReply({
           embeds: [createEmbed({
-            title: '❌ Cancelled',
-            description: 'Counter deletion cancelled.',
+            title: 'cancelado',
+            description: '',
             color: 'error'
           })],
           components: []
@@ -46,7 +46,7 @@ export const counterDeleteActionHandler = {
       }
 
       if (action !== 'confirm') {
-        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Unknown counter delete action.' }).catch(logger.error);
+        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Acción de eliminación de contador desconocido.' }).catch(logger.error);
         return;
       }
 

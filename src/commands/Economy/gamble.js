@@ -13,11 +13,11 @@ const GAMBLE_COOLDOWN = 5 * 60 * 1000;
 export default {
     data: new SlashCommandBuilder()
         .setName('gamble')
-        .setDescription('Gamble your money for a chance to win more')
+        .setDescription('Apuesta tu dinero para tener la oportunidad de ganar más')
         .addIntegerOption(option =>
             option
                 .setName('amount')
-                .setDescription('Amount of cash to gamble')
+                .setDescription('Cantidad de efectivo para apostar')
                 .setRequired(true)
                 .setMinValue(1)
         ),
@@ -25,7 +25,7 @@ export default {
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
         if (!deferred) return;
-            
+
             const userId = interaction.user.id;
             const guildId = interaction.guildId;
             const betAmount = interaction.options.getInteger("amount");
@@ -42,7 +42,7 @@ export default {
                 const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
 
                 throw createError(
-                    "Gamble cooldown active",
+                    "Enfriamiento de apuesta activa",
                     ErrorTypes.RATE_LIMIT,
                     `You need to cool down before gambling again. Wait **${minutes}m ${seconds}s**.`,
                     { remaining, cooldownType: 'gamble' }
@@ -51,7 +51,7 @@ export default {
 
             if (userData.wallet < betAmount) {
                 throw createError(
-                    "Insufficient cash for gamble",
+                    "Dinero insuficiente para apostar",
                     ErrorTypes.VALIDATION,
                     `You only have $${userData.wallet.toLocaleString()} cash, but you are trying to bet $${betAmount.toLocaleString()}.`,
                     { required: betAmount, current: userData.wallet }
@@ -69,7 +69,7 @@ export default {
                 cloverMessage = `\n🍀 **Lucky Clover Consumed:** Your win chance was boosted!`;
                 usedClover = true;
             }
-            
+
             else if (charmCount > 0) {
                 winChance += CHARM_WIN_BONUS;
                 userData.inventory["lucky_charm"] -= 1;
@@ -87,15 +87,15 @@ export default {
                 cashChange = amountWon - betAmount;
 
                 resultEmbed = successEmbed(
-                    "🎉 You Won!",
-                    `You successfully gambled and turned your **$${betAmount.toLocaleString()}** bet into **$${amountWon.toLocaleString()}**!${cloverMessage}`,
+                    "¡Ganaste!",
+                    `¡Apostó con éxito y convirtió su apuesta **$${betAmount.toLocaleString()}** en **$${amountWon.toLocaleString()}**!${cloverMessage}`,
                 );
             } else {
 cashChange = -betAmount;
 
                 resultEmbed = warningEmbed(
-                    "💔 You Lost...",
-                    `The dice rolled against you. You lost your **$${betAmount.toLocaleString()}** bet.`,
+                    "Perdiste...",
+                    `Los dados rodaron en tu contra. Perdiste tu apuesta **$${betAmount.toLocaleString()}**.`,
                 );
             }
 
@@ -107,22 +107,22 @@ userData.lastGamble = now;
             const newCash = userData.wallet;
 
             resultEmbed.addFields({
-                name: "New Cash Balance",
+                name: "Nuevo saldo de efectivo",
                 value: `$${newCash.toLocaleString()}`,
                 inline: true,
             });
 
             if (usedClover) {
                 resultEmbed.setFooter({
-                    text: `You have ${userData.inventory["lucky_clover"]} Lucky Clovers left. Win chance was ${Math.round(winChance * 100)}%.`,
+                    text: `Te quedan ${userData.inventory["lucky_clover"]} Lucky Clovers. La probabilidad de ganar fue ${Math.round(winChance * 100)}%.`,
                 });
             } else if (usedCharm) {
                 resultEmbed.setFooter({
-                    text: `You have ${userData.inventory["lucky_charm"]} Lucky Charm uses left. Win chance was ${Math.round(winChance * 100)}%.`,
+                    text: `Te quedan usos ${userData.inventory["lucky_charm"]} Lucky Charm. La probabilidad de ganar fue ${Math.round(winChance * 100)}%.`,
                 });
             } else {
                 resultEmbed.setFooter({
-                    text: `Next gamble available in 5 minutes. Base win chance: ${Math.round(BASE_WIN_CHANCE * 100)}%.`,
+                    text: `Próxima apuesta disponible en 5 minutos. Probabilidad de ganancia base: ${Math.round(BASE_WIN_CHANCE * 100)}%.`,
                 });
             }
 
