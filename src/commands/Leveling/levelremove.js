@@ -9,17 +9,17 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('levelremove')
-    .setDescription('Remove levels from a user')
+    .setDescription('Quitar niveles de un usuario')
     .addUserOption((option) =>
       option
         .setName('user')
-        .setDescription('The user to remove levels from')
+        .setDescription('El usuario para eliminar niveles de')
         .setRequired(true)
     )
     .addIntegerOption((option) =>
       option
         .setName('levels')
-        .setDescription('Number of levels to remove')
+        .setDescription('Número de niveles a eliminar')
         .setRequired(true)
         .setMinValue(1)
     )
@@ -43,7 +43,7 @@ export default {
         embeds: [
           new EmbedBuilder()
             .setColor('#f1c40f')
-            .setDescription('The leveling system is currently disabled on this server.')
+            .setDescription('El sistema de nivelación está actualmente deshabilitado en este servidor.')
         ],
         flags: MessageFlags.Ephemeral
       });
@@ -76,8 +76,8 @@ export default {
     await InteractionHelper.safeEditReply(interaction, {
       embeds: [
         createEmbed({
-          title: 'Levels Removed',
-          description: `Successfully removed ${levelsToRemove} levels from ${targetUser.tag}.\n**New Level:** ${updatedData.level}`,
+          title: 'Niveles eliminados',
+          description: `Se eliminaron con éxito los niveles ${levelsToRemove} de ${targetUser.tag}.\\n**Nuevo nivel:** ${updatedData.level}`,
           color: 'success'
         })
       ]

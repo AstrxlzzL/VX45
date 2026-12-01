@@ -9,17 +9,17 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('leveladd')
-    .setDescription('Add levels to a user')
+    .setDescription('Agregar niveles a un usuario')
     .addUserOption((option) =>
       option
         .setName('user')
-        .setDescription('The user to add levels to')
+        .setDescription('El usuario al que agregar niveles')
         .setRequired(true)
     )
     .addIntegerOption((option) =>
       option
         .setName('levels')
-        .setDescription('Number of levels to add')
+        .setDescription('Número de niveles a agregar')
         .setRequired(true)
         .setMinValue(1)
     )
@@ -43,7 +43,7 @@ export default {
         embeds: [
           new EmbedBuilder()
             .setColor('#f1c40f')
-            .setDescription('The leveling system is currently disabled on this server.')
+            .setDescription('El sistema de nivelación está actualmente deshabilitado en este servidor.')
         ],
         flags: MessageFlags.Ephemeral
       });
@@ -67,8 +67,8 @@ export default {
     await InteractionHelper.safeEditReply(interaction, {
       embeds: [
         createEmbed({
-          title: 'Levels Added',
-          description: `Successfully added ${levelsToAdd} levels to ${targetUser.tag}.\n**New Level:** ${userData.level}`,
+          title: 'Niveles agregados',
+          description: `Se agregaron con éxito niveles ${levelsToAdd} a ${targetUser.tag}.\\n**Nuevo nivel:** ${userData.level}`,
           color: 'success'
         })
       ]

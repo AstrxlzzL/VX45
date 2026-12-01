@@ -7,11 +7,11 @@ function createControlButtons(countdownId, isPaused = false) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`countdown_pause:${countdownId}`)
-            .setLabel(isPaused ? "▶️ Resume" : "⏸️ Pause")
+            .setLabel(isPaused ? "▶ Resume" : " Pause")
             .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
             .setCustomId(`countdown_cancel:${countdownId}`)
-            .setLabel("❌ Cancel")
+            .setLabel("Cancelar")
             .setStyle(ButtonStyle.Danger),
     );
 }
@@ -50,8 +50,8 @@ function startCountdown(countdownId, countdownData, activeCountdowns) {
                 countdownData.lastUpdate = now;
 
                 const embed = successEmbed(
-                    `⏱️ ${countdownData.title}`,
-                    `Time remaining: **${formatTime(Math.ceil(remaining / 1000))}**`,
+                    `${countdownData.title}`,
+                    `Tiempo restante: **${formatTime(Math.ceil(remaining / 1000))}**`,
                 );
 
                 try {
@@ -73,8 +73,8 @@ function startCountdown(countdownId, countdownData, activeCountdowns) {
                 clearInterval(countdownData.interval);
 
                 const finishedEmbed = successEmbed(
-                    `⏱️ ${countdownData.title} (Finished!)`,
-                    "⏰ Time's up!",
+                    `${countdownData.title} (¡Terminado!)`,
+                    "¡Se acabó el tiempo!",
                 );
 
                 await countdownData.message.edit({
@@ -108,14 +108,14 @@ async function countdownButtonHandler(interaction, client, args) {
         const countdownData = activeCountdowns.get(countdownId);
         if (!countdownData) {
             return await interaction.reply({
-                content: "This countdown has expired or was cancelled.",
+                content: "Esta cuenta regresiva expiró o fue cancelada.",
                 flags: ["Ephemeral"],
             });
         }
 
         if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
             return await interaction.reply({
-                content: 'You need the "Manage Messages" permission to control countdowns.',
+                content: 'Necesita el permiso "Administrar mensajes" para controlar las cuentas regresivas.',
                 flags: ["Ephemeral"],
             });
         }
@@ -134,7 +134,7 @@ async function countdownButtonHandler(interaction, client, args) {
                     });
 
                     await interaction.reply({
-                        content: "▶️ Countdown resumed!",
+                        content: "",
                         flags: ["Ephemeral"],
                     });
                 } else {
@@ -149,7 +149,7 @@ async function countdownButtonHandler(interaction, client, args) {
                     });
 
                     await interaction.reply({
-                        content: "⏸️ Countdown paused!",
+                        content: "¡Cuenta atrás en pausa!",
                         flags: ["Ephemeral"],
                     });
                 }
@@ -159,8 +159,8 @@ async function countdownButtonHandler(interaction, client, args) {
                 clearInterval(countdownData.interval);
 
                 const embed = successEmbed(
-                    `⏱️ ${countdownData.title} (Cancelled)`,
-                    "The countdown was cancelled.",
+                    `${countdownData.title} (Cancelado)`,
+                    "La cuenta atrás fue cancelada.",
                 );
 
                 await countdownData.message.edit({
@@ -171,7 +171,7 @@ async function countdownButtonHandler(interaction, client, args) {
                 cleanupCountdown(countdownId, activeCountdowns);
 
                 await interaction.reply({
-                    content: "❌ Countdown cancelled!",
+                    content: "¡Cuenta regresiva cancelada!",
                     flags: ["Ephemeral"],
                 });
                 break;

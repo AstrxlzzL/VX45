@@ -11,7 +11,7 @@ const SHOP_ITEMS = shopItems;
 export default {
     data: new SlashCommandBuilder()
         .setName('inventory')
-        .setDescription('View your economy inventory'),
+        .setDescription('Ver su inventario económico'),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
@@ -26,7 +26,7 @@ export default {
 
             if (!userData) {
                 throw createError(
-                    "Failed to load economy data for inventory",
+                    "No se pudieron cargar los datos económicos para el inventario",
                     ErrorTypes.DATABASE,
                     "Failed to load your economy data. Please try again later.",
                     { userId, guildId }
@@ -54,15 +54,15 @@ export default {
                     .join("\n");
             }
 
-            logger.info(`[ECONOMY] Inventory retrieved`, { 
-                userId, 
+            logger.info(`[ECONOMY] Inventory retrieved`, {
+                userId,
                 guildId,
                 itemCount: Object.keys(inventory).length
             });
 
-            const embed = createEmbed({ 
-                title: `🎒 ${interaction.user.username}'s Inventory`, 
-                description: inventoryDescription, 
+            const embed = createEmbed({
+                title: `Inventario de ${interaction.user.username}`,
+                description: inventoryDescription,
             }).setThumbnail(interaction.user.displayAvatarURL());
 
             await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });

@@ -9,22 +9,22 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("massban")
-        .setDescription("Ban multiple users from the server at once")
+        .setDescription("Prohibir a varios usuarios del servidor a la vez")
         .addStringOption(option =>
             option
                 .setName("users")
-                .setDescription("User IDs or mentions to ban (separated by spaces or commas)")
+                .setDescription("ID de usuario o menciones para prohibir (separados por espacios o comas)")
                 .setRequired(true)
         )
         .addStringOption(option =>
             option.setName("reason")
-                .setDescription("Reason for the mass ban")
+                .setDescription("Razón de la prohibición masiva")
                 .setRequired(false)
         )
         .addIntegerOption(option =>
             option
                 .setName("delete_days")
-                .setDescription("Number of days of messages to delete (0-7)")
+                .setDescription("Número de días de mensajes para eliminar (0-7)")
                 .setMinValue(0)
                 .setMaxValue(7)
                 .setRequired(false)
@@ -45,7 +45,7 @@ export default {
         }
 
         const usersInput = interaction.options.getString("users");
-        const reason = interaction.options.getString("reason") || "Mass ban - No reason provided";
+        const reason = interaction.options.getString("reason") || "Mass ban - Sin motivo indicado";
         const deleteDays = interaction.options.getInteger("delete_days") || 0;
 
         try {
@@ -56,15 +56,15 @@ export default {
 .slice(0, 20);
 
             if (userIds.length === 0) {
-                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please provide valid user IDs or mentions. Maximum 20 users at once.' });
+                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Proporcione identificaciones de usuario o menciones válidas. Máximo 20 usuarios a la vez.' });
             }
 
             if (userIds.includes(interaction.user.id)) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You cannot include yourself in a mass ban.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No puedes incluirte en una prohibición masiva.' });
             }
 
             if (userIds.includes(client.user.id)) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You cannot include the bot in a mass ban.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No puedes incluir el bot en una prohibición masiva.' });
             }
 
             const results = {
@@ -76,14 +76,14 @@ export default {
             for (const userId of userIds) {
                 try {
                     const user = await client.users.fetch(userId).catch(() => null);
-                    
+
                     if (!user) {
                         results.failed.push({ userId, reason: "User not found" });
                         continue;
                     }
 
                     const member = await interaction.guild.members.fetch(userId).catch(() => null);
-                    
+
                     if (member) {
                         const modCheck = ModerationService.validateHierarchy(interaction.member, member, 'ban');
                         if (!modCheck.valid) {
@@ -138,40 +138,40 @@ export default {
                     const reason = error instanceof TitanBotError
                         ? (error.userMessage || error.message)
                         : (error.message || "Unknown error");
-                    results.failed.push({ 
-                        userId, 
+                    results.failed.push({
+                        userId,
                         reason,
                     });
                 }
             }
 
             let description = `**Mass Ban Results:**\n\n`;
-            
+
             if (results.successful.length > 0) {
-                description += `✅ **Successfully Banned (${results.successful.length}):**\n`;
+                description += ` **Prohibido con éxito (${results.successful.length}):**\\n`;
                 results.successful.forEach(result => {
                     description += `• ${result.user} (${result.userId})\n`;
                 });
-                description += '\n';
+                description += '\\norte';
             }
 
             if (results.skipped.length > 0) {
-                description += `⚠️ **Skipped (${results.skipped.length}):**\n`;
+                description += ` **Omitido (${results.skipped.length}):**\\n`;
                 results.skipped.forEach(result => {
                     description += `• ${result.user} - ${result.reason}\n`;
                 });
-                description += '\n';
+                description += '\\norte';
             }
 
             if (results.failed.length > 0) {
-                description += `❌ **Failed (${results.failed.length}):**\n`;
+                description += ` **Error (${results.failed.length}):**\\n`;
                 results.failed.forEach(result => {
                     description += `• ${result.userId} - ${result.reason}\n`;
                 });
             }
 
             const embed = results.successful.length > 0 ? successEmbed : warningEmbed;
-            
+
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [
                     embed(

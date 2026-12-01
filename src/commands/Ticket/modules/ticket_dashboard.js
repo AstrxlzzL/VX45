@@ -31,7 +31,7 @@ import {
 import { startDashboardSession } from '../../../utils/dashboardSession.js';
 
 function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = null) {
-    const dmEnabled = guildConfig.dmOnClose !== false;
+    const dmHabilitado = guildConfig.dmOnClose !== false;
     const showRepost = panelStatus?.exists === false && panelStatus?.reason === 'panel_deleted';
 
     const buttons = [];
@@ -40,32 +40,31 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
         buttons.push(
             new ButtonBuilder()
                 .setCustomId(`ticket_cfg_repost_${guildId}`)
-                .setLabel('Repost Panel')
+                .setLabel('Volver a publicar el panel')
                 .setStyle(ButtonStyle.Primary)
-                .setEmoji('📌')
-                .setDisabled(disabled),
+
+                .setDeshabilitado(disabled),
         );
     }
 
     buttons.push(
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_dm_toggle_${guildId}`)
-            .setLabel('DM on Close')
-            .setStyle(dmEnabled ? ButtonStyle.Success : ButtonStyle.Danger)
-            .setEmoji(dmEnabled ? '📬' : '📭')
-            .setDisabled(disabled),
+            .setLabel('DM al cerrar')
+            .setStyle(dmHabilitado ? ButtonStyle.Success : ButtonStyle.Danger)
+            .setDeshabilitado(disabled),
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_staff_role_btn_${guildId}`)
-            .setLabel('Staff Role')
+            .setLabel('Rol del personal')
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji('🛡️')
-            .setDisabled(disabled),
+
+            .setDeshabilitado(disabled),
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_delete_${guildId}`)
-            .setLabel('Delete System')
+          .setLabel('Eliminar sistema')
             .setStyle(ButtonStyle.Danger)
-            .setEmoji('🗑️')
-            .setDisabled(disabled),
+
+            .setDeshabilitado(disabled),
     );
 
     return new ActionRowBuilder().addComponents(buttons);
@@ -81,8 +80,8 @@ async function persistPanelMessageId(client, guildId, guildConfig, messageId) {
 
 function buildPanelEmbed(config) {
     return new EmbedBuilder()
-        .setTitle('Support Tickets')
-        .setDescription(config.ticketPanelMessage || 'Click the button below to create a support ticket.')
+        .setTitle('Boletos de soporte')
+        .setDescription(config.ticketPanelMessage || 'Pulsa el botón de abajo para crear un ticket de soporte.')
         .setColor(getColor('info'));
 }
 
@@ -90,9 +89,9 @@ function buildPanelButtonRow(config) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId('create_ticket')
-            .setLabel(config.ticketButtonLabel || 'Create Ticket')
+            .setLabel(config.ticketButtonLabel || 'Crear ticket')
             .setStyle(ButtonStyle.Primary)
-            .setEmoji('📩'),
+            ,
     );
 }
 
@@ -124,20 +123,20 @@ function formatCloseDuration(ms) {
 }
 
 function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = null) {
-    const panelChannel = config.ticketPanelChannelId ? `<#${config.ticketPanelChannelId}>` : '`Not set`';
-    const staffRole = config.ticketStaffRoleId ? `<@&${config.ticketStaffRoleId}>` : '`Not set`';
-    const ticketLogsChannel = config.ticketLogsChannelId ? `<#${config.ticketLogsChannelId}>` : '`Not set`';
-    const transcriptChannel = config.ticketTranscriptChannelId ? `<#${config.ticketTranscriptChannelId}>` : '`Not set`';
+    const panelChannel = config.ticketPanelChannelId ? `<#${config.ticketPanelChannelId}>` : '`Sin configurar`';
+    const staffRole = config.ticketStaffRoleId ? `<@&${config.ticketStaffRoleId}>` : '`Sin configurar`';
+    const ticketLogsChannel = config.ticketLogsChannelId ? `<#${config.ticketLogsChannelId}>` : '`Sin configurar`';
+    const transcriptChannel = config.ticketTranscriptChannelId ? `<#${config.ticketTranscriptChannelId}>` : '`Sin configurar`';
 
     const openCategoryChannel = config.ticketCategoryId ? guild.channels.cache.get(config.ticketCategoryId) : null;
-    const openCategory = openCategoryChannel ? openCategoryChannel.toString() : '`Not set`';
-    
-    const closedCategoryChannel = config.ticketClosedCategoryId ? guild.channels.cache.get(config.ticketClosedCategoryId) : null;
-    const closedCategory = closedCategoryChannel ? closedCategoryChannel.toString() : '`Not set`';
+    const openCategory = openCategoryChannel ? openCategoryChannel.toString() : '`Sin configurar`';
 
-    const rawMsg = config.ticketPanelMessage || 'Click the button below to create a support ticket.';
+    const closedCategoryChannel = config.ticketClosedCategoryId ? guild.channels.cache.get(config.ticketClosedCategoryId) : null;
+    const closedCategory = closedCategoryChannel ? closedCategoryChannel.toString() : '`Sin configurar`';
+
+    const rawMsg = config.ticketPanelMessage || 'Pulsa el botón de abajo para crear un ticket de soporte.';
     const panelMsg = `\`${rawMsg.length > 60 ? rawMsg.substring(0, 60) + '…' : rawMsg}\``;
-    const btnLabel = `\`${config.ticketButtonLabel || 'Create Ticket'}\``;
+    const btnLabel = `\`${config.ticketButtonLabel || 'Crear ticket'}\``;
 
     let panelStatusValue = formatPanelStatusField(panelStatus);
 
@@ -148,72 +147,72 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
         : '`No ratings yet`';
 
     return new EmbedBuilder()
-        .setTitle('🎫 Ticket System Dashboard')
-        .setDescription(`Manage ticket system settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setTitle('Panel del sistema de tickets')
+        .setDescription(`Administre la configuración del sistema de tickets para **${guild.name}**.\\nSeleccione una de las siguientes opciones para modificar una configuración.`)
         .setColor(getColor('info'))
         .addFields(
-            { name: 'Panel Status', value: panelStatusValue, inline: false },
-            { name: 'Panel Channel', value: panelChannel, inline: true },
-            { name: 'Staff Role', value: staffRole, inline: true },
+            { name: 'Estado del panel', value: panelStatusValue, inline: false },
+            { name: 'Canal del panel', value: panelChannel, inline: true },
+            { name: 'Rol del personal', value: staffRole, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Open Tickets Category', value: openCategory, inline: true },
-            { name: 'Closed Tickets Category', value: closedCategory, inline: true },
+            { name: 'Categoría de entradas abiertas', value: openCategory, inline: true },
+            { name: 'Categoría de entradas cerradas', value: closedCategory, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Panel Message', value: panelMsg, inline: false },
-            { name: 'Button Label', value: btnLabel, inline: true },
-            { name: 'Max Tickets/User', value: String(config.maxTicketsPerUser || 3), inline: true },
-            { name: 'DM on Close', value: config.dmOnClose !== false ? 'Enabled' : 'Disabled', inline: true },
-            { name: 'Ticket Logs Channel', value: ticketLogsChannel, inline: true },
-            { name: 'Transcript Channel', value: transcriptChannel, inline: true },
+            { name: 'Mensaje del panel', value: panelMsg, inline: false },
+            { name: 'Etiqueta del botón', value: btnLabel, inline: true },
+            { name: 'Entradas máximas/usuario', value: String(config.maxTicketsPerUser || 3), inline: true },
+            { name: 'DM al cerrar', value: config.dmOnClose !== false ? 'Habilitado' : 'Deshabilitado', inline: true },
+            { name: 'Canal de registros de tickets', value: ticketLogsChannel, inline: true },
+            { name: 'Canal de transcripción', value: transcriptChannel, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Open Tickets', value: openTickets, inline: true },
-            { name: 'Avg Close Time', value: avgCloseTime, inline: true },
-            { name: 'Feedback Rating', value: feedbackSummary, inline: true },
+            { name: 'Entradas abiertas', value: openTickets, inline: true },
+            { name: 'Tiempo promedio de cierre', value: avgCloseTime, inline: true },
+            { name: 'Calificación de comentarios', value: feedbackSummary, inline: true },
         )
-        .setFooter({ text: 'Select an option below • Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'Seleccione una de las siguientes opciones • El panel se cierra después de 10 minutos de inactividad' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`ticket_config_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Seleccione una opción para configurar...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Panel Message')
-                .setDescription('Change the message displayed on the ticket creation panel')
+                .setLabel('Editar mensaje del panel')
+                .setDescription('Cambiar el mensaje que se muestra en el panel de creación de tickets')
                 .setValue('panel_message')
-                .setEmoji('📝'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Button Label')
-                .setDescription('Change the label on the Create Ticket button')
+                .setLabel('Editar etiqueta del botón')
+                .setDescription('Cambiar la etiqueta en el botón Crear Ticket')
                 .setValue('button_label')
-                .setEmoji('🏷️'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Open Tickets Category')
-                .setDescription('Category where new tickets are created')
+                .setLabel('Cambiar categoría de entradas abiertas')
+                .setDescription('Categoría donde se crean nuevos tickets')
                 .setValue('open_category')
-                .setEmoji('📁'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Closed Tickets Category')
-                .setDescription('Category where closed tickets are moved')
+                .setLabel('Cambiar categoría de billetes cerrados')
+                .setDescription('Categoría donde se mueven los tickets cerrados')
                 .setValue('closed_category')
-                .setEmoji('📂'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Max Tickets per User')
-                .setDescription('Limit how many open tickets one user can have at once')
+                .setLabel('Establecer entradas máximas por usuario')
+                .setDescription('Limite la cantidad de tickets abiertos que un usuario puede tener a la vez')
                 .setValue('max_tickets')
-                .setEmoji('🔢'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Ticket Logs Channel')
-                .setDescription('Channel to receive ticket feedback, lifecycle events, and logs')
+                .setLabel('Establecer canal de registros de tickets')
+                .setDescription('Canal para recibir comentarios, eventos del ticket y registros')
                 .setValue('logs_channel')
-                .setEmoji('🎫'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Transcript Channel')
-                .setDescription('Channel to receive auto-generated transcripts on deletion')
+                .setLabel('Establecer canal de transcripción')
+                .setDescription('Canal para recibir transcripciones generadas automáticamente al eliminarlas')
                 .setValue('transcript_channel')
-                .setEmoji('📜'),
+                ,
         );
 }
 
@@ -346,21 +345,21 @@ export default {
 async function handlePanelMessage(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_panel_msg')
-        .setTitle('📝 Edit Panel Message')
+        .setTitle('Editar mensaje del panel')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('panel_msg_input')
-                    .setLabel('Panel Message')
+                    .setLabel('Mensaje del panel')
                     .setStyle(TextInputStyle.Paragraph)
                     .setValue(
                         guildConfig.ticketPanelMessage ||
-                            'Click the button below to create a support ticket.',
+                            'Pulsa el botón de abajo para crear un ticket de soporte.',
                     )
                     .setMaxLength(2000)
                     .setMinLength(1)
                     .setRequired(true)
-                    .setPlaceholder('Click the button below to create a support ticket.'),
+                    .setPlaceholder('Pulsa el botón de abajo para crear un ticket de soporte.'),
             ),
         );
 
@@ -385,7 +384,7 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
     await submitted.reply({
         embeds: [
             successEmbed(
-                '✅ Panel Message Updated',
+                'Mensaje del panel actualizado',
                 `The panel message has been updated.${
                     panelUpdated
                         ? '\nThe live ticket panel has also been refreshed.'
@@ -402,18 +401,18 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
 async function handleButtonLabel(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_btn_label')
-        .setTitle('🏷️ Edit Button Label')
+        .setTitle('Editar etiqueta del botón')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('btn_label_input')
-                    .setLabel('Button Label (max 80 characters)')
+                    .setLabel('Texto del botón (máximo 80 caracteres)')
                     .setStyle(TextInputStyle.Short)
-                    .setValue(guildConfig.ticketButtonLabel || 'Create Ticket')
+                    .setValue(guildConfig.ticketButtonLabel || 'Crear ticket')
                     .setMaxLength(80)
                     .setMinLength(1)
                     .setRequired(true)
-                    .setPlaceholder('Create Ticket'),
+                    .setPlaceholder('Crear billete'),
             ),
         );
 
@@ -438,8 +437,8 @@ async function handleButtonLabel(selectInteraction, rootInteraction, guildConfig
     await submitted.reply({
         embeds: [
             successEmbed(
-                '✅ Button Label Updated',
-                `Button label changed to \`${newLabel}\`.${
+                'Etiqueta del botón actualizada',
+                `La etiqueta del botón cambió a \\\`${newLabel}\\`.${
                     panelUpdated
                         ? '\nThe live ticket panel button has also been updated.'
                         : '\n> **Note:** The live panel could not be located. Use **Repost Panel** on the dashboard to restore it.'
@@ -457,7 +456,7 @@ async function handleStaffRole(selectInteraction, rootInteraction, guildConfig, 
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('ticket_cfg_staff_role')
-        .setPlaceholder('Select the staff role...')
+        .setPlaceholder('Seleccione el rol del personal...')
         .setMaxValues(1);
 
     const row = new ActionRowBuilder().addComponents(roleSelect);
@@ -465,9 +464,9 @@ async function handleStaffRole(selectInteraction, rootInteraction, guildConfig, 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🛡️ Change Staff Role')
+                .setTitle('Cambiar rol del personal')
                 .setDescription(
-                    `**Current:** ${guildConfig.ticketStaffRoleId ? `<@&${guildConfig.ticketStaffRoleId}>` : '`Not set`'}\n\nSelect the role that should have staff access to manage tickets.`,
+                    `**Actual:** ${guildConfig.ticketStaffRoleId ?`<@&${guildConfig.ticketStaffRoleId}>` : '`Sin configurar`'}\n\nSelecciona el rol que tendrá acceso para gestionar los tickets.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -491,7 +490,7 @@ async function handleStaffRole(selectInteraction, rootInteraction, guildConfig, 
         await setGuildConfig(client, guildId, guildConfig);
 
         await roleInteraction.followUp({
-            embeds: [successEmbed('Staff Role Updated', `Staff role set to ${role}.`)],
+            embeds: [successEmbed('Rol del personal actualizado', `Rol del personal establecido en ${role}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -502,7 +501,7 @@ async function handleStaffRole(selectInteraction, rootInteraction, guildConfig, 
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No role was selected. The staff role was not changed.',
+                message: 'No se seleccionó ningún rol. El rol del personal no fue cambiado.',
             }).catch(() => {});
         }
     });
@@ -513,16 +512,16 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_open_cat')
-        .setPlaceholder('Select a category...')
+        .setPlaceholder('Seleccione una categoría...')
         .addChannelTypes(ChannelType.GuildCategory)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📁 Change Open Tickets Category')
+                .setTitle('Cambiar categoría de entradas abiertas')
                 .setDescription(
-                    `**Current:** ${guildConfig.ticketCategoryId ? `<#${guildConfig.ticketCategoryId}>` : '`Not set`'}\n\nSelect the category where new tickets will be created.`,
+                    `**Actual:** ${guildConfig.ticketCategoryId ?`<#${guildConfig.ticketCategoryId}>` : '`Sin configurar`'}\n\nSelecciona la categoría donde se crearán los tickets.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -548,8 +547,8 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
         await catInteraction.followUp({
             embeds: [
                 successEmbed(
-                    'Open Category Updated',
-                    `New tickets will now be created in **${category.name}**.`,
+                    'Categoría abierta actualizada',
+                    `Ahora se crearán nuevos tickets en **${category.name}**.`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,
@@ -562,7 +561,7 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No category was selected. The setting was not changed.',
+                message: 'No se seleccionó ninguna categoría. La configuración no fue cambiada.',
             }).catch(() => {});
         }
     });
@@ -573,16 +572,16 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_closed_cat')
-        .setPlaceholder('Select a category...')
+        .setPlaceholder('Seleccione una categoría...')
         .addChannelTypes(ChannelType.GuildCategory)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📂 Change Closed Tickets Category')
+                .setTitle('Cambiar categoría de entradas cerradas')
                 .setDescription(
-                    `**Current:** ${guildConfig.ticketClosedCategoryId ? `<#${guildConfig.ticketClosedCategoryId}>` : '`Not set`'}\n\nSelect the category where closed tickets will be moved.`,
+                    `**Actual:** ${guildConfig.ticketClosedCategoryId ?`<#${guildConfig.ticketClosedCategoryId}>` : '`Sin configurar`'}\n\nSelecciona la categoría a la que se moverán los tickets cerrados.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -608,8 +607,8 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
         await catInteraction.followUp({
             embeds: [
                 successEmbed(
-                    'Closed Category Updated',
-                    `Closed tickets will now be moved to **${category.name}**.`,
+                    'Categoría cerrada actualizada',
+                    `Los tickets cerrados ahora se trasladarán a **${category.name}**.`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,
@@ -622,7 +621,7 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No category was selected. The setting was not changed.',
+                message: 'No se seleccionó ninguna categoría. La configuración no fue cambiada.',
             }).catch(() => {});
         }
     });
@@ -631,12 +630,12 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
 async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_max_tickets')
-        .setTitle('Set Max Tickets per User')
+        .setTitle('Establecer entradas máximas por usuario')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('max_tickets_input')
-                    .setLabel('Max Open Tickets (1–10)')
+                    .setLabel('Entradas abiertas máximas (1 a 10)')
                     .setStyle(TextInputStyle.Short)
                     .setValue(String(guildConfig.maxTicketsPerUser || 3))
                     .setMaxLength(2)
@@ -664,7 +663,7 @@ async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig,
     if (Number.isNaN(newMax) || newMax < 1 || newMax > 10) {
         await replyUserError(submitted, {
             type: ErrorTypes.VALIDATION,
-            message: 'Max tickets must be a whole number between **1** and **10**.',
+            message: 'Los boletos máximos deben ser un número entero entre **1** y **10**.',
         });
         return;
     }
@@ -675,8 +674,8 @@ async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig,
     await submitted.reply({
         embeds: [
             successEmbed(
-                'Max Tickets Updated',
-                `Users can now have at most **${newMax}** open ticket${newMax !== 1 ? 's' : ''} at a time.`,
+                'Entradas máximas actualizadas',
+                `Los usuarios ahora pueden tener como máximo **${newMax}** ticket abierto${newMax !== 1 ? 's' : ''} a la vez.`,
             ),
         ],
         flags: MessageFlags.Ephemeral,
@@ -695,8 +694,8 @@ async function handleDmOnClose(btnInteraction, rootInteraction, guildConfig, gui
     await btnInteraction.followUp({
         embeds: [
             successEmbed(
-                'DM on Close Updated',
-                `Users will **${newState ? 'now' : 'no longer'}** receive a DM when their ticket is closed.`,
+                'DM al cerrar actualizado',
+                `Los usuarios **${newState ? 'now' : 'no longer'}** recibirán un DM cuando se cierre su ticket.`,
             ),
         ],
         flags: MessageFlags.Ephemeral,
@@ -710,15 +709,15 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_logs_channel')
-        .setPlaceholder('Select a channel...')
+        .setPlaceholder('Seleccione un canal...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🎫 Select Ticket Logs Channel')
-                .setDescription('Choose where ticket feedback, lifecycle events (open, close, claim, etc.), and other logs will be sent.')
+                .setTitle('Seleccionar canal de registros de tickets')
+                .setDescription('Elige dónde se enviarán los comentarios, eventos del ticket (apertura, cierre, asignación y otros) y registros.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(channelSelect)],
@@ -740,7 +739,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
         await setGuildConfig(client, guildId, guildConfig);
 
         await channelInteraction.followUp({
-            embeds: [successEmbed('Logs Channel Updated', `Ticket logs will be sent to ${channel}`)],
+            embeds: [successEmbed('Canal de registros actualizado', `Los registros de tickets se enviarán a ${channel}`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -751,7 +750,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No channel selected. No changes were made.',
+                message: 'Ningún canal seleccionado. No se realizaron cambios.',
             }).catch(() => {});
         }
     });
@@ -762,15 +761,15 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_transcript_channel')
-        .setPlaceholder('Select a channel...')
+        .setPlaceholder('Seleccione un canal...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📜 Select Transcript Channel')
-                .setDescription('Choose where auto-generated transcripts will be sent when tickets are deleted.')
+                .setTitle('Seleccionar canal de transcripción')
+                .setDescription('Elige dónde se enviarán las transcripciones automáticas al eliminar tickets.')
                 .setColor(getColor('info'))
         ],
         components: [new ActionRowBuilder().addComponents(channelSelect)],
@@ -792,7 +791,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
         await setGuildConfig(client, guildId, guildConfig);
 
         await channelInteraction.followUp({
-            embeds: [successEmbed('Transcript Channel Updated', `Transcripts will be sent to ${channel}`)],
+            embeds: [successEmbed('Canal de transcripción actualizado', `Las transcripciones se enviarán a ${channel}.`)],
             flags: MessageFlags.Ephemeral
         });
 
@@ -803,7 +802,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No channel selected. No changes were made.',
+                message: 'Ningún canal seleccionado. No se realizaron cambios.',
             }).catch(() => {});
         }
     });
@@ -814,7 +813,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
 
     const userSelect = new UserSelectMenuBuilder()
         .setCustomId('ticket_cfg_check_user')
-        .setPlaceholder('Select a user to check...')
+        .setPlaceholder('Seleccione un usuario para comprobar...')
         .setMaxValues(1);
 
     const row = new ActionRowBuilder().addComponents(userSelect);
@@ -822,8 +821,8 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Check User Tickets')
-                .setDescription('Select a user to view their current open ticket count.')
+                .setTitle('Consultar entradas de usuario')
+                .setDescription('Seleccione un usuario para ver su recuento actual de tickets abiertos.')
                 .setColor(getColor('info')),
         ],
         components: [row],
@@ -848,13 +847,13 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
         await userInteraction.followUp({
             embeds: [
                 new EmbedBuilder()
-                    .setTitle(`Ticket Check — ${targetUser.username}`)
+                    .setTitle(`Verificación de boletos — ${targetUser.username}`)
                     .setDescription(
-                        `**Open Tickets:** ${openCount} / ${maxTickets}\n` +
+                        `**Entradas abiertas:** ${openCount} / ${maxTickets}\\n` +
                             `**Remaining:** ${Math.max(0, maxTickets - openCount)}\n\n` +
                             (atLimit
-                                ? '⚠️ This user has reached their ticket limit.'
-                                : '✅ This user can still open more tickets.'),
+                                ? 'Esta persona alcanzó el límite de tickets.'
+                                : 'Esta persona todavía puede abrir tickets.'),
                     )
                     .setColor(atLimit ? getColor('error') : getColor('success'))
                     .setThumbnail(targetUser.displayAvatarURL({ size: 64 }))
@@ -868,7 +867,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No user was selected.',
+                message: 'No se seleccionó ningún usuario.',
             }).catch(() => {});
         }
     });
@@ -880,7 +879,7 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
     const panelStatus = await getTicketPanelStatus(client, rootInteraction.guild, guildConfig);
     if (panelStatus.exists) {
         await btnInteraction.followUp({
-            embeds: [infoEmbed('Panel Already Active', 'The ticket panel is already posted in the configured channel.')],
+            embeds: [infoEmbed('Panel ya activo', 'El panel de tickets ya está publicado en el canal configurado.')],
             flags: MessageFlags.Ephemeral,
         }).catch(() => {});
         await refreshDashboard(rootInteraction, guildConfig, guildId, client);
@@ -892,7 +891,7 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
     await btnInteraction.followUp({
         embeds: [
             successEmbed(
-                'Panel Reposted',
+                'Panel publicado nuevamente',
                 `A new ticket panel was posted in <#${guildConfig.ticketPanelChannelId}>.${
                     sentPanel.url ? `\n[Open panel message](${sentPanel.url})` : ''
                 }`,
@@ -907,14 +906,14 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
 async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, guildId, client) {
     const deleteModal = new ModalBuilder()
         .setCustomId('ticket_delete_confirm_modal')
-        .setTitle('Delete Ticket System')
+        .setTitle('Eliminar sistema de tickets')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('delete_confirmation')
-                    .setLabel('Type "DELETE" to confirm')
+                    .setLabel('Escribe "BORRAR" para confirmar')
                     .setStyle(TextInputStyle.Short)
-                    .setPlaceholder('DELETE')
+                    .setPlaceholder('BORRAR')
                     .setMaxLength(6)
                     .setMinLength(6)
                     .setRequired(true)
@@ -938,7 +937,7 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     const confirmation = submitted.fields.getTextInputValue('delete_confirmation').trim();
 
     if (confirmation !== 'DELETE') {
-        await replyUserError(submitted, { type: ErrorTypes.UNKNOWN, message: 'You must type "DELETE" exactly to confirm deletion.' });
+        await replyUserError(submitted, { type: ErrorTypes.UNKNOWN, message: 'Debe escribir "BORRAR" exactamente para confirmar la eliminación.' });
         await refreshDashboard(rootInteraction, guildConfig, guildId, client);
         return;
     }
@@ -965,7 +964,7 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
                     const panelMessage = await panelChannel.messages.fetch(guildConfig.ticketPanelMessageId).catch(() => null);
                     if (panelMessage) await panelMessage.delete().catch(() => {});
                 } else {
-                    
+
                     const messages = await panelChannel.messages.fetch({ limit: 50 }).catch(() => null);
                     if (messages) {
                         const found = messages.find(
@@ -1000,8 +999,8 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     await submitted.followUp({
         embeds: [
             successEmbed(
-                '✅ Ticket System Deleted',
-                'All ticket system configuration has been cleared. Run `/ticket setup` to set it up again.',
+                'Sistema de tickets eliminados',
+                'Se ha borrado toda la configuración del sistema de tickets. Ejecute `/ticket setup` para configurarlo nuevamente.',
             ),
         ],
         flags: MessageFlags.Ephemeral,
@@ -1010,8 +1009,8 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     await InteractionHelper.safeEditReply(rootInteraction, {
         embeds: [
             new EmbedBuilder()
-                .setTitle('Ticket System Deleted')
-                .setDescription('The ticket system configuration has been cleared.')
+                .setTitle('Sistema de tickets eliminados')
+                .setDescription('Se ha borrado la configuración del sistema de tickets.')
                 .setColor(getColor('error'))
                 .setTimestamp(),
         ],

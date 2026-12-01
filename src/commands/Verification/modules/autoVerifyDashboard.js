@@ -30,7 +30,7 @@ const defaultAccountAgeDays = autoVerifyDefaults.defaultAccountAgeDays ?? 7;
 function buildDashboardEmbed(cfg, guild, conflictSummary = '') {
     const autoVerify = cfg.verification?.autoVerify;
     const autoVerifyRole = autoVerify?.roleId ? guild.roles.cache.get(autoVerify.roleId) : null;
-    
+
     let criteriaDescription = "`Not configured`";
     if (autoVerify?.criteria) {
         switch (autoVerify.criteria) {
@@ -44,42 +44,42 @@ function buildDashboardEmbed(cfg, guild, conflictSummary = '') {
     }
 
     const embed = new EmbedBuilder()
-        .setTitle('🤖 Auto-Verification Dashboard')
-        .setDescription(`Manage auto-verification settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setTitle('Panel de verificación automática')
+        .setDescription(`Administre la configuración de verificación automática para **${guild.name}**.\\nSeleccione una de las siguientes opciones para modificar una configuración.`)
         .setColor(getColor('info'))
         .addFields(
-            { name: 'System Status', value: autoVerify?.enabled ? 'Enabled' : 'Disabled', inline: true },
-            { name: 'Target Role', value: autoVerifyRole ? autoVerifyRole.toString() : '`Not set`', inline: true },
-            { name: 'Criteria', value: criteriaDescription, inline: true },
-            { name: 'Account Age', value: autoVerify?.accountAgeDays ? `\`${autoVerify.accountAgeDays}\` days` : '`N/A`', inline: true },
+            { name: 'Estado del sistema', value: autoVerify?.enabled ? 'Habilitado' : 'Deshabilitado', inline: true },
+            { name: 'Rol objetivo', value: autoVerifyRole ? autoVerifyRole.toString() : '`Sin configurar`', inline: true },
+            { name: 'Criterios', value: criteriaDescription, inline: true },
+            { name: 'Edad de la cuenta', value: autoVerify?.accountAgeDays ? `\`${autoVerify.accountAgeDays}\` days` : '`N/A`', inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
         );
 
     if (conflictSummary) {
-        embed.addFields({ name: 'Setup Conflicts', value: conflictSummary, inline: false });
+        embed.addFields({ name: 'Conflictos de configuración', value: conflictSummary, inline: false });
     }
 
     return embed
-        .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'El panel se cierra después de 10 minutos de inactividad' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`autoverify_cfg_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Seleccione una opción para configurar...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Role')
-                .setDescription('Select the role to assign automatically')
+                .setLabel('Cambiar rol')
+                .setDescription('Seleccione el rol para asignar automáticamente')
                 .setValue('role')
-                .setEmoji('🏷️'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Account Age Days')
-                .setDescription('Set minimum account age in days')
+                .setLabel('Editar días de antigüedad de la cuenta')
+                .setDescription('Establecer la edad mínima de la cuenta en días')
                 .setValue('account_age')
-                .setEmoji('📅'),
+                ,
         );
 }
 
@@ -88,16 +88,16 @@ function buildButtonRow(cfg, guildId, disabled = false) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`autoverify_cfg_criteria_${guildId}`)
-            .setLabel('Change Criteria')
+            .setLabel('Criterios de cambio')
             .setStyle(ButtonStyle.Primary)
-            .setEmoji('🎯')
-            .setDisabled(disabled),
+
+            .setDeshabilitado(disabled),
         new ButtonBuilder()
             .setCustomId(`autoverify_cfg_toggle_${guildId}`)
-            .setLabel('Auto-Verification')
+            .setLabel('Verificación automática')
             .setStyle(autoVerifyOn ? ButtonStyle.Success : ButtonStyle.Danger)
-            .setEmoji('🤖')
-            .setDisabled(disabled),
+
+            .setDeshabilitado(disabled),
     );
 }
 
@@ -108,21 +108,21 @@ async function refreshDashboard(rootInteraction, cfg, guildId, client) {
         let conflictSummary = '';
         try {
             const welcomeConfig = await getWelcomeConfig(client, guildId);
-            const verificationEnabled = Boolean(cfg.verification?.enabled);
+            const verificationHabilitado = Boolean(cfg.verification?.enabled);
             const autoRoleConfigured = Boolean(cfg.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
-            
+
             const conflicts = [
-                verificationEnabled ? 'Verification system is enabled' : null,
+                verificationHabilitado ? 'Verification system is enabled' : null,
                 autoRoleConfigured ? 'AutoRole is configured' : null
             ].filter(Boolean);
-            
+
             if (conflicts.length > 0) {
                 conflictSummary = conflicts.join('\n');
             }
         } catch (error) {
             logger.warn('Could not fetch autoverify dashboard conflicts:', error.message);
         }
-        
+
         await InteractionHelper.safeEditReply(rootInteraction, {
             embeds: [buildDashboardEmbed(cfg, rootInteraction.guild, conflictSummary)],
             components: [
@@ -144,26 +144,26 @@ export default {
             const guildConfig = await getGuildConfig(client, guildId);
 
             if (!guildConfig.verification?.autoVerify?.enabled) {
-                
+
                 const welcomeConfig = await getWelcomeConfig(client, guildId);
-                const verificationEnabled = Boolean(guildConfig.verification?.enabled);
+                const verificationHabilitado = Boolean(guildConfig.verification?.enabled);
                 const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
-                
+
                 const blockingMessage = [];
-                if (verificationEnabled) blockingMessage.push('Verification system is enabled');
+                if (verificationHabilitado) blockingMessage.push('Verification system is enabled');
                 if (autoRoleConfigured) blockingMessage.push('AutoRole is configured');
 
-                const blockingText = blockingMessage.length > 0 
+                const blockingText = blockingMessage.length > 0
                     ? `\n\n⚠️ **To enable AutoVerify, you must first disable:**\n${blockingMessage.map(msg =>`• ${msg}`).join('\n')}`
                     : '';
 
                 return await InteractionHelper.safeReply(interaction, {
                     embeds: [
                         new EmbedBuilder()
-                            .setTitle('🤖 Auto-Verification Dashboard')
-                            .setDescription(`Auto-verification is not yet configured.${blockingText}\n\nUse \`/autoverify setup\` to configure it.`)
+                            .setTitle('Panel de verificación automática')
+                            .setDescription(`La verificación automática aún no está configurada.${blockingText}\\n\\nUtilice \\\`/autoverify setup\\\` para configurarla.`)
                             .setColor(getColor('warning'))
-                            .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+                            .setFooter({ text: 'El panel se cierra después de 10 minutos de inactividad' })
                             .setTimestamp()
                     ],
                     flags: MessageFlags.Ephemeral
@@ -177,14 +177,14 @@ export default {
             let conflictSummary = '';
             try {
                 const welcomeConfig = await getWelcomeConfig(client, guildId);
-                const verificationEnabled = Boolean(guildConfig.verification?.enabled);
+                const verificationHabilitado = Boolean(guildConfig.verification?.enabled);
                 const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
-                
+
                 const conflicts = [
-                    verificationEnabled ? 'Verification system is enabled' : null,
+                    verificationHabilitado ? 'Verification system is enabled' : null,
                     autoRoleConfigured ? 'AutoRole is configured' : null
                 ].filter(Boolean);
-                
+
                 if (conflicts.length > 0) {
                     conflictSummary = conflicts.join('\n');
                 }
@@ -245,7 +245,7 @@ export default {
             const btnCollector = interaction.channel.createMessageComponentCollector({
                 componentType: ComponentType.Button,
                 filter: i =>
-                    i.user.id === interaction.user.id && 
+                    i.user.id === interaction.user.id &&
                     (i.customId === `autoverify_cfg_toggle_${guildId}` || i.customId === `autoverify_cfg_criteria_${guildId}`),
                 time: 600_000,
             });
@@ -258,12 +258,12 @@ export default {
                         await btnInteraction.deferUpdate().catch(() => null);
                         guildConfig.verification.autoVerify.enabled = !guildConfig.verification.autoVerify.enabled;
                         await setGuildConfig(client, guildId, guildConfig);
-                        
+
                         await btnInteraction.followUp({
                             embeds: [
                                 successEmbed(
-                                    '✅ Status Updated',
-                                    `Auto-verification is now **${guildConfig.verification.autoVerify.enabled ? 'enabled' : 'disabled'}**.`,
+                                    'Estado actualizado',
+                                    `La verificación automática ahora es **${guildConfig.verification.autoVerify.enabled ? 'enabled' : 'disabled'}**.`,
                                 ),
                             ],
                             flags: MessageFlags.Ephemeral,
@@ -281,8 +281,8 @@ export default {
                     btnCollector.stop();
                     try {
                         const timeoutEmbed = new EmbedBuilder()
-                            .setTitle('Dashboard Timed Out')
-                            .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                            .setTitle('Panel de control agotado')
+                            .setDescription('Este panel se ha cerrado debido a inactividad. Ejecute el comando nuevamente para continuar.')
                             .setColor(getColor('error'));
                         await InteractionHelper.safeEditReply(interaction, {
                             embeds: [timeoutEmbed],
@@ -307,27 +307,27 @@ export default {
 };
 
 async function handleCriteria(selectInteraction, rootInteraction, guildConfig, guildId, client) {
-    
+
     if (!selectInteraction.deferred) {
         await selectInteraction.deferUpdate().catch(() => null);
     }
-    
+
     const criteriaEmbed = new EmbedBuilder()
-        .setTitle('Select Verification Criteria')
-        .setDescription('Choose the criteria for automatic verification')
+        .setTitle('Seleccionar criterios de verificación')
+        .setDescription('Elija los criterios para la verificación automática')
         .setColor(getColor('info'));
 
     const criteriaMenu = new StringSelectMenuBuilder()
         .setCustomId('autoverify_criteria_select')
-        .setPlaceholder('Select criteria...')
+        .setPlaceholder('Seleccionar criterios...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel(`Account Age (older than ${defaultAccountAgeDays} days)`)
-                .setDescription('Users with older accounts will be auto-verified')
+                .setLabel(`Antigüedad de la cuenta (más de ${defaultAccountAgeDays} días)`)
+                .setDescription('Los usuarios con cuentas más antiguas serán verificados automáticamente')
                 .setValue('account_age'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('No Criteria (verify everyone)')
-                .setDescription('All users gain the role immediately')
+                .setLabel('Sin criterios (verificar a todos)')
+                .setDescription('Todos los usuarios obtienen el rol inmediatamente.')
                 .setValue('none'),
         );
 
@@ -370,7 +370,7 @@ async function handleCriteria(selectInteraction, rootInteraction, guildConfig, g
         }
 
         await criteriaInteraction.followUp({
-            embeds: [successEmbed('Criteria Updated', `Auto-verification criteria changed to **${criteriaDisplay}**.`)],
+            embeds: [successEmbed('Criterios actualizados', `Los criterios de verificación automática cambiaron a **${criteriaDisplay}**.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -381,7 +381,7 @@ async function handleCriteria(selectInteraction, rootInteraction, guildConfig, g
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No criteria selected. The setting was not changed.',
+                message: 'No se seleccionaron criterios. La configuración no fue cambiada.',
             }).catch(() => {});
         }
     });
@@ -392,14 +392,14 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('autoverify_role_select')
-        .setPlaceholder('Select a role...')
+        .setPlaceholder('Seleccione un rol...')
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Auto-Verification Role')
-                .setDescription('Select the role to assign to auto-verified users.')
+                .setTitle('Función de verificación automática')
+                .setDescription('Seleccione el rol para asignar a los usuarios verificados automáticamente.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(roleSelect)],
@@ -421,7 +421,7 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
         if (role.id === rootInteraction.guild.id || role.managed) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.VALIDATION,
-                message: 'Please choose a normal assignable role (not @everyone or a bot-managed role).',
+                message: 'Elija una función asignable normal (no @todos ni una función administrada por bot).',
             });
             return;
         }
@@ -430,7 +430,7 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
         if (role.position >= botMember.roles.highest.position) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: 'The selected role must be below my highest role in the server role hierarchy.',
+                message: 'El rol seleccionado debe estar por debajo de mi rol más alto en la jerarquía de roles del servidor.',
             });
             return;
         }
@@ -439,7 +439,7 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
         await setGuildConfig(client, guildId, guildConfig);
 
         await roleInteraction.followUp({
-            embeds: [successEmbed('Role Updated', `Auto-verification role set to ${role}.`)],
+            embeds: [successEmbed('Rol actualizado', `Rol de verificación automática establecido en ${role}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -450,7 +450,7 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No role was selected. The setting was not changed.',
+                message: 'No se seleccionó ningún rol. La configuración no fue cambiada.',
             }).catch(() => {});
         }
     });
@@ -459,14 +459,14 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
 async function handleAccountAge(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('autoverify_account_age_modal')
-        .setTitle('Set Account Age Requirement')
+        .setTitle('Establecer requisito de edad de la cuenta')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('age_input')
-                    .setLabel('Minimum Account Age (days)')
+                    .setLabel('Edad mínima de la cuenta (días)')
                     .setStyle(TextInputStyle.Short)
-                    .setPlaceholder(`Between ${minAccountAgeDays} and ${maxAccountAgeDays}`)
+                    .setPlaceholder(`Entre ${minAccountAgeDays} y ${maxAccountAgeDays}`)
                     .setValue((guildConfig.verification.autoVerify.accountAgeDays || defaultAccountAgeDays).toString())
                     .setRequired(true),
             ),
@@ -488,7 +488,7 @@ async function handleAccountAge(selectInteraction, rootInteraction, guildConfig,
     const days = parseInt(inputValue, 10);
 
     if (isNaN(days) || days < minAccountAgeDays || days > maxAccountAgeDays) {
-        await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: `Please enter a number between ${minAccountAgeDays} and ${maxAccountAgeDays}.` });
+        await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: `Ingrese un número entre ${minAccountAgeDays} y ${maxAccountAgeDays}.` });
         return;
     }
 
@@ -496,7 +496,7 @@ async function handleAccountAge(selectInteraction, rootInteraction, guildConfig,
     await setGuildConfig(client, guildId, guildConfig);
 
     await submitted.reply({
-        embeds: [successEmbed('Account Age Updated', `Minimum account age requirement set to **${days} days**.`)],
+        embeds: [successEmbed('Antigüedad de la cuenta actualizada', `El requisito de edad mínima de la cuenta está establecido en **${days} días**.`)],
         flags: MessageFlags.Ephemeral,
     });
 

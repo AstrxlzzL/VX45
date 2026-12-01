@@ -6,12 +6,12 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("avatar")
-    .setDescription("Display a user's avatar image")
+    .setDescription("Muestra el avatar de una persona")
     .addUserOption((option) =>
       option
         .setName("target")
         .setDescription(
-          "The user whose avatar you want to see (defaults to you)",
+          "El usuario cuyo avatar desea ver (el valor predeterminado es usted)",
         ),
     ),
 
@@ -19,9 +19,9 @@ export default {
     const user = interaction.options.getUser("target") || interaction.user;
     const avatarUrl = user.displayAvatarURL({ size: 2048, dynamic: true });
 
-    const embed = createEmbed({ 
-      title: `${user.username}'s Avatar`, 
-      description: `[Download Link](${avatarUrl})` 
+    const embed = createEmbed({
+      title: `Avatar de ${user.username}`,
+      description: `[Enlace de descarga](${avatarUrl})`
     })
       .setImage(avatarUrl);
 

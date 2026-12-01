@@ -10,18 +10,18 @@ import { updateTicketPriority } from '../../services/ticket.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("priority")
-        .setDescription("Sets the priority level for the current support ticket.")
+        .setDescription("Establece el nivel de prioridad para el ticket de soporte actual.")
         .addStringOption((option) =>
             option
                 .setName("level")
-                .setDescription("The priority level for the ticket.")
+                .setDescription("El nivel de prioridad del ticket.")
                 .setRequired(true)
                 .addChoices(
-                    { name: "Urgent", value: "urgent" },
-                    { name: "High", value: "high" },
-                    { name: "Medium", value: "medium" },
-                    { name: "Low", value: "low" },
-                    { name: "None", value: "none" },
+                    { name: "urgente", value: "urgent" },
+                    { name: "Alto", value: "high" },
+                    { name: "Medio", value: "medium" },
+                    { name: "Bajo", value: "low" },
+                    { name: "Ninguno", value: "none" },
                 ),
             )
         .setDMPermission(false),
@@ -35,11 +35,11 @@ export default {
 
         const permissionContext = await getTicketPermissionContext({ client, interaction });
         if (!permissionContext.ticketData) {
-            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'This command can only be used in a valid ticket channel.' });
+            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Este comando solo se puede utilizar en un canal de ticket válido.' });
         }
 
         if (!permissionContext.canManageTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the `Manage Channels` permission or the configured `Ticket Staff Role` to change ticket priority.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Necesita el permiso "Administrar canales" o el "Rol del personal de tickets" configurado para cambiar la prioridad del ticket.' });
         }
 
         const priorityLevel = interaction.options.getString("level");
@@ -48,8 +48,8 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    "Priority Updated",
-                    `Ticket priority set to **${priorityLevel.toUpperCase()}**.`,
+                    "Prioridad actualizada",
+                    `Prioridad del ticket establecida en **${priorityLevel.toUpperCase()}**.`,
                 ),
             ],
         });

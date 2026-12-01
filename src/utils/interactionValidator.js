@@ -11,14 +11,14 @@ export function isInteractionValid(interaction) {
     }
 
     if (interaction.deferred || interaction.replied) {
-        return true; 
+        return true;
     }
 
     const ageMs = Date.now() - interaction.createdTimestamp;
-    if (ageMs > 2800) { 
+    if (ageMs > 2800) {
         return false;
     }
-    
+
     return true;
 }
 
@@ -93,12 +93,12 @@ export function withExpiredInteractionHandler(handler) {
         try {
             return await handler(...args);
         } catch (error) {
-            
+
             if (error.code === EXPIRED_INTERACTION_CODE || error.code === INTERACTION_NOT_REPLIED_CODE) {
-                const interaction = args.find(arg => 
+                const interaction = args.find(arg =>
                     arg && typeof arg === 'object' && (arg.id && arg.token)
                 );
-                
+
                 logger.warn('Handler failed due to expired interaction', {
                     event: 'interaction.handler_expired',
                     errorCode: error.code,

@@ -8,10 +8,10 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('hexcolor')
-        .setDescription('Generate a random hex color with preview')
+        .setDescription('Genera un color hexadecimal aleatorio con vista previa')
         .addStringOption(option =>
             option.setName('color')
-                .setDescription('Specific hex color (e.g., #FF5733 or FF5733)')
+                .setDescription('Color hexadecimal específico (por ejemplo, #FF5733 o FF5733)')
                 .setRequired(false)),
 
     async execute(interaction) {
@@ -27,7 +27,7 @@ export default {
                 } else {
                     hexColor = hexColor.replace('#', '');
                     if (!/^[0-9A-Fa-f]{3,6}$/.test(hexColor)) {
-                        return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please provide a valid hex code.\n\n**Valid formats:**\n• `#FF5733` (with hash)\n• `FF5733` (without hash)\n• `F57` (3-digit shorthand)\n\n**Invalid:** `#GG5733` (G is not a hex digit)' });
+                        return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Proporcione un código hexadecimal válido.\\n\\n**Formatos válidos:**\\n• `#FF5733` (con hash)\\n• `FF5733` (sin hash)\\n• `F57` (taquigrafía de 3 dígitos)\\n\\n**No válido:** `#GG5733` (G no es un dígito hexadecimal)' });
                     }
 
                     if (hexColor.length === 3) {
@@ -49,8 +49,8 @@ export default {
                 const colorName = getColorName(hexColor);
 
                 const embed = successEmbed(
-                    '🎨 Color Information',
-                    `**Hex:** \`${hexColor}\`\n` +
+                    'Información de color',
+                    `**Hexadecimal:** \\\`${hexColor}\\\`\\n` +
                     `**RGB:** \`rgb(${r}, ${g}, ${b})\`\n` +
                     `**HSL:** \`${rgbToHsl(r, g, b)}\`\n` +
                     `**Name:** ${colorName || 'Custom Color'}`
@@ -59,7 +59,7 @@ export default {
                     .setImage(colorPreviewUrl);
 
                 if (isRandom) {
-                    embed.setFooter({ text: 'Randomly generated color' });
+                    embed.setFooter({ text: 'Color generado aleatoriamente' });
                 }
 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
@@ -117,24 +117,24 @@ function getColorName(hex) {
         '#40E0D0': 'Turquoise',
         '#E6E6FA': 'Lavender'
     };
-    
+
     if (colors[hex.toUpperCase()]) {
         return colors[hex.toUpperCase()];
     }
-    
+
     const hexValue = parseInt(hex.replace('#', ''), 16);
     let closestColor = '';
     let minDistance = Infinity;
-    
+
     for (const [colorHex, name] of Object.entries(colors)) {
         const colorValue = parseInt(colorHex.replace('#', ''), 16);
         const distance = Math.abs(hexValue - colorValue);
-        
+
         if (distance < minDistance) {
             minDistance = distance;
             closestColor = name;
         }
     }
-    
+
     return minDistance < 1000000 ? `Close to ${closestColor}` : null;
 }

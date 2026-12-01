@@ -25,62 +25,62 @@ function truncateText(value, maxLength) {
 export default {
     data: new SlashCommandBuilder()
         .setName('reactroles')
-        .setDescription('Manage reaction role assignments')
+        .setDescription('Gestionar asignaciones de roles de reacción')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addSubcommand(subcommand =>
             subcommand
                 .setName('setup')
-                .setDescription('Set up a new reaction role panel')
-                .addChannelOption(option => 
+                .setDescription('Configurar un nuevo panel de rol de reacción')
+                .addChannelOption(option =>
                     option.setName('channel')
-                        .setDescription('The channel to send the reaction role message to')
+                        .setDescription('El canal al que enviar el mensaje del rol de reacción')
                         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option.setName('title')
-                        .setDescription('Title for the reaction role panel')
+                        .setDescription('Título del panel de roles de reacción.')
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option.setName('description')
-                        .setDescription('Description for the reaction role panel')
+                        .setDescription('Descripción del panel de roles de reacción.')
                         .setRequired(true)
                 )
                 .addRoleOption(option =>
                     option.setName('role1')
-                        .setDescription('First role to add')
+                        .setDescription('Primer rol a agregar')
                         .setRequired(true)
                 )
                 .addRoleOption(option =>
                     option.setName('role2')
-                        .setDescription('Second role to add')
+                        .setDescription('Segundo rol a agregar')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role3')
-                        .setDescription('Third role to add')
+                        .setDescription('Tercer rol a agregar')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role4')
-                        .setDescription('Fourth role to add')
+                        .setDescription('Cuarto rol a agregar')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role5')
-                        .setDescription('Fifth role to add')
+                        .setDescription('Quinto rol a agregar')
                         .setRequired(false)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('dashboard')
-                .setDescription('Manage and configure your reaction role panels')
+                .setDescription('Gestiona y configura tus paneles de roles de reacción')
                 .addStringOption(option =>
                     option
                         .setName('panel')
-                        .setDescription('Select a reaction role panel to manage')
+                        .setDescription('Seleccione un panel de rol de reacción para administrar')
                         .setRequired(false)
                         .setAutocomplete(true)
                 )
@@ -148,16 +148,16 @@ export default {
 async function handleSetup(interaction) {
     const deferSuccess = await InteractionHelper.safeDefer(interaction);
     if (!deferSuccess) return;
-    
+
     logger.info(`Reaction role setup initiated by ${interaction.user.tag} in guild ${interaction.guild.name}`);
-    
+
     const channel = interaction.options.getChannel('channel');
     const title = interaction.options.getString('title');
     const description = interaction.options.getString('description');
 
     if (channel.type !== ChannelType.GuildText && channel.type !== ChannelType.GuildAnnouncement) {
         throw createError(
-            `Invalid channel type: ${channel.type}`,
+            `Tipo de canal no válido: ${channel.type}`,
             ErrorTypes.VALIDATION,
             'Please select a text or announcement channel.',
             { channelType: channel.type }
@@ -166,16 +166,16 @@ async function handleSetup(interaction) {
 
     if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.ManageRoles)) {
         throw createError(
-            'Bot missing ManageRoles permission',
+            'Al bot le falta el permiso ManageRoles',
             ErrorTypes.PERMISSION,
             'I need the "Manage Roles" permission to set up reaction roles.',
             { permission: 'ManageRoles' }
         );
     }
-    
+
     if (!channel.permissionsFor(interaction.guild.members.me).has(PermissionFlagsBits.SendMessages)) {
         throw createError(
-            `Bot cannot send messages in ${channel.name}`,
+            `El bot no puede enviar mensajes en ${channel.name}`,
             ErrorTypes.PERMISSION,
             `I don't have permission to send messages in ${channel}.`,
             { channelId: channel.id }
@@ -185,7 +185,7 @@ async function handleSetup(interaction) {
     const existingPanels = await getAllReactionRoleMessages(interaction.client, interaction.guildId);
     if (existingPanels && existingPanels.length >= 5) {
         throw createError(
-            'Panel limit reached',
+            'Límite del panel alcanzado',
             ErrorTypes.VALIDATION,
             'Your guild has reached the maximum of 5 reaction role panels. Delete an existing panel to create a new one.',
             { maxPanels: 5, currentPanels: existingPanels.length }
@@ -195,7 +195,7 @@ async function handleSetup(interaction) {
     const roles = [];
     const roleValidationErrors = [];
     const seenRoleIds = new Set();
-    
+
     for (let i = 1; i <= 5; i++) {
         const role = interaction.options.getRole(`role${i}`);
         if (role) {
@@ -208,48 +208,48 @@ async function handleSetup(interaction) {
                 roleValidationErrors.push(`**${role.name}** - My bot's role is positioned lower than this role in your server's role hierarchy and cannot assign it`);
                 continue;
             }
-            
+
             if (hasDangerousPermissions(role)) {
                 roleValidationErrors.push(`**${role.name}** - This role has dangerous permissions (Administrator, Manage Server, etc.)`);
                 continue;
             }
-            
+
             if (role.managed) {
                 roleValidationErrors.push(`**${role.name}** - This is a managed role (integration/bot role)`);
                 continue;
             }
-            
+
             if (role.id === interaction.guild.id) {
                 roleValidationErrors.push(`**${role.name}** - Cannot use the @everyone role`);
                 continue;
             }
-            
+
             seenRoleIds.add(role.id);
             roles.push(role);
         }
     }
-    
+
     if (roleValidationErrors.length > 0) {
         const errorMsg = `The following roles cannot be added:\n${roleValidationErrors.join('\n')}`;
-        
+
         if (roles.length === 0) {
             throw createError(
-                'No valid roles provided',
+                'No se han proporcionado roles válidos',
                 ErrorTypes.VALIDATION,
                 errorMsg,
                 { errors: roleValidationErrors }
             );
         }
-        
+
         await interaction.followUp({
-            embeds: [warningEmbed('Role Validation Warning', errorMsg)],
+            embeds: [warningEmbed('Advertencia de validación de roles', errorMsg)],
             flags: MessageFlags.Ephemeral
         });
     }
 
     if (roles.length < 1) {
         throw createError(
-            'No roles provided',
+            'No se proporcionan roles',
             ErrorTypes.VALIDATION,
             'You must provide at least one valid role.',
             {}
@@ -259,7 +259,7 @@ async function handleSetup(interaction) {
     const row = new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
             .setCustomId('reaction_roles')
-            .setPlaceholder('Select your roles')
+            .setPlaceholder('Selecciona tus roles')
             .setMinValues(0)
             .setMaxValues(roles.length)
             .addOptions(
@@ -277,10 +277,10 @@ async function handleSetup(interaction) {
         .setDescription(description)
         .setColor(getColor('info'))
         .addFields({
-            name: 'Available Roles',
+            name: 'Roles disponibles',
             value: roles.map(role => `• ${role}`).join('\n')
         })
-        .setFooter({ text: 'Select roles from the dropdown menu below' });
+        .setFooter({ text: 'Seleccione roles en el menú desplegable a continuación' });
 
     const message = await channel.send({
         embeds: [panelEmbed],
@@ -311,17 +311,17 @@ async function handleSetup(interaction) {
             guildId: interaction.guildId,
             eventType: EVENT_TYPES.REACTION_ROLE_CREATE,
             data: {
-                description: `Reaction role panel created by ${interaction.user.tag}`,
+                description: `Panel de rol de reacción creado por ${interaction.user.tag}`,
                 userId: interaction.user.id,
                 channelId: channel.id,
                 fields: [
                     {
-                        name: 'Title',
+                        name: 'título',
                         value: title,
                         inline: false
                     },
                     {
-                        name: 'Channel',
+                        name: 'Canal',
                         value: channel.toString(),
                         inline: true
                     },
@@ -331,12 +331,12 @@ async function handleSetup(interaction) {
                         inline: true
                     },
                     {
-                        name: 'Role List',
+                        name: 'Lista de roles',
                         value: roles.map(r => r.toString()).join(','),
                         inline: false
                     },
                     {
-                        name: 'Message Link',
+                        name: 'Enlace de mensaje',
                         value: message.url,
                         inline: false
                     }
@@ -348,7 +348,7 @@ async function handleSetup(interaction) {
     }
 
     await InteractionHelper.safeEditReply(interaction, {
-        embeds: [successEmbed('Success', `✅ Reaction role panel created in ${channel}!\n\n${message.url}`)]
+        embeds: [successEmbed('Éxito', `¡Panel de rol de reacción creado en ${channel}!\\\\n\\\\n${message.url}`)]
     });
 }
 
@@ -381,22 +381,22 @@ async function rebuildLivePanelMessage(guild, panelData) {
         const roleFieldIdx = fields.findIndex(f => f.name === 'Available Roles');
         const newRoleValue = roleObjects.map(r => `• ${r}`).join('\n');
         if (roleFieldIdx !== -1) {
-            fields[roleFieldIdx] = { name: 'Available Roles', value: newRoleValue, inline: false };
+            fields[roleFieldIdx] = { name: 'Roles disponibles', value: newRoleValue, inline: false };
         } else {
-            fields.push({ name: 'Available Roles', value: newRoleValue, inline: false });
+            fields.push({ name: 'Roles disponibles', value: newRoleValue, inline: false });
         }
         updatedEmbed.setFields(fields);
 
         const selectRow = new ActionRowBuilder().addComponents(
             new StringSelectMenuBuilder()
                 .setCustomId('reaction_roles')
-                .setPlaceholder('Select your roles')
+                .setPlaceholder('Selecciona tus roles')
                 .setMinValues(0)
                 .setMaxValues(roleObjects.length)
                 .addOptions(
                     roleObjects.map(r => ({
                         label: r.name.substring(0, 100),
-                        description: `Add/remove the ${r.name} role`.substring(0, 100),
+                        description: `Agregar/eliminar el rol ${r.name}`.substring(0, 100),
                         value: r.id,
                         emoji: '🎭',
                     })),
@@ -433,19 +433,19 @@ function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild
     const showRepost = panelStatus?.exists === false && panelStatus?.reason === 'panel_deleted';
 
     const embed = new EmbedBuilder()
-        .setTitle('Reaction Roles Dashboard')
+        .setTitle('Panel de roles de reacción')
         .setDescription(
-            `**Title:** ${title}\n\nSelect an option below to modify a setting.${discordMsg ? `\n[Click Here to View Panel](${discordMsg.url})` : ''}`,
+            `**Título:** ${title}\\n\\nSeleccione una de las siguientes opciones para modificar una configuración.${discordMsg ?`\n[Click Here to View Panel](${discordMsg.url})` : ''}`,
         )
         .setColor(getColor('info'))
         .addFields(
-            { name: 'Panel Status', value: formatPanelStatusField(panelStatus), inline: false },
-            { name: 'Channel', value: channel ? `<#${channel.id}>` : '`Not found`', inline: true },
+            { name: 'Estado del panel', value: formatPanelStatusField(panelStatus), inline: false },
+            { name: 'Canal', value: channel ? `<#${channel.id}>` : '`Not found`', inline: true },
             { name: 'Roles', value: `\`${panelData.roles.length} / 25\``, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Role List', value: roleList, inline: false },
+            { name: 'Lista de roles', value: roleList, inline: false },
         )
-        .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'El panel se cierra después de 10 minutos de inactividad' })
         .setTimestamp();
 
     const buttons = [];
@@ -454,41 +454,41 @@ function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild
         buttons.push(
             new ButtonBuilder()
                 .setCustomId(`rr_repost_${guildId}`)
-                .setLabel('Repost Panel')
+                .setLabel('Volver a publicar el panel')
                 .setStyle(ButtonStyle.Primary)
-                .setEmoji('📌'),
+                ,
         );
     }
 
     buttons.push(
         new ButtonBuilder()
             .setCustomId(`rr_edit_text_${guildId}`)
-            .setLabel('Edit Panel Text')
+            .setLabel('Editar texto del panel')
             .setStyle(ButtonStyle.Primary)
-            .setEmoji('✏️'),
+            ,
         new ButtonBuilder()
             .setCustomId(`rr_delete_${guildId}`)
-            .setLabel('Delete Panel')
+            .setLabel('eliminar panel')
             .setStyle(ButtonStyle.Danger)
-            .setEmoji('🗑️'),
+            ,
     );
 
     const optionsSelect = new StringSelectMenuBuilder()
         .setCustomId(`rr_opts_${guildId}`)
-        .setPlaceholder('Select an action...')
+        .setPlaceholder('Seleccione una acción...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Add Role')
-                .setDescription('Add a role to this panel (up to 25 total)')
+                .setLabel('Agregar rol')
+                .setDescription('Añade un rol a este panel (hasta 25 en total)')
                 .setValue('add_role')
-                .setEmoji('➕'),
+                ,
             ...(panelData.roles.length > 0
                 ? [
                       new StringSelectMenuOptionBuilder()
-                          .setLabel('Remove Role')
-                          .setDescription('Remove a role from this panel')
+                          .setLabel('Quitar rol')
+                          .setDescription('Eliminar un rol de este panel')
                           .setValue('remove_role')
-                          .setEmoji('➖'),
+                          ,
                   ]
                 : []),
         );
@@ -514,7 +514,7 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
     const channel = await guild.channels.fetch(panelData.channelId).catch(() => null);
     if (!channel) {
         throw createError(
-            'Panel channel missing',
+            'Falta el canal del panel',
             ErrorTypes.CONFIGURATION,
             'The configured panel channel no longer exists.',
         );
@@ -523,7 +523,7 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
     const roleObjects = panelData.roles.map(id => guild.roles.cache.get(id)).filter(Boolean);
     if (roleObjects.length === 0) {
         throw createError(
-            'No valid roles',
+            'No hay roles válidos',
             ErrorTypes.VALIDATION,
             'This panel has no valid roles left to repost.',
         );
@@ -537,20 +537,20 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
         .setDescription(description)
         .setColor(getColor('info'))
         .addFields({
-            name: 'Available Roles',
+            name: 'Roles disponibles',
             value: roleObjects.map(role => `• ${role}`).join('\n'),
         });
 
     const row = new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
             .setCustomId('reaction_roles')
-            .setPlaceholder('Select your roles')
+            .setPlaceholder('Selecciona tus roles')
             .setMinValues(0)
             .setMaxValues(roleObjects.length)
             .addOptions(
                 roleObjects.map(role => ({
                     label: role.name.substring(0, 100),
-                    description: `Add/remove the ${role.name} role`.substring(0, 100),
+                    description: `Agregar/eliminar el rol ${role.name}`.substring(0, 100),
                     value: role.id,
                     emoji: '🎭',
                 })),
@@ -573,7 +573,7 @@ async function handleDashboard(interaction, selectedPanelId) {
     const panels = await getAllReactionRoleMessages(client, guildId);
     if (!panels?.length) {
         throw createError(
-            'No panels',
+            'paneles de pecado',
             ErrorTypes.CONFIGURATION,
             'No reaction role panels found. Use `/reactroles setup` first.',
         );
@@ -585,7 +585,7 @@ async function handleDashboard(interaction, selectedPanelId) {
             panelData = panels[0];
         } else {
             throw createError(
-                'Panel required',
+                'Panel requerido',
                 ErrorTypes.VALIDATION,
                 'Multiple panels exist. Choose one using the **panel** option.',
             );
@@ -630,7 +630,7 @@ async function handleDashboard(interaction, selectedPanelId) {
                     fallbackEmbed,
                 );
                 await btnInteraction.followUp({
-                    embeds: [successEmbed('Panel Reposted', `Reaction role panel restored in ${newMsg.channel}.`)],
+                    embeds: [successEmbed('Panel publicado nuevamente', `Panel de función de reacción restaurado en ${newMsg.channel}.`)],
                     flags: MessageFlags.Ephemeral,
                 });
                 await showPanelDashboard(
@@ -668,12 +668,12 @@ async function handleEditText(buttonInteraction, rootInteraction, panelData, gui
 
     const modal = new ModalBuilder()
         .setCustomId('rr_edit_text')
-        .setTitle('Edit Panel Text')
+        .setTitle('Editar texto del panel')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('panel_title')
-                    .setLabel('Title')
+                    .setLabel('título')
                     .setStyle(TextInputStyle.Short)
                     .setValue(currentTitle)
                     .setMaxLength(256)
@@ -683,7 +683,7 @@ async function handleEditText(buttonInteraction, rootInteraction, panelData, gui
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('panel_description')
-                    .setLabel('Description')
+                    .setLabel('Descripción')
                     .setStyle(TextInputStyle.Paragraph)
                     .setValue(currentDesc)
                     .setMaxLength(2048)
@@ -698,7 +698,7 @@ async function handleEditText(buttonInteraction, rootInteraction, panelData, gui
         logger.error('Error showing edit text modal:', error);
         await replyUserError(buttonInteraction, {
             type: ErrorTypes.UNKNOWN,
-            message: 'Failed to show the edit panel text modal. Please try again.',
+            message: 'No se pudo mostrar el modo de texto del panel de edición. Por favor inténtalo de nuevo.',
         }).catch(() => {});
         return;
     }
@@ -727,9 +727,9 @@ async function handleEditText(buttonInteraction, rootInteraction, panelData, gui
             const roleFieldIdx = fields.findIndex(f => f.name === 'Available Roles');
             const newRoleValue = roleObjects.map(r => `• ${r}`).join('\n');
             if (roleFieldIdx !== -1) {
-                fields[roleFieldIdx] = { name: 'Available Roles', value: newRoleValue, inline: false };
+                fields[roleFieldIdx] = { name: 'Roles disponibles', value: newRoleValue, inline: false };
             } else {
-                fields.push({ name: 'Available Roles', value: newRoleValue, inline: false });
+                fields.push({ name: 'Roles disponibles', value: newRoleValue, inline: false });
             }
             updatedEmbed.setFields(fields);
         }
@@ -737,7 +737,7 @@ async function handleEditText(buttonInteraction, rootInteraction, panelData, gui
     }
 
     await submitted.reply({
-        embeds: [successEmbed('Panel Updated', 'The title and description have been updated.')],
+        embeds: [successEmbed('Panel actualizado', 'El título y la descripción han sido actualizados.')],
         flags: MessageFlags.Ephemeral,
     });
 
@@ -753,22 +753,22 @@ async function handleAddRole(selectInteraction, rootInteraction, panelData, guil
     if (panelData.roles.length >= 25) {
         await replyUserError(selectInteraction, {
             type: ErrorTypes.VALIDATION,
-            message: 'This panel already has the maximum of 25 roles.',
+            message: 'Este panel ya tiene el máximo de 25 roles.',
         });
         return;
     }
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('rr_add_role_pick')
-        .setPlaceholder('Select a role to add...')
+        .setPlaceholder('Seleccione un rol para agregar...')
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Add Role')
+                .setTitle('Agregar rol')
                 .setDescription(
-                    `**Current roles:** ${panelData.roles.length}/25\n\nSelect a role to add to this panel.`,
+                    `**Funciones actuales:** ${panelData.roles.length}/25\\n\\nSeleccione una función para agregar a este panel.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -791,35 +791,35 @@ async function handleAddRole(selectInteraction, rootInteraction, panelData, guil
         if (panelData.roles.includes(role.id)) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.VALIDATION,
-                message: `${role} is already in this panel.`,
+                message: `${role} ya está en este panel.`,
             });
             return;
         }
         if (role.id === guild.id) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.VALIDATION,
-                message: 'You cannot use @everyone.',
+                message: 'No puedes usar @todos.',
             });
             return;
         }
         if (role.managed) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.VALIDATION,
-                message: 'Managed/bot roles cannot be used.',
+                message: 'No se pueden utilizar roles administrados/bot.',
             });
             return;
         }
         if (hasDangerousPermissions(role)) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: 'That role has sensitive permissions (Administrator, Manage Server, etc.) and cannot be used.',
+                message: 'Ese rol tiene permisos confidenciales (Administrador, Administrar servidor, etc.) y no se puede utilizar.',
             });
             return;
         }
         if (role.position >= guild.members.me.roles.highest.position) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: "That role is above my highest role in the hierarchy. Move my role above it first.",
+                message: "Ese rol está por encima de mi rol más alto en la jerarquía. Primero mueva mi rol por encima de él.",
             });
             return;
         }
@@ -831,7 +831,7 @@ async function handleAddRole(selectInteraction, rootInteraction, panelData, guil
         await rebuildLivePanelMessage(guild, panelData);
 
         await roleInteraction.followUp({
-            embeds: [successEmbed('Role Added', `${role} has been added to the panel.`)],
+            embeds: [successEmbed('Rol agregado', `Se ha agregado ${role} al panel.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -846,7 +846,7 @@ async function handleAddRole(selectInteraction, rootInteraction, panelData, guil
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No role selected. Nothing was changed.',
+                message: 'No se seleccionó ningún rol. No se cambió nada.',
             }).catch(() => {});
         }
     });
@@ -865,26 +865,26 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
     if (roleOptions.length === 0) {
         await replyUserError(selectInteraction, {
             type: ErrorTypes.USER_INPUT,
-            message: 'The roles on this panel no longer exist in the server.',
+            message: 'Los roles de este panel ya no existen en el servidor.',
         });
         return;
     }
 
     const removeSelect = new StringSelectMenuBuilder()
         .setCustomId('rr_remove_role_pick')
-        .setPlaceholder('Select a role to remove...')
+        .setPlaceholder('Seleccione un rol para eliminar...')
         .setMaxValues(1)
         .addOptions(
             roleOptions.map(r =>
-                new StringSelectMenuOptionBuilder().setLabel(r.label).setValue(r.value).setEmoji('🎭'),
+                new StringSelectMenuOptionBuilder().setLabel(r.label).setValue(r.value),
             ),
         );
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Remove Role')
-                .setDescription('Select the role you want to remove from this panel.')
+                .setTitle('Quitar rol')
+                .setDescription('Seleccione el rol que desea eliminar de este panel.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(removeSelect)],
@@ -917,8 +917,8 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
             await removeInteraction.followUp({
                 embeds: [
                     successEmbed(
-                        '✅ Role Removed',
-                        'That was the last role on the panel. The panel has been deleted.',
+                        'Rol eliminado',
+                        'Ese fue el último papel en el panel. El panel ha sido eliminado.',
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -933,20 +933,20 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
                 await InteractionHelper.safeEditReply(rootInteraction, {
                     embeds: [
                         new EmbedBuilder()
-                            .setTitle('Reaction Roles Dashboard')
-                            .setDescription('No panels remain. Use `/reactroles setup` to create one.')
+                            .setTitle('Panel de roles de reacción')
+                            .setDescription('No quedan paneles. Utilice `/reactroles setup` para crear uno.')
                             .setColor(getColor('info')),
                     ],
                     components: [],
                     flags: DASHBOARD_EPHEMERAL,
                 });
             } else {
-                
+
                 await InteractionHelper.safeEditReply(rootInteraction, {
                     embeds: [
                         new EmbedBuilder()
-                            .setTitle('Reaction Roles Dashboard')
-                            .setDescription('Panel deleted. Run `/reactroles dashboard` to manage another panel.')
+                            .setTitle('Panel de roles de reacción')
+                            .setDescription('Panel eliminado. Ejecute `/reactroles panel` para administrar otro panel.')
                             .setColor(getColor('success')),
                     ],
                     components: [],
@@ -961,8 +961,8 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
             await removeInteraction.followUp({
                 embeds: [
                     successEmbed(
-                        '✅ Role Removed',
-                        `${role ? role.toString() :`<@&${roleId}>`} has been removed from the panel.`,
+                        'Rol eliminado',
+                        `${rol? rol.toString() :`<@&${roleId}>`} has been removed from the panel.`,
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -980,7 +980,7 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No role selected. Nothing was changed.',
+                message: 'No se seleccionó ningún rol. No se cambió nada.',
             }).catch(() => {});
         }
     });
@@ -995,17 +995,17 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
 
     const deleteModal = new ModalBuilder()
         .setCustomId('rr_delete_confirm_modal')
-        .setTitle('Delete Reaction Role Panel');
+        .setTitle('Panel Eliminar rol de reacción');
 
     const deleteWarningText = new TextDisplayBuilder()
-        .setContent(`⚠️ You are about to permanently delete the panel **${title}**. This will remove the Discord message and all associated reaction role assignments.`);
+        .setContent(`Estás a punto de eliminar permanentemente el panel **${title}**. Esto eliminará el mensaje de Discord y todas las asignaciones de roles de reacción asociadas.`);
 
     const deleteCheckbox = new CheckboxBuilder()
         .setCustomId('delete_confirmation')
         .setDefault(false);
 
     const deleteCheckboxLabel = new LabelBuilder()
-        .setLabel('I confirm — this cannot be undone')
+        .setLabel('Lo confirmo: esto no se puede deshacer')
         .setCheckboxComponent(deleteCheckbox);
 
     deleteModal
@@ -1029,7 +1029,7 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
     const confirmed = submitted.fields.getCheckbox('delete_confirmation');
 
     if (!confirmed) {
-        await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'You must tick the confirmation checkbox to delete the panel.' });
+        await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'Debe marcar la casilla de confirmación para eliminar el panel.' });
         await showPanelDashboard(rootInteraction, panelData, discordMsg, guildId, guild, client);
         return;
     }
@@ -1047,12 +1047,12 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
             guildId,
             eventType: EVENT_TYPES.REACTION_ROLE_DELETE,
             data: {
-                description: `Reaction role panel deleted by ${submitted.user.tag}`,
+                description: `Panel de rol de reacción eliminado por ${submitted.user.tag}`,
                 userId: submitted.user.id,
                 channelId: panelData.channelId,
                 fields: [
                     { name: 'Panel', value: title, inline: true },
-                    { name: 'Channel', value: channel ? channel.toString() : 'Unknown', inline: true },
+                    { name: 'Canal', value: channel ? channel.toString() : 'Unknown', inline: true },
                 ],
             },
         });
@@ -1061,7 +1061,7 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
     }
 
     await submitted.followUp({
-        embeds: [successEmbed('Panel Deleted', `**${title}** has been deleted.`)],
+        embeds: [successEmbed('Panel eliminado', `**${title}** se ha eliminado.`)],
         flags: MessageFlags.Ephemeral,
     });
 
@@ -1074,8 +1074,8 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
         await InteractionHelper.safeEditReply(rootInteraction, {
             embeds: [
                 new EmbedBuilder()
-                    .setTitle('Reaction Roles Dashboard')
-                    .setDescription('No panels remain. Use `/reactroles setup` to create one.')
+                    .setTitle('Panel de roles de reacción')
+                    .setDescription('No quedan paneles. Utilice `/reactroles setup` para crear uno.')
                     .setColor(getColor('info')),
             ],
             components: [],
@@ -1085,8 +1085,8 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
         await InteractionHelper.safeEditReply(rootInteraction, {
             embeds: [
                 new EmbedBuilder()
-                    .setTitle('Reaction Roles Dashboard')
-                    .setDescription('Panel deleted. Run `/reactroles dashboard` to manage another panel.')
+                    .setTitle('Panel de roles de reacción')
+                    .setDescription('Panel eliminado. Ejecute `/reactroles panel` para administrar otro panel.')
                     .setColor(getColor('success')),
             ],
             components: [],

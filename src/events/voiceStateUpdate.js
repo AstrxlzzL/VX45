@@ -1,7 +1,7 @@
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
 import {
-    getJoinToCreateConfig, 
-    registerTemporaryChannel, 
+    getJoinToCreateConfig,
+    registerTemporaryChannel,
     unregisterTemporaryChannel,
     getTemporaryChannelInfo,
     formatChannelName
@@ -20,7 +20,7 @@ const FALLBACK_CHANNEL_NAME = 'Voice Room';
 const MAX_TRACKED_COOLDOWNS = 10000;
 
 export default {
-    name: 'voiceStateUpdate',
+    name: 'actualización de estado de voz',
     async execute(oldState, newState, client) {
         if (newState.member.user.bot) return;
 
@@ -101,7 +101,7 @@ if (now - lastCreation < VOICE_CREATE_COOLDOWN_MS) {
             const { channel, member } = state;
 
             const tempChannelInfo = await getTemporaryChannelInfo(client, state.guild.id, channel.id);
-            
+
             if (!tempChannelInfo) {
                 return;
             }
@@ -119,7 +119,7 @@ if (now - lastCreation < VOICE_CREATE_COOLDOWN_MS) {
         async function handleVoiceMove(client, oldState, newState, config) {
             if (oldState.channel) {
                 const tempChannelInfo = await getTemporaryChannelInfo(client, oldState.guild.id, oldState.channel.id);
-                
+
                 if (tempChannelInfo) {
                     if (oldState.channel.members.size === 0) {
                         await deleteTemporaryChannel(client, oldState.channel, oldState.guild.id);
@@ -132,7 +132,7 @@ if (now - lastCreation < VOICE_CREATE_COOLDOWN_MS) {
                 }
             }
 
-            if (config.triggerChannels.includes(newState.channel.id) && 
+            if (config.triggerChannels.includes(newState.channel.id) &&
                 !config.triggerChannels.includes(oldState.channel?.id)) {
                 await handleVoiceJoin(client, newState, config);
             }
@@ -158,7 +158,7 @@ if (now - lastCreation < VOICE_CREATE_COOLDOWN_MS) {
 
                 const channelOptions = config.channelOptions?.[triggerChannel.id] || {};
                 const nameTemplate = channelOptions.nameTemplate || config.channelNameTemplate || "{username}'s Room";
-                
+
                 let userLimit = channelOptions.userLimit ?? config.userLimit ?? 0;
                 const bitrate = clampVoiceBitrate(channelOptions.bitrate ?? config.bitrate ?? DEFAULT_VOICE_BITRATE);
 
@@ -226,12 +226,12 @@ userLimit: userLimit === 0 ? undefined : userLimit,
 
             } catch (error) {
                 logger.error(`Failed to create temporary channel for user ${member.user.tag} in guild ${guild.name}:`, error);
-                
+
                 channelCreationCooldown.delete(cooldownKey);
-                
+
                 try {
                     await member.send({
-                        content: `❌ Failed to create your temporary voice channel. Please contact a server administrator.`
+                        content: `No se pudo crear tu canal de voz temporal. Póngase en contacto con un administrador del servidor.`
                     });
                 } catch (dmError) {
                     logger.debug(`Unable to send temporary channel failure DM to user ${member.id}:`, dmError);
@@ -256,7 +256,7 @@ userLimit: userLimit === 0 ? undefined : userLimit,
             try {
                 const config = await getJoinToCreateConfig(client, guildId);
                 const tempChannelInfo = config.temporaryChannels[channel.id];
-                
+
                 if (!tempChannelInfo) return;
 
                 config.temporaryChannels[channel.id].ownerId = newOwnerId;
@@ -266,7 +266,7 @@ userLimit: userLimit === 0 ? undefined : userLimit,
                 if (newOwner) {
                     const channelOptions = config.channelOptions?.[tempChannelInfo.triggerChannelId] || {};
                     const nameTemplate = channelOptions.nameTemplate || config.channelNameTemplate;
-                    
+
                     const newChannelName = sanitizeVoiceChannelName(formatChannelName(nameTemplate, {
                         username: newOwner.user.username,
                         userTag: newOwner.user.tag,

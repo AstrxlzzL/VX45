@@ -47,7 +47,7 @@ function isModerationCategory(category) {
  * @param {object | null | undefined} guildConfig
  * @returns {boolean}
  */
-export function memberHasConfiguredModeratorRole(member, guildConfig) {
+export function memberHasConfiguredModeradorRole(member, guildConfig) {
   if (!member || !guildConfig) {
     return false;
   }
@@ -81,7 +81,7 @@ export function memberHasModerationCommandAccess(member, guildConfig, requiredPe
     return true;
   }
 
-  return memberHasConfiguredModeratorRole(member, guildConfig);
+  return memberHasConfiguredModeradorRole(member, guildConfig);
 }
 
 /**
@@ -192,9 +192,9 @@ export function isAdmin(member) {
   return member.permissions.has(PermissionFlagsBits.Administrator);
 }
 
-export function isModerator(member, guildConfig = null) {
+export function isModerador(member, guildConfig = null) {
   if (!member) return false;
-  if (memberHasConfiguredModeratorRole(member, guildConfig)) {
+  if (memberHasConfiguredModeradorRole(member, guildConfig)) {
     return true;
   }
   return member.permissions.has([
@@ -248,7 +248,7 @@ export async function checkBotPermissions(
   if (!targetChannel || !targetChannel.guild) {
     await replyUserError(interaction, {
       type: ErrorTypes.UNKNOWN,
-      message: 'Could not determine channel.',
+      message: 'No se pudo determinar el canal.',
       context: { source: 'permissionGuard.checkBotPermissions' }
     });
     return false;
@@ -258,7 +258,7 @@ export async function checkBotPermissions(
   if (!botMember) {
     await replyUserError(interaction, {
       type: ErrorTypes.UNKNOWN,
-      message: 'Could not find bot member in this guild.',
+      message: 'No se pudo encontrar un miembro del bot en este gremio.',
       context: { source: 'permissionGuard.checkBotPermissions' }
     });
     return false;
@@ -277,7 +277,7 @@ export async function checkBotPermissions(
   if (missingPerms.length > 0) {
     await replyUserError(interaction, {
       type: ErrorTypes.PERMISSION,
-      message: `I need the following permissions in ${targetChannel}: ${missingPerms.join(', ')}`,
+      message: `Necesito los siguientes permisos en ${targetChannel}: ${missingPerms.join(', ')}`,
       context: { source: 'permissionGuard.checkBotPermissions', subtype: 'bot_permission' }
     });
 
@@ -315,11 +315,11 @@ export function auditPermissionCheck(userId, action, allowed, reason = null) {
 
 export default {
   isAdmin,
-  isModerator,
+  isModerador,
   hasPermission,
   botHasPermission,
   getCommandDefaultPermissions,
-  memberHasConfiguredModeratorRole,
+  memberHasConfiguredModeradorRole,
   memberHasModerationCommandAccess,
   memberMeetsCommandPermissions,
   checkModerationPermissions,

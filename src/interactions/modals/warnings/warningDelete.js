@@ -10,11 +10,11 @@ const clearExecute = typeof warningClearConfirmModalHandler === 'function'
 
 export default [
   {
-    name: 'warning_delete_modal',
+    name: 'advertencia_eliminar_modal',
     execute: deleteExecute
   },
   {
-    name: 'warning_clear_confirm_modal',
+    name: 'advertencia_claro_confirmar_modal',
     execute: clearExecute
   }
 ];

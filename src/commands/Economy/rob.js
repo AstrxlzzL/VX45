@@ -13,18 +13,18 @@ const FINE_PERCENTAGE = 0.1;
 export default {
     data: new SlashCommandBuilder()
         .setName('rob')
-        .setDescription('Attempt to rob another user (very risky)')
+        .setDescription('Intenta robar a otro usuario (muy arriesgado)')
         .addUserOption(option =>
             option
                 .setName('user')
-                .setDescription('User to rob')
+                .setDescription('Intenta robar a otra persona (muy arriesgado)')
                 .setRequired(true)
         ),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
         if (!deferred) return;
-            
+
             const robberId = interaction.user.id;
             const victimUser = interaction.options.getUser("user");
             const guildId = interaction.guildId;
@@ -32,16 +32,16 @@ export default {
 
             if (robberId === victimUser.id) {
                 throw createError(
-                    "Cannot rob self",
+                    "No puedo robarme a mi mismo",
                     ErrorTypes.VALIDATION,
                     "You cannot rob yourself.",
                     { robberId, victimId: victimUser.id }
                 );
             }
-            
+
             if (victimUser.bot) {
                 throw createError(
-                    "Cannot rob bot",
+                    "No se puede robar al robot",
                     ErrorTypes.VALIDATION,
                     "You cannot rob a bot.",
                     { victimId: victimUser.id, isBot: true }
@@ -50,16 +50,16 @@ export default {
 
             const robberData = await getEconomyData(client, guildId, robberId);
             const victimData = await getEconomyData(client, guildId, victimUser.id);
-            
+
             if (!robberData || !victimData) {
                 throw createError(
-                    "Failed to load economy data",
+                    "No se pudieron cargar los datos económicos",
                     ErrorTypes.DATABASE,
                     "Failed to load economy data. Please try again later.",
                     { robberId: !!robberData, victimId: !!victimData, guildId }
                 );
             }
-            
+
             const lastRob = robberData.lastRob || 0;
 
             if (now < lastRob + ROB_COOLDOWN) {
@@ -68,7 +68,7 @@ export default {
                 const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
 
                 throw createError(
-                    "Robbery cooldown active",
+                    "Tiempo de reutilización de robo activo",
                     ErrorTypes.RATE_LIMIT,
                     `You need to lay low. Wait **${hours}h ${minutes}m** before attempting another robbery.`,
                     { remaining, hours, minutes, cooldownType: 'rob' }
@@ -77,7 +77,7 @@ export default {
 
             if (victimData.wallet < 500) {
                 throw createError(
-                    "Victim too poor",
+                    "Víctima demasiado pobre",
                     ErrorTypes.VALIDATION,
                     `${victimUser.username} is too poor. They need at least $500 cash to be worth robbing.`,
                     { victimWallet: victimData.wallet, required: 500 }
@@ -93,8 +93,8 @@ export default {
                 return await InteractionHelper.safeEditReply(interaction, {
                     embeds: [
                         warningEmbed(
-                            'Robbery Blocked',
-                            `${victimUser.username} was prepared! Your attempt failed because they own a **Personal Safe**. You got away clean but didn't gain anything.`
+                            'Robo bloqueado',
+                            `¡${victimUser.username} estaba preparado! Su intento falló porque poseen una **caja fuerte personal**. Saliste limpio pero no ganaste nada.`
                         )
                     ],
                 });
@@ -110,8 +110,8 @@ export default {
                 victimData.wallet = (victimData.wallet || 0) - amountStolen;
 
                 resultEmbed = successEmbed(
-                    'Robbery Successful',
-                    `You successfully stole **$${amountStolen.toLocaleString()}** from ${victimUser.username}!`
+                    'Robo exitoso',
+                    `¡Has robado exitosamente **$${amountStolen.toLocaleString()}** de ${victimUser.username}!`
                 );
             } else {
                 const fineAmount = Math.floor((robberData.wallet || 0) * FINE_PERCENTAGE);
@@ -137,17 +137,17 @@ export default {
             resultEmbed
                 .addFields(
                     {
-                        name: `Your New Cash (${interaction.user.username})`,
+                        name: `Su nuevo efectivo (${interaction.user.username})`,
                         value: `$${robberData.wallet.toLocaleString()}`,
                         inline: true,
                     },
                     {
-                        name: `Victim's New Cash (${victimUser.username})`,
+                        name: `Nuevo efectivo de la víctima (${victimUser.username})`,
                         value: `$${victimData.wallet.toLocaleString()}`,
                         inline: true,
                     },
                 )
-                .setFooter({ text: `Next robbery available in ${Math.ceil(ROB_COOLDOWN / (60 * 60 * 1000))} hours.` });
+                .setFooter({ text: `Próximo robo disponible en horas ${Math.ceil(ROB_COOLDOWN / (60 * 60 * 1000))}.` });
 
             await InteractionHelper.safeEditReply(interaction, { embeds: [resultEmbed] });
     }, { command: 'rob' })

@@ -15,12 +15,12 @@ const PREMIUM_BONUS_PERCENTAGE = 0.1;
 export default {
     data: new SlashCommandBuilder()
         .setName('daily')
-        .setDescription('Claim your daily cash reward'),
+        .setDescription('Reclama tu recompensa diaria en efectivo'),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
         if (!deferred) return;
-            
+
             const userId = interaction.user.id;
             const guildId = interaction.guildId;
             const now = Date.now();
@@ -28,22 +28,22 @@ export default {
             logger.debug(`[ECONOMY] Daily claimed started for ${userId}`, { userId, guildId });
 
             const userData = await getEconomyData(client, guildId, userId);
-            
+
             if (!userData) {
                 throw createError(
-                    "Failed to load economy data for daily",
+                    "No se pudieron cargar los datos económicos diarios",
                     ErrorTypes.DATABASE,
                     "Failed to load your economy data. Please try again later.",
                     { userId, guildId }
                 );
             }
-            
+
             const lastDaily = userData.lastDaily || 0;
 
             if (now < lastDaily + DAILY_COOLDOWN) {
                 const timeRemaining = lastDaily + DAILY_COOLDOWN - now;
                 throw createError(
-                    "Daily cooldown active",
+                    "Enfriamiento diario activo",
                     ErrorTypes.RATE_LIMIT,
                     `You need to wait before claiming daily again. Try again in **${formatDuration(timeRemaining)}**.`,
                     { timeRemaining, cooldownType: 'daily' }
@@ -85,11 +85,11 @@ export default {
             });
 
             const embed = successEmbed(
-                "✅ Daily Claimed!",
-                `You have claimed your daily **$${earned.toLocaleString()}**!${bonusMessage}`
+                "¡Reclamado diario!",
+                `¡Has reclamado tu **$${earned.toLocaleString()}**!${bonusMessage} diario`
             )
                 .addFields({
-                    name: "New Cash Balance",
+                    name: "Nuevo saldo de efectivo",
                     value: `$${userData.wallet.toLocaleString()}`,
                     inline: true,
                 })

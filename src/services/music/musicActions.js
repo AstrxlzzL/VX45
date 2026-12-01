@@ -190,8 +190,8 @@ export async function joinVoiceChannel(client, interaction) {
     player.setVolume(guildData.volume);
 
     return successEmbed(
-        'Joined Voice Channel',
-        `Connected to **${channel.name}**. Use /play to start music, or /music for playback controls.`,
+        'Canal de voz unido',
+        `Conectado a **${channel.name}**. Utilice /play para iniciar música o /music para los controles de reproducción.`,
     );
 }
 
@@ -233,8 +233,8 @@ export async function playQuery(client, interaction, query) {
 
         return {
             embed: successEmbed(
-                'Playlist Added',
-                `**${playlistInfo?.name || 'Playlist'}**\nAdded ${added} of ${tracks.length} track(s).${skipped ? ` Skipped ${skipped} duplicate(s).` : ''}`,
+                'Lista de reproducción agregada',
+                `**${playlistInfo?.name || 'Playlist'}**\\nSe agregó ${added} de las pistas ${tracks.length}.${¿omitido?` Skipped ${skipped} duplicate(s).` : ''}`,
             ),
         };
     }
@@ -294,7 +294,7 @@ export async function skipTrack(client, interaction) {
         player.setLoop('none');
     }
     player.stop();
-    return successEmbed('Skipped', `Skipped **${title}**.`);
+    return successEmbed('Saltado', `Se omitió **${title}**.`);
 }
 
 export async function stopPlayback(client, interaction) {
@@ -315,14 +315,14 @@ export async function stopPlayback(client, interaction) {
             }
         }, 15000);
         return successEmbed(
-            'Confirm Stop',
-            `There are **${queueLength}** tracks in the queue. Run **/music stop** again within 15 seconds to confirm.`,
+            'Confirmar parada',
+            `Hay pistas **${queueLength}** en la cola. Ejecute **/music stop** nuevamente dentro de 15 segundos para confirmar.`,
         );
     }
 
     guildData.stopConfirmPending = null;
     await destroyPlayerSession(client, interaction.guild.id, player, guildData);
-    return successEmbed('Stopped', 'Playback stopped and the queue was cleared.');
+    return successEmbed('interrumpido', 'La reproducción se detuvo y se borró la cola.');
 }
 
 export async function applyPause(client, guildId) {
@@ -359,7 +359,7 @@ export async function pausePlayback(client, interaction) {
     }
 
     await applyPause(client, interaction.guild.id);
-    return successEmbed('Paused', 'Playback paused.');
+    return successEmbed('En pausa', 'Reproducción en pausa.');
 }
 
 export async function resumePlayback(client, interaction) {
@@ -374,7 +374,7 @@ export async function resumePlayback(client, interaction) {
     }
 
     await applyResume(client, interaction.guild.id);
-    return successEmbed('Resumed', 'Playback resumed.');
+    return successEmbed('Reanudado', 'Se reanudó la reproducción.');
 }
 
 export async function shuffleQueue(client, interaction) {
@@ -386,7 +386,7 @@ export async function shuffleQueue(client, interaction) {
     player.queue.shuffle();
     getGuildMusicData(interaction.guild.id).shuffle = true;
     await refreshPlayerMessage(client, interaction.guild.id);
-    return successEmbed('Shuffled', 'The queue has been shuffled.');
+    return successEmbed('barajado', 'La cola ha sido cambiada.');
 }
 
 export async function setLoopMode(client, interaction, mode) {
@@ -402,7 +402,7 @@ export async function setLoopMode(client, interaction, mode) {
 
     const labels = { none: 'Off', track: 'Track', queue: 'Queue' };
     await refreshPlayerMessage(client, interaction.guild.id);
-    return successEmbed('Loop Updated', `Loop mode set to **${labels[mode] || mode}**.`);
+    return successEmbed('Bucle actualizado', `Modo de bucle establecido en **${labels[mode] || mode}**.`);
 }
 
 export async function toggleLoop(client, interaction) {
@@ -422,7 +422,7 @@ export async function setVolume(client, interaction, volume) {
     guildData.volume = Math.max(0, Math.min(100, volume));
     player.setVolume(guildData.volume);
     await refreshPlayerMessage(client, interaction.guild.id);
-    return successEmbed('Volume Updated', `Volume set to **${guildData.volume}%**.`);
+    return successEmbed('Volumen actualizado', `Volumen establecido en **${guildData.volume}%**.`);
 }
 
 export async function adjustVolume(client, interaction, delta) {
@@ -457,7 +457,7 @@ export async function seekTrack(client, interaction, seconds) {
 
     player.seek(position);
     await refreshPlayerMessage(client, interaction.guild.id);
-    return successEmbed('Seeked', `Seeked to **${seconds}s**.`);
+    return successEmbed('buscado', `Se buscó **${seconds}s**.`);
 }
 
 export async function removeFromQueue(client, interaction, index) {
@@ -475,7 +475,7 @@ export async function removeFromQueue(client, interaction, index) {
     const removed = player.queue[queueIndex];
     player.queue.remove(queueIndex);
     await refreshPlayerMessage(client, interaction.guild.id);
-    return successEmbed('Removed', `Removed **${removed.info?.title || 'track'}** from the queue.`);
+    return successEmbed('remoto', `Se eliminó **${removed.info?.title || 'track'}** de la cola.`);
 }
 
 export async function moveInQueue(client, interaction, from, to) {
@@ -495,7 +495,7 @@ export async function moveInQueue(client, interaction, from, to) {
     player.queue.remove(fromIndex);
     player.queue.splice(toIndex, 0, track);
     await refreshPlayerMessage(client, interaction.guild.id);
-    return successEmbed('Moved', `Moved **${track.info?.title || 'track'}** to position #${to}.`);
+    return successEmbed('Emocionado', `Se movió **${track.info?.title || 'track'}** a la posición #${to}.`);
 }
 
 export async function clearQueue(client, interaction) {
@@ -506,14 +506,14 @@ export async function clearQueue(client, interaction) {
     assertCanControl(interaction.member, player);
     player.queue.clear();
     await refreshPlayerMessage(client, interaction.guild.id);
-    return successEmbed('Queue Cleared', 'All queued tracks were removed.');
+    return successEmbed('cola borrada', 'Se eliminaron todas las pistas en cola.');
 }
 
 export async function setTwentyFourSeven(client, interaction, enabled) {
     const guildData = getGuildMusicData(interaction.guild.id);
     guildData.twentyFourSeven = enabled;
     return successEmbed(
-        '24/7 Mode',
+        'Modo 24/7',
         enabled
             ? '24/7 mode enabled. The bot will stay in the voice channel when the queue ends.'
             : '24/7 mode disabled. The bot will leave after 30 seconds of idle time.',
@@ -600,7 +600,7 @@ export async function leaveVoiceChannel(client, interaction) {
 
     await destroyPlayerSession(client, guildId, player, guildData, { forceDisconnect: true });
 
-    return successEmbed('Left Voice Channel', `Disconnected from **${channelName}**.`);
+    return successEmbed('Canal de voz izquierdo', `Desconectado de **${channelName}**.`);
 }
 
 export async function replyMusicSuccess(interaction, embed) {

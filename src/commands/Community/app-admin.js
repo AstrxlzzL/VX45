@@ -4,11 +4,11 @@ import { getColor, getApplicationStatusColor } from '../../config/bot.js';
 import { logger } from '../../utils/logger.js';
 import { withErrorHandling, createError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
 import ApplicationService from '../../services/applicationService.js';
-import { 
-    getApplicationSettings, 
-    saveApplicationSettings, 
-    getApplication, 
-    getApplications, 
+import {
+    getApplicationSettings,
+    saveApplicationSettings,
+    getApplication,
+    getApplications,
     updateApplication,
     getApplicationRoles,
     saveApplicationRoles,
@@ -38,49 +38,49 @@ function getApplicationStatusPresentation(statusValue) {
 export default {
     data: new SlashCommandBuilder()
     .setName("app-admin")
-    .setDescription("Manage staff applications")
+    .setDescription("Administrar solicitudes de personal")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand((subcommand) =>
         subcommand
             .setName("setup")
-            .setDescription("Set up a new application")
+            .setDescription("Configurar una nueva aplicación")
     )
     .addSubcommand((subcommand) =>
         subcommand
             .setName("review")
-            .setDescription("Approve or deny an application")
+            .setDescription("Aprobar o rechazar una solicitud")
             .addStringOption((option) =>
                 option
                     .setName("id")
-                    .setDescription("The application ID")
+                    .setDescription("La identificación de la aplicación")
                     .setRequired(true),
             ),
     )
     .addSubcommand((subcommand) =>
         subcommand
             .setName("list")
-            .setDescription("List all applications")
+            .setDescription("Listar todas las aplicaciones")
             .addStringOption((option) =>
                 option
                     .setName("status")
-                    .setDescription("Filter by status")
+                    .setDescription("Filtrar por estado")
                     .addChoices(
-                        { name: "Pending", value: "pending" },
-                        { name: "Approved", value: "approved" },
-                        { name: "Denied", value: "denied" },
+                        { name: "pendiente", value: "pending" },
+                        { name: "aprobado", value: "approved" },
+                        { name: "Denegado", value: "denied" },
                     ),
             )
             .addStringOption((option) =>
-                option.setName("role").setDescription("Filter by role ID"),
+                option.setName("role").setDescription("Filtrar por ID de rol"),
             )
             .addUserOption((option) =>
-                option.setName("user").setDescription("Filter by user"),
+                option.setName("user").setDescription("Filtrar por usuario"),
             )
             .addNumberOption((option) =>
                 option
                     .setName("limit")
                     .setDescription(
-                        "Maximum number of applications to show (default: 10)",
+                        "Número máximo de aplicaciones para mostrar (predeterminado: 10)",
                     )
                     .setMinValue(1)
                     .setMaxValue(25),
@@ -89,11 +89,11 @@ export default {
     .addSubcommand((subcommand) =>
         subcommand
             .setName("dashboard")
-            .setDescription("Open the applications configuration dashboard")
+            .setDescription("Abra el panel de configuración de aplicaciones")
             .addStringOption((option) =>
                 option
                     .setName("application")
-                    .setDescription("Select an application to configure")
+                    .setDescription("Seleccione una aplicación para configurar")
                     .setRequired(false)
                     .setAutocomplete(true),
             ),
@@ -103,7 +103,7 @@ export default {
 
     execute: withErrorHandling(async (interaction) => {
         if (!interaction.inGuild()) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This command can only be used in a server.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Este comando sólo se puede utilizar en un servidor.' });
         }
 
         const { options, guild, member } = interaction;
@@ -135,58 +135,58 @@ export default {
 };
 
 async function handleSetup(interaction) {
-    
+
     if (interaction.deferred || interaction.replied) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This interaction has already been processed. Please try the command again.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Esta interacción ya ha sido procesada. Intente el comando nuevamente.' });
     }
 
     const modal = new ModalBuilder()
         .setCustomId('app_setup_modal')
-        .setTitle('Set Up New Application');
+        .setTitle('Configurar una nueva aplicación');
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('role_id')
-        .setPlaceholder('Select the role users will apply for')
+        .setPlaceholder('Seleccione el rol que los usuarios solicitarán')
         .setRequired(true);
 
     const roleLabel = new LabelBuilder()
-        .setLabel('Application Role')
-        .setDescription('The role that users will be applying for')
+        .setLabel('Rol de la aplicación')
+        .setDescription('El rol que los usuarios solicitarán')
         .setRoleSelectMenuComponent(roleSelect);
 
     const appNameInput = new TextInputBuilder()
         .setCustomId('app_name')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder('e.g., Moderator, Helper, Developer')
+        .setPlaceholder('por ejemplo, moderador, ayudante, desarrollador')
         .setMaxLength(50)
         .setMinLength(1)
         .setRequired(true);
 
     const appNameLabel = new LabelBuilder()
-        .setLabel('Application Name')
+        .setLabel('Nombre de la aplicación')
         .setTextInputComponent(appNameInput);
 
     const q1Input = new TextInputBuilder()
         .setCustomId('app_question_1')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder('Why do you want this role?')
+        .setPlaceholder('¿Por qué quieres este papel?')
         .setMaxLength(100)
         .setMinLength(1)
         .setRequired(true);
 
     const q1Label = new LabelBuilder()
-        .setLabel('Question 1 (required)')
+        .setLabel('Pregunta 1 (obligatoria)')
         .setTextInputComponent(q1Input);
 
     const q2Input = new TextInputBuilder()
         .setCustomId('app_question_2')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder('What experience do you have?')
+        .setPlaceholder('¿Qué experiencia tienes?')
         .setMaxLength(100)
         .setRequired(false);
 
     const q2Label = new LabelBuilder()
-        .setLabel('Question 2 (optional)')
+        .setLabel('Pregunta 2 (opcional)')
         .setTextInputComponent(q2Input);
 
     const q3Input = new TextInputBuilder()
@@ -196,7 +196,7 @@ async function handleSetup(interaction) {
         .setRequired(false);
 
     const q3Label = new LabelBuilder()
-        .setLabel('Question 3 (optional)')
+        .setLabel('Pregunta 3 (opcional)')
         .setTextInputComponent(q3Input);
 
     modal.addLabelComponents(roleLabel, appNameLabel, q1Label, q2Label, q3Label);
@@ -204,7 +204,7 @@ async function handleSetup(interaction) {
     await interaction.showModal(modal);
 
     const submitted = await interaction.awaitModalSubmit({
-        time: 15 * 60 * 1000, 
+        time: 15 * 60 * 1000,
         filter: (i) =>
             i.customId === 'app_setup_modal' &&
             i.user.id === interaction.user.id,
@@ -220,7 +220,7 @@ async function handleSetup(interaction) {
     const roleId = selectedRoles.first()?.id;
 
     if (!roleId) {
-        await replyUserError(submitted, { type: ErrorTypes.USER_INPUT, message: 'You must select a role for the application.' });
+        await replyUserError(submitted, { type: ErrorTypes.USER_INPUT, message: 'Debe seleccionar un rol para la aplicación.' });
         return;
     }
 
@@ -232,20 +232,20 @@ async function handleSetup(interaction) {
 
     const role = await interaction.guild.roles.fetch(roleId).catch(() => null);
     if (!role) {
-        await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'The selected role could not be found.' });
+        await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'No se pudo encontrar el rol seleccionado.' });
         return;
     }
 
     const existingRoles = await getApplicationRoles(interaction.client, interaction.guild.id);
     if (existingRoles.some(r => r.roleId === roleId)) {
-        await replyUserError(submitted, { type: ErrorTypes.CONFIGURATION, message: `The role ${role} is already configured as an application.` });
+        await replyUserError(submitted, { type: ErrorTypes.CONFIGURATION, message: `El rol ${role} ya está configurado como aplicación.` });
         return;
     }
 
     existingRoles.push({
         roleId: roleId,
         name: appName,
-        enabled: true,  
+        enabled: true,
     });
 
     await saveApplicationRoles(interaction.client, interaction.guild.id, existingRoles);
@@ -259,8 +259,8 @@ async function handleSetup(interaction) {
 
     await submitted.reply({
         embeds: [successEmbed(
-            '✅ Application Created',
-            `**${appName}** application has been created for ${role}.\n\nYou can customize the log channel, manager roles, questions, and retention period in the dashboard.`,
+            'Aplicación creada',
+            `**${appName}** se creó la aplicación para ${role}.\\n\\nPuede personalizar el canal de registro, las funciones del administrador, las preguntas y el período de retención en el panel.`,
         )],
         flags: ['Ephemeral'],
     });
@@ -279,16 +279,16 @@ async function handleReview(interaction) {
         appId,
     );
     if (!application) {
-        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Application not found.' });
+        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Aplicación no encontrada.' });
     }
 
     if (application.status !== "pending") {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This application has already been processed.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Esta solicitud ya ha sido procesada.' });
     }
 
     const appEmbed = createEmbed({
-        title: `Review Application`,
-        description: `**User:** <@${application.userId}>\n**Application:** ${application.roleName}\n**Application ID:** \`${appId}\``,
+        title: ``,
+        description: `**Usuario:** <@${application.userId}>\\n**Aplicación:** ${application.roleName}\\n**ID de aplicación:** \\\`${appId}\\\``,
         color: 'info',
     });
 
@@ -305,11 +305,11 @@ async function handleReview(interaction) {
     const buttonRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`app_review_approve_${appId}`)
-            .setLabel('Approve')
+            .setLabel('aprobar')
             .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
             .setCustomId(`app_review_deny_${appId}`)
-            .setLabel('Deny')
+            .setLabel('Denegar')
             .setStyle(ButtonStyle.Danger),
     );
 
@@ -325,7 +325,7 @@ async function handleReview(interaction) {
             i.user.id === interaction.user.id &&
             (i.customId.startsWith(`app_review_approve_${appId}`) ||
              i.customId.startsWith(`app_review_deny_${appId}`)),
-        time: 300_000, 
+        time: 300_000,
         max: 1,
     });
 
@@ -334,15 +334,15 @@ async function handleReview(interaction) {
 
         const reasonModal = new ModalBuilder()
             .setCustomId(`app_review_reason_${appId}_${isApprove ? 'approve' : 'deny'}`)
-            .setTitle(`${isApprove ? 'Approve' : 'Deny'} Application - Reason`);
+            .setTitle(`Aplicación ${isApprove ? 'Approve' : 'Deny'}: motivo`);
 
         reasonModal.addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('review_reason')
-                    .setLabel('Reason (optional)')
+                    .setLabel('Razón (opcional)')
                     .setStyle(TextInputStyle.Paragraph)
-                    .setPlaceholder('Provide a reason for this decision...')
+                    .setPlaceholder('Proporcione una razón para esta decisión...')
                     .setMaxLength(500)
                     .setRequired(false),
             ),
@@ -352,7 +352,7 @@ async function handleReview(interaction) {
 
         try {
             const reasonSubmit = await buttonInteraction.awaitModalSubmit({
-                time: 5 * 60 * 1000, 
+                time: 5 * 60 * 1000,
                 filter: i =>
                     i.customId === `app_review_reason_${appId}_${isApprove ? 'approve' : 'deny'}` &&
                     i.user.id === buttonInteraction.user.id,
@@ -360,7 +360,7 @@ async function handleReview(interaction) {
 
             if (!reasonSubmit) return;
 
-            const reason = reasonSubmit.fields.getTextInputValue('review_reason').trim() || "No reason provided.";
+            const reason = reasonSubmit.fields.getTextInputValue('review_reason').trim() || "Sin motivo indicado.";
             const action = isApprove ? 'approve' : 'deny';
             const status = isApprove ? 'approved' : 'denied';
 
@@ -380,8 +380,8 @@ async function handleReview(interaction) {
                 const statusColor = getApplicationStatusColor(status);
                 const reviewStatus = getApplicationStatusPresentation(status);
                 const dmEmbed = createEmbed({
-                    title: `${reviewStatus.statusEmoji} Application ${reviewStatus.statusLabel}`,
-                    description: `Your application for **${application.roleName}** has been **${status}**\n` +
+                    title: `${reviewStatus.statusEmoji} Aplicación ${reviewStatus.statusLabel}`,
+                    description: `Su solicitud para **${application.roleName}** ha sido **${status}**\\n` +
                         `**Note:** ${reason}\n\n` +
                         `Use \`/apply status id:${appId}\` to view details.`
                 }).setColor(statusColor);
@@ -412,7 +412,7 @@ async function handleReview(interaction) {
                                 const newEmbed = EmbedBuilder.from(embed)
                                     .setColor(statusColor)
                                     .spliceFields(0, 1, {
-                                        name: "Status",
+                                        name: "Estado",
                                         value: `${reviewStatus.statusEmoji} ${reviewStatus.statusLabel}`,
                                     });
 
@@ -451,8 +451,8 @@ async function handleReview(interaction) {
             await reasonSubmit.reply({
                 embeds: [
                     successEmbed(
-                        `Application ${status}`,
-                        `The application has been **${status}**.`,
+                        `Aplicación ${status}`,
+                        `La aplicación ha sido **${status}**.`,
                     ),
                 ],
                 flags: ["Ephemeral"],
@@ -467,8 +467,8 @@ async function handleReview(interaction) {
     collector.on('end', async (collected, reason) => {
         if (reason === 'time') {
             const timeoutEmbed = createEmbed({
-                title: 'Review Timeout',
-                description: 'The review buttons have timed out.',
+                title: 'Tiempo de espera de revisión',
+                description: 'Se agotó el tiempo de espera de los botones de revisión.',
                 color: 'warning',
             });
 
@@ -486,7 +486,7 @@ async function handleList(interaction) {
     const limit = interaction.options.getNumber("limit") || 10;
 
     const filters = {};
-    
+
     if (status) {
         filters.status = status;
     } else {
@@ -504,14 +504,14 @@ async function handleList(interaction) {
             applications.map(async (app) => {
                 try {
                     await interaction.guild.members.fetch(app.userId);
-                    return app; 
+                    return app;
                 } catch {
-                    
+
                     await deleteApplication(interaction.client, interaction.guild.id, app.id, app.userId);
-                    return null; 
+                    return null;
                 }
             })
-        ).then(results => results.filter(Boolean)); 
+        ).then(results => results.filter(Boolean));
     }
 
     if (user) {
@@ -520,11 +520,11 @@ async function handleList(interaction) {
 
     if (applications.length === 0) {
         const applicationRoles = await getApplicationRoles(interaction.client, interaction.guild.id);
-        
+
         if (applicationRoles.length > 0) {
-            const embed = createEmbed({ 
-                title: "No Applications Found", 
-                description: "No submitted applications found matching the specified criteria.\n\nHowever, the following application roles are configured:" 
+            const embed = createEmbed({
+                title: "No se encontraron aplicaciones",
+                description: "No se encontraron solicitudes enviadas que coincidan con los criterios especificados.\\n\\nSin embargo, se configuran las siguientes funciones de aplicación:"
             });
 
             applicationRoles.forEach((appRole, index) => {
@@ -537,14 +537,14 @@ async function handleList(interaction) {
             });
 
             embed.setFooter({
-                text: "Users can apply with /apply submit or see available roles with /apply list"
+                text: "Los usuarios pueden postularse con /apply enviar o ver los roles disponibles con /apply list"
             });
 
             return InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });
         } else {
             return await replyUserError(interaction, {
                 type: ErrorTypes.CONFIGURATION,
-                message: 'No applications found and no application roles configured.\n' +
+                message: 'No se encontraron aplicaciones ni se configuraron roles de aplicación.\\n' +
                     'Use `/app-admin roles add` to configure application roles first.'
             });
         }
@@ -554,7 +554,7 @@ async function handleList(interaction) {
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
         .slice(0, limit);
 
-    const embed = createEmbed({ title: "Submitted Applications", description: `Showing ${applications.length} applications.`, });
+    const embed = createEmbed({ title: "Solicitudes enviadas", description: `Mostrando aplicaciones ${applications.length}.`, });
 
     applications.forEach((app) => {
         const statusView = getApplicationStatusPresentation(app?.status);
@@ -569,8 +569,8 @@ async function handleList(interaction) {
             name: `${statusView.statusEmoji} ${roleName} - ${username}`,
             value:
                 `**ID:** \`${app.id}\`\n` +
-                `**Status:** ${statusView.statusEmoji} ${statusView.statusLabel}\n` +
-                `**Date:** ${createdAtDisplay}`,
+                `**Estado:** ${statusView.statusEmoji} ${statusView.statusLabel}\n` +
+                `**Fecha:** ${createdAtDisplay}`,
             inline: true,
         });
     });
@@ -580,4 +580,3 @@ async function handleList(interaction) {
         flags: ["Ephemeral"],
     });
 }
-

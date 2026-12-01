@@ -25,7 +25,7 @@ async function ensureGuildContext(interaction) {
   }
 
   if (!interaction.replied && !interaction.deferred) {
-    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This action can only be used in a server.' });
+    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Esta acción sólo se puede utilizar en un servidor.' });
   }
 
   return false;
@@ -44,13 +44,13 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
   } catch (error) {
     if (error.message === 'Timeout') {
       throw createError(
-        'Ticket permission timeout',
+        'Tiempo de espera del permiso del ticket',
         ErrorTypes.RATE_LIMIT,
         'The permission check took too long. Please try again.'
       );
     }
     throw createError(
-      'Ticket permission check failed',
+      'Error en la verificación de permiso del ticket',
       ErrorTypes.UNKNOWN,
       `Failed to check permissions: ${error.message}`
     );
@@ -58,7 +58,7 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
 
   if (!context.ticketData) {
     throw createError(
-      'Not a ticket channel',
+      'No es un canal de entradas',
       ErrorTypes.VALIDATION,
       'This action can only be used in a valid ticket channel.'
     );
@@ -70,7 +70,7 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
       ? 'You must have **Manage Channels**, the configured **Ticket Staff Role**, or be the **ticket creator**.'
       : 'You must have **Manage Channels** or the configured **Ticket Staff Role**.';
     throw createError(
-      'Ticket permission denied',
+      'Permiso de entrada denegado',
       ErrorTypes.PERMISSION,
       `${permissionMessage}\n\nYou cannot ${actionLabel}.`
     );
@@ -85,7 +85,7 @@ async function ensureTicketPermission(interaction, client, actionLabel, options 
   const context = await getTicketPermissionContext({ client, interaction });
 
   if (!context.ticketData) {
-    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This action can only be used in a valid ticket channel.' });
+    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Esta acción solo se puede utilizar en un canal de ticket válido.' });
     return null;
   }
 
@@ -95,7 +95,7 @@ async function ensureTicketPermission(interaction, client, actionLabel, options 
       ? 'You must have **Manage Channels**, the configured **Ticket Staff Role**, or be the **ticket creator**.'
       : 'You must have **Manage Channels** or the configured **Ticket Staff Role**.';
 
-    await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `${permissionMessage}\n\nYou cannot ${actionLabel}.` });
+    await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `${permissionMessage}\\n\\nNo puedes ${actionLabel}.` });
     return null;
   }
 
@@ -103,7 +103,7 @@ async function ensureTicketPermission(interaction, client, actionLabel, options 
 }
 
 const createTicketHandler = {
-  name: 'create_ticket',
+  name: 'crear_ticket',
   async execute(interaction, client) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
@@ -111,29 +111,29 @@ const createTicketHandler = {
       const rateLimitKey = `${interaction.user.id}:create_ticket`;
       const allowed = await checkRateLimit(rateLimitKey, 3, 60000);
       if (!allowed) {
-        await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'You are creating tickets too quickly. Please wait a minute and try again.' });
+        await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Estás creando entradas demasiado rápido. Espere un minuto e inténtelo de nuevo.' });
         return;
       }
 
       const config = await getGuildConfig(client, interaction.guildId);
       const maxTicketsPerUser = config.maxTicketsPerUser || 3;
-      
+
       const { getUserTicketCount } = await import('../services/ticket.js');
       const currentTicketCount = await getUserTicketCount(interaction.guildId, interaction.user.id);
-      
+
       if (currentTicketCount >= maxTicketsPerUser) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `You have reached the maximum number of open tickets (${maxTicketsPerUser}).\n\nPlease close your existing tickets before creating a new one.\n\n**Current Tickets:** ${currentTicketCount}/${maxTicketsPerUser}` });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Ha alcanzado el número máximo de tickets abiertos (${maxTicketsPerUser}).\\n\\nCierre sus tickets existentes antes de crear uno nuevo.\\n\\n**Tickets actuales:** ${currentTicketCount}/${maxTicketsPerUser}` });
       }
-      
+
       const modal = new ModalBuilder()
         .setCustomId('create_ticket_modal')
-        .setTitle('Create a Ticket');
+        .setTitle('Crear un boleto');
 
       const reasonInput = new TextInputBuilder()
         .setCustomId('reason')
-        .setLabel('Why are you creating this ticket?')
+        .setLabel('¿Por qué estás creando este ticket?')
         .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder('Describe your issue...')
+        .setPlaceholder('Describe el problema...')
         .setRequired(true)
         .setMaxLength(1000);
 
@@ -144,25 +144,25 @@ const createTicketHandler = {
     } catch (error) {
       logger.error('Error creating ticket modal:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not open ticket creation form.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo abrir el formulario de creación de tickets.' });
       }
     }
   }
 };
 
 const createTicketModalHandler = {
-  name: 'create_ticket_modal',
+  name: 'crear_ticket_modal',
   async execute(interaction, client) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
-      
+
       const reason = interaction.fields.getTextInputValue('reason');
       const config = await getGuildConfig(client, interaction.guildId);
       const categoryId = config.ticketCategoryId || null;
-      
+
       const { channel } = await createTicket(
         interaction.guild,
         interaction.member,
@@ -171,8 +171,8 @@ const createTicketModalHandler = {
       );
       await interaction.editReply({
         embeds: [successEmbed(
-          'Ticket Created',
-          `Your ticket has been created in ${channel}!`
+          'Boleto creado',
+          `¡Su boleto ha sido creado en ${channel}!`
         )]
       });
     } catch (error) {
@@ -191,13 +191,13 @@ const closeTicketHandler = {
 
       const modal = new ModalBuilder()
         .setCustomId('ticket_close_modal')
-        .setTitle('Close Ticket');
+        .setTitle('cerrar billete');
 
       const reasonInput = new TextInputBuilder()
         .setCustomId('reason')
-        .setLabel('Reason for closing (optional)')
+        .setLabel('Motivo del cierre (opcional)')
         .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder('Add an optional reason for closing this ticket...')
+        .setPlaceholder('Añade un motivo opcional para cerrar este ticket...')
         .setRequired(false)
         .setMaxLength(1000);
 
@@ -209,7 +209,7 @@ const closeTicketHandler = {
       logger.error('Error closing ticket:', error);
 
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not open ticket close form.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo abrir el formulario de cierre del ticket.' });
       }
     }
   }
@@ -230,7 +230,7 @@ const closeTicketModalHandler = {
       const reason = providedReason || 'Closed via ticket button without a specific reason.';
 
       await closeTicket(interaction.channel, interaction.user, reason);
-      await interaction.editReply({ embeds: [successEmbed('Ticket Closed', 'This ticket has been closed.')] });
+      await interaction.editReply({ embeds: [successEmbed('Entrada cerrada', 'Este ticket ha sido cerrado.')] });
     } catch (error) {
       logger.error('Error submitting close ticket modal:', error);
       if (!interaction.replied && !interaction.deferred) {
@@ -252,9 +252,9 @@ const claimTicketHandler = {
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
-      
+
       await claimTicket(interaction.channel, interaction.user);
-      await interaction.editReply({ embeds: [successEmbed('Ticket Claimed', 'You have claimed this ticket.')] });
+      await interaction.editReply({ embeds: [successEmbed('Boleto Reclamado', 'Has reclamado este billete.')] });
     } catch (error) {
       logger.error('Error claiming ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
@@ -267,7 +267,7 @@ const claimTicketHandler = {
 };
 
 const priorityTicketHandler = {
-  name: 'ticket_priority',
+  name: 'billete_principal',
   async execute(interaction, client, args) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
@@ -276,15 +276,15 @@ const priorityTicketHandler = {
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
-      
+
       const priority = args?.[0];
       if (!priority) {
-        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'A priority value is required.' });
+        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Se requiere un valor de prioridad.' });
         return;
       }
 
       await updateTicketPriority(interaction.channel, priority, interaction.user);
-      await interaction.editReply({ embeds: [successEmbed('Priority Updated', `Ticket priority set to **${priority.toUpperCase()}**.`)] });
+      await interaction.editReply({ embeds: [successEmbed('Prioridad actualizada', `Prioridad del ticket establecida en **${priority.toUpperCase()}**.`)] });
     } catch (error) {
       logger.error('Error updating ticket priority:', error);
       if (!interaction.replied && !interaction.deferred) {
@@ -297,7 +297,7 @@ const priorityTicketHandler = {
 };
 
 const pinTicketHandler = {
-  name: 'ticket_pin',
+  name: 'pin_boleto',
   async execute(interaction, client) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
@@ -311,24 +311,24 @@ const pinTicketHandler = {
       const category = channel.parent;
 
       if (!category) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This ticket is not in a category.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Este boleto no está en una categoría.' });
         return;
       }
 
       const hasPingEmoji = channel.name.startsWith('📌');
-      
+
       if (hasPingEmoji) {
-        
+
         const newName = channel.name.replace(/^📌\s*/, '');
         await channel.edit({
           name: newName,
-          position: 999 
+          position: 999
         });
 
         await interaction.editReply({
           embeds: [createEmbed({
-            title: '📌 Ticket Unpinned',
-            description: 'This ticket has been unpinned and moved back to normal position.',
+            title: '',
+            description: 'Este ticket se ha desanclado y vuelto a su posición normal.',
             color: 0x95A5A6
           })],
           flags: MessageFlags.Ephemeral
@@ -341,17 +341,17 @@ const pinTicketHandler = {
           userId: interaction.user.id
         });
       } else {
-        
+
         const pinnedName = `📌 ${channel.name}`;
         await channel.edit({
           name: pinnedName,
-          position: 0 
+          position: 0
         });
 
         await interaction.editReply({
           embeds: [createEmbed({
-            title: '📌 Ticket Pinned',
-            description: 'This ticket has been pinned to the top of the category.',
+            title: 'Boleto fijador',
+            description: 'Este billete se ha fijado en la parte superior de la categoría.',
             color: 0x3498db
           })],
           flags: MessageFlags.Ephemeral
@@ -384,9 +384,9 @@ const pinTicketHandler = {
     } catch (error) {
       logger.error('Error pinning/unpinning ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to pin/unpin the ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo anclar/desanclar el ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to pin/unpin the ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo anclar/desanclar el ticket.' });
       }
     }
   }
@@ -402,10 +402,10 @@ const unclaimTicketHandler = {
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
-      
+
       const { unclaimTicket } = await import('../services/ticket.js');
       await unclaimTicket(interaction.channel, interaction.member);
-      await interaction.editReply({ embeds: [successEmbed('Ticket Unclaimed', 'This ticket has been unclaimed.')] });
+      await interaction.editReply({ embeds: [successEmbed('Boleto no reclamado', 'Este billete no ha sido reclamado.')] });
     } catch (error) {
       logger.error('Error unclaiming ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
@@ -418,7 +418,7 @@ const unclaimTicketHandler = {
 };
 
 const reopenTicketHandler = {
-  name: 'ticket_reopen',
+  name: 'ticket_reabrir',
   async execute(interaction, client) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
@@ -427,14 +427,14 @@ const reopenTicketHandler = {
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
-      
+
       const { reopenTicket } = await import('../services/ticket.js');
       const { movedToOpenCategory, openCategoryMoveFailed } = await reopenTicket(interaction.channel, interaction.member);
       let reopenMessage = 'This ticket has been reopened.';
       if (openCategoryMoveFailed) {
         reopenMessage += ' Note: Could not move the channel back to the open tickets category.';
       }
-      await interaction.editReply({ embeds: [successEmbed('Ticket Reopened', reopenMessage)] });
+      await interaction.editReply({ embeds: [successEmbed('Boleto reabierto', reopenMessage)] });
     } catch (error) {
       logger.error('Error reopening ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
@@ -456,10 +456,10 @@ const deleteTicketHandler = {
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
-      
+
       const { deleteTicket } = await import('../services/ticket.js');
       await deleteTicket(interaction.channel, interaction.member);
-      await interaction.editReply({ embeds: [successEmbed('Ticket Deleted', 'This ticket will be deleted shortly.')] });
+      await interaction.editReply({ embeds: [successEmbed('Boleto eliminado', 'Este ticket se eliminará en breve.')] });
     } catch (error) {
       logger.error('Error deleting ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
@@ -472,14 +472,14 @@ const deleteTicketHandler = {
 };
 
 export default createTicketHandler;
-export { 
-  createTicketModalHandler, 
+export {
+  createTicketModalHandler,
   closeTicketModalHandler,
-  closeTicketHandler, 
-  claimTicketHandler, 
+  closeTicketHandler,
+  claimTicketHandler,
   priorityTicketHandler,
   pinTicketHandler,
   unclaimTicketHandler,
   reopenTicketHandler,
-  deleteTicketHandler 
+  deleteTicketHandler
 };

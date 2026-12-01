@@ -136,7 +136,7 @@ export class ModerationService {
     guild,
     user,
     moderator,
-    reason = 'No reason provided',
+    reason = 'Sin motivo indicado',
     deleteDays = 0
   }) {
     try {
@@ -194,7 +194,7 @@ export class ModerationService {
       });
 
       logger.info(`User banned: ${user.tag} by ${moderator.user.tag} in ${guild.name}`);
-      
+
       return {
         caseId,
         user: user.tag,
@@ -210,7 +210,7 @@ export class ModerationService {
     guild,
     member,
     moderator,
-    reason = 'No reason provided'
+    reason = 'Sin motivo indicado'
   }) {
     try {
       if (!guild || !member || !moderator) {
@@ -251,7 +251,7 @@ export class ModerationService {
       });
 
       logger.info(`User kicked: ${member.user.tag} by ${moderator.user.tag} in ${guild.name}`);
-      
+
       return {
         caseId,
         user: member.user.tag,
@@ -268,7 +268,7 @@ export class ModerationService {
     member,
     moderator,
     durationMs,
-    reason = 'No reason provided'
+    reason = 'Sin motivo indicado'
   }) {
     try {
       if (!guild || !member || !moderator || !durationMs) {
@@ -312,7 +312,7 @@ export class ModerationService {
       });
 
       logger.info(`User timed out: ${member.user.tag} by ${moderator.user.tag} in ${guild.name}`);
-      
+
       return {
         caseId,
         user: member.user.tag,
@@ -352,7 +352,7 @@ export class ModerationService {
         );
       }
 
-      if (!member.isCommunicationDisabled()) {
+      if (!member.isCommunicationDeshabilitado()) {
         throw new TitanBotError(
           'User not timed out',
           ErrorTypes.VALIDATION,
@@ -378,7 +378,7 @@ export class ModerationService {
       });
 
       logger.info(`Timeout removed: ${member.user.tag} by ${moderator.user.tag} in ${guild.name}`);
-      
+
       return {
         user: member.user.tag
       };
@@ -392,7 +392,7 @@ export class ModerationService {
     guild,
     user,
     moderator,
-    reason = 'No reason provided'
+    reason = 'Sin motivo indicado'
   }) {
     try {
       if (!guild || !user || !moderator) {
@@ -432,7 +432,7 @@ export class ModerationService {
       });
 
       logger.info(`User unbanned: ${user.tag} by ${moderator.user.tag} in ${guild.name}`);
-      
+
       return {
         caseId,
         user: user.tag,

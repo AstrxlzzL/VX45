@@ -19,12 +19,12 @@ export { calculationContexts };
 export default {
     data: new SlashCommandBuilder()
         .setName("calculate")
-        .setDescription("Evaluate a mathematical expression")
+        .setDescription("Evaluar una expresión matemática.")
         .addStringOption((option) =>
             option
                 .setName("expression")
                 .setDescription(
-                    "The mathematical expression to evaluate (e.g., 2+2*3, sin(45 deg), 16^0.5)",
+                    "La expresión matemática a evaluar (por ejemplo, 2+2*3, sin(45 grados), 16^0.5)",
                 )
                 .setRequired(true),
         ),
@@ -47,7 +47,7 @@ export default {
         ) {
             return await replyUserError(interaction, {
                 type: ErrorTypes.VALIDATION,
-                message: '**Contains unsupported characters.**\n\n' +
+                message: '**Contiene caracteres no admitidos.**\\n\\n' +
                     '✅ Supported: Numbers, decimals, + - * / ^ %, sin cos tan sqrt abs log exp, pi e, ()\n' +
                     '❌ Not supported: Brackets, curly braces, and other symbols'
             });
@@ -66,7 +66,7 @@ export default {
             if (pattern.test(expression)) {
                 return await replyUserError(interaction, {
                     type: ErrorTypes.VALIDATION,
-                    message: '**Contains blocked code patterns.**\n\n' +
+                    message: '**Contiene patrones de código bloqueado.**\\\\n\\\\n' +
                         '🚫 **Blocked:** import, require, eval, Function, setTimeout, setInterval, process, fs, document, window, fetch, loops, async/await\n\n' +
                         'Code-like syntax is not allowed in calculations.'
                 });
@@ -138,13 +138,13 @@ export default {
                     .setStyle(ButtonStyle.Primary),
                 new ButtonBuilder()
                     .setCustomId(`calc_${interaction.id}_history`)
-                    .setLabel("History")
+                    .setLabel("historia")
                     .setStyle(ButtonStyle.Secondary),
             );
 
             const embed = successEmbed(
-                "🧮 Calculation Result",
-                `**Expression:** \`${expression.replace(/`/g, "\`")}\`\n` +
+                "Resultado del cálculo",
+                `**Expresión:** \\\`${expresión.replace(/`/g, "\`")}\`\n` +
                     `**Result:** \`${formattedResult}\`\n\n` +
                     `*Use the buttons below to perform operations with the result.*`,
             );
@@ -178,7 +178,7 @@ export default {
 
                         if (userHistory.length === 0) {
                             await i.followUp({
-                                content: "No calculation history found.",
+                                content: "No se encontró ningún historial de cálculo.",
                                 flags: ["Ephemeral"],
                             });
                             return;
@@ -193,7 +193,7 @@ export default {
                             .join("\n\n");
 
                         await i.followUp({
-                            content: `📜 **Your Calculation History**\n\n${historyText}`,
+                            content: `**Su historial de cálculo**\\\\n\\\\n${historyText}`,
                             flags: ["Ephemeral"],
                         });
                         return;
@@ -229,7 +229,7 @@ export default {
 
                         await i.showModal({
                             customId: `calc_modal:${operation}`,
-                            title: `Enter a number to ${operation}`,
+                            title: `Ingrese un número a ${operation}`,
                             components: [
                                 {
                                     type: 1,
@@ -237,8 +237,8 @@ export default {
                                         {
                                             type: 4,
                                             customId: `operand:${contextKey}`,
-                                            label: `Number to ${operator} with ${formattedResult}`,
-                                            placeholder: "Enter a number...",
+                                            label: `Número a ${operator} con ${formattedResult}`,
+                                            placeholder: "Introduzca un número...",
                                             style: 1,
                                             required: true,
                                             maxLength: 50,
@@ -251,7 +251,7 @@ export default {
                         logger.error("Failed to show modal:", modalError);
                         if (!i.replied && !i.deferred) {
                             await i.reply({
-                                content: "Failed to open calculator. Please try again.",
+                                content: "No se pudo abrir la calculadora. Por favor inténtalo de nuevo.",
                                 flags: ["Ephemeral"],
                             }).catch(console.error);
                         }
@@ -277,16 +277,16 @@ export default {
                                 .setCustomId(
                                     `calc_${interaction.id}_expired`,
                                 )
-                                .setLabel("Calculator Expired")
+                                .setLabel("Calculadora caducada")
                                 .setStyle(ButtonStyle.Secondary)
-                                .setDisabled(true),
+                                .setDeshabilitado(true),
                         );
 
                     interaction
                         .editReply({
                             components: [disabledRow],
                             content:
-                                "⏱️ This calculator has expired. Use the command again to perform more calculations.",
+                                "Esta calculadora ha caducado. Utilice el comando nuevamente para realizar más cálculos.",
                         })
                         .catch(console.error);
                 } else {
@@ -294,7 +294,7 @@ export default {
                         row,
                     ).setComponents(
                         row.components.map((component) =>
-                            ButtonBuilder.from(component).setDisabled(true),
+                            ButtonBuilder.from(component).setDeshabilitado(true),
                         ),
                     );
 

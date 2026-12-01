@@ -56,7 +56,7 @@ class ConfigService {
     static MAX_CHANNEL_IDS = 10;
     static MAX_ROLE_IDS = 20;
     static MAX_PREFIX_LENGTH = 10;
-    static PROTECTED_SETTINGS = ['_id', 'guildId', 'createdAt']; 
+    static PROTECTED_SETTINGS = ['_id', 'guildId', 'createdAt'];
     static UNSAFE_KEYS = ['__proto__', 'prototype', 'constructor'];
 
     static applyLoggingLegacyKey(config, key, value, previousConfig = {}) {
@@ -99,7 +99,7 @@ class ConfigService {
     static validateConfigKeySafety(key) {
         if (typeof key !== 'string' || key.trim().length === 0) {
             throw createError(
-                'Invalid setting key',
+                'Clave de configuración no válida',
                 ErrorTypes.VALIDATION,
                 'Setting key must be a non-empty string.',
                 { key }
@@ -108,7 +108,7 @@ class ConfigService {
 
         if (this.UNSAFE_KEYS.includes(key)) {
             throw createError(
-                'Unsafe setting key',
+                'Clave de configuración insegura',
                 ErrorTypes.VALIDATION,
                 'This setting key is not allowed for security reasons.',
                 { key }
@@ -120,10 +120,10 @@ class ConfigService {
         logger.debug(`[CONFIG_SERVICE] Validating config value`, { key, type: typeof value });
 
         const rule = CONFIG_VALIDATION_RULES[key];
-        
+
         if (!rule) {
             logger.warn(`[CONFIG_SERVICE] No validation rule for key: ${key}`);
-            return true; 
+            return true;
         }
 
         if (rule.required === false && (value === null || value === undefined)) {
@@ -135,7 +135,7 @@ class ConfigService {
             const parsed = zodSchema.safeParse(value);
             if (!parsed.success) {
                 throw createError(
-                    'Invalid configuration value',
+                    'Valor de configuración no válido',
                     ErrorTypes.VALIDATION,
                     'Provided configuration value is invalid.',
                     {
@@ -154,7 +154,7 @@ class ConfigService {
         if (rule.type === 'channel') {
             if (typeof value !== 'string' && typeof value !== 'object') {
                 throw createError(
-                    'Invalid channel',
+                    'Canal no válido',
                     ErrorTypes.VALIDATION,
                     'Channel ID must be a string.',
                     { key, provided: typeof value }
@@ -166,7 +166,7 @@ class ConfigService {
 
             if (!channel) {
                 throw createError(
-                    'Channel not found',
+                    'Canal no encontrado',
                     ErrorTypes.VALIDATION,
                     'The specified channel does not exist.',
                     { key, channelId }
@@ -175,7 +175,7 @@ class ConfigService {
 
             if (!channel.isTextBased?.()) {
                 throw createError(
-                    'Invalid channel type',
+                    'Tipo de canal no válido',
                     ErrorTypes.VALIDATION,
                     'Only text channels are allowed.',
                     { key, channelId, channelType: channel.type }
@@ -188,7 +188,7 @@ class ConfigService {
         if (rule.type === 'role') {
             if (typeof value !== 'string' && typeof value !== 'object') {
                 throw createError(
-                    'Invalid role',
+                    'Rol no válido',
                     ErrorTypes.VALIDATION,
                     'Role ID must be a string.',
                     { key, provided: typeof value }
@@ -200,7 +200,7 @@ class ConfigService {
 
             if (!role) {
                 throw createError(
-                    'Role not found',
+                    'Rol no encontrado',
                     ErrorTypes.VALIDATION,
                     'The specified role does not exist.',
                     { key, roleId }
@@ -210,7 +210,7 @@ class ConfigService {
             const botHighestRole = guild.members.me?.roles.highest;
             if (role.position >= botHighestRole?.position) {
                 throw createError(
-                    'Role too high',
+                    'Papel demasiado alto',
                     ErrorTypes.VALIDATION,
                     "Can't set roles higher than my highest role.",
                     { key, roleId, rolePosition: role.position }
@@ -223,7 +223,7 @@ class ConfigService {
         if (rule.type === 'string') {
             if (typeof value !== 'string') {
                 throw createError(
-                    'Invalid value type',
+                    'Tipo de valor no válido',
                     ErrorTypes.VALIDATION,
                     'Value must be a string.',
                     { key, provided: typeof value }
@@ -233,7 +233,7 @@ class ConfigService {
             const length = value.length;
             if (rule.maxLength && length > rule.maxLength) {
                 throw createError(
-                    'Value too long',
+                    'Valor demasiado largo',
                     ErrorTypes.VALIDATION,
                     `Value cannot exceed **${rule.maxLength}** characters.`,
                     { key, current: length, max: rule.maxLength }
@@ -242,7 +242,7 @@ class ConfigService {
 
             if (rule.minLength && length < rule.minLength) {
                 throw createError(
-                    'Value too short',
+                    'Valor demasiado corto',
                     ErrorTypes.VALIDATION,
                     `Value must be at least **${rule.minLength}** character(s).`,
                     { key, current: length, min: rule.minLength }
@@ -255,7 +255,7 @@ class ConfigService {
         if (rule.type === 'number') {
             if (typeof value !== 'number') {
                 throw createError(
-                    'Invalid value type',
+                    'Tipo de valor no válido',
                     ErrorTypes.VALIDATION,
                     'Value must be a number.',
                     { key, provided: typeof value }
@@ -264,7 +264,7 @@ class ConfigService {
 
             if (rule.min !== undefined && value < rule.min) {
                 throw createError(
-                    'Value too low',
+                    'Valor demasiado bajo',
                     ErrorTypes.VALIDATION,
                     `Value must be at least **${rule.min}**.`,
                     { key, value, min: rule.min }
@@ -273,7 +273,7 @@ class ConfigService {
 
             if (rule.max !== undefined && value > rule.max) {
                 throw createError(
-                    'Value too high',
+                    'Valor demasiado alto',
                     ErrorTypes.VALIDATION,
                     `Value cannot exceed **${rule.max}**.`,
                     { key, value, max: rule.max }
@@ -286,7 +286,7 @@ class ConfigService {
         if (rule.type === 'boolean') {
             if (typeof value !== 'boolean') {
                 throw createError(
-                    'Invalid value type',
+                    'Tipo de valor no válido',
                     ErrorTypes.VALIDATION,
                     'Value must be true or false.',
                     { key, provided: typeof value }
@@ -299,7 +299,7 @@ class ConfigService {
         if (rule.type === 'object') {
             if (typeof value !== 'object' || value === null) {
                 throw createError(
-                    'Invalid value type',
+                    'Tipo de valor no válido',
                     ErrorTypes.VALIDATION,
                     'Value must be an object.',
                     { key, provided: typeof value }
@@ -320,7 +320,7 @@ class ConfigService {
 
         for (const related of relatedSettings) {
             if (related === 'logging' && value === null) {
-                
+
                 if (currentConfig.logging?.enabled) {
                     conflicts.push(
                         `Disabling log channel but logging system is still enabled. Consider disabling logging first.`
@@ -349,7 +349,7 @@ class ConfigService {
                 adminId
             });
             throw createError(
-                'Protected setting',
+                'Entorno protegido',
                 ErrorTypes.VALIDATION,
                 `The setting **${key}** cannot be modified.`,
                 { key }
@@ -359,7 +359,7 @@ class ConfigService {
         const guild = client.guilds.cache.get(guildId);
         if (!guild) {
             throw createError(
-                'Guild not found',
+                'Gremio no encontrado',
                 ErrorTypes.VALIDATION,
                 'Guild does not exist.',
                 { guildId }
@@ -377,7 +377,7 @@ class ConfigService {
                 key,
                 conflicts
             });
-            
+
         }
 
         const oldValue = currentConfig[key];
@@ -424,7 +424,7 @@ class ConfigService {
         const guild = client.guilds.cache.get(guildId);
         if (!guild) {
             throw createError(
-                'Guild not found',
+                'Gremio no encontrado',
                 ErrorTypes.VALIDATION,
                 'Guild does not exist.',
                 { guildId }
@@ -456,7 +456,7 @@ class ConfigService {
                 errors: validationErrors
             });
             throw createError(
-                'Validation failed',
+                'La validación falló',
                 ErrorTypes.VALIDATION,
                 `Some settings failed validation:\n• ${validationErrors.join('\n• ')}`,
                 { errors: validationErrors }
@@ -566,7 +566,7 @@ class ConfigService {
 
         if (!guild) {
             throw createError(
-                'Guild not found',
+                'Gremio no encontrado',
                 ErrorTypes.VALIDATION,
                 'Guild does not exist.',
                 { guildId }
@@ -618,8 +618,8 @@ class ConfigService {
 wrapServiceClassMethods(ConfigService, (methodName) => ({
     service: 'ConfigService',
     operation: methodName,
-    message: `Configuration service operation failed: ${methodName}`,
-    userMessage: 'A configuration operation failed. Please try again in a moment.'
+    message: `Error en la operación del servicio de configuración: ${methodName}`,
+    userMessage: 'Falló una operación de configuración. Inténtelo de nuevo en un momento.'
 }));
 
 export default ConfigService;

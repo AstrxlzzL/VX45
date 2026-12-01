@@ -4,7 +4,7 @@ import { getGuildConfig } from '../services/config/guildConfig.js';
 import {
   getBotMessage,
   isBotOwner,
-  isCommandCategoryEnabled,
+  isCommandCategoryHabilitado,
   isMaintenanceMode,
 } from '../config/bot.js';
 import botConfig from '../config/bot.js';
@@ -14,7 +14,7 @@ import { InteractionHelper } from '../utils/interactionHelper.js';
 import { createInteractionTraceContext, runWithTraceContext } from '../utils/logger.js';
 import { validateChatInputPayloadOrThrow } from '../utils/commandInputValidation.js';
 import { enforceAbuseProtection, formatCooldownDuration } from '../utils/abuseProtection.js';
-import { isCommandEnabled } from '../services/commandAccessService.js';
+import { isCommandHabilitado } from '../services/commandAccessService.js';
 import { resolveSlashAccessKey } from '../utils/messageAdapter.js';
 import { isCollectorManagedComponent } from '../utils/collectorComponents.js';
 import { ResponseCoordinator } from '../utils/responseCoordinator.js';
@@ -77,7 +77,7 @@ export default {
 
             if (!command) {
               throw createError(
-                `No command matching ${interaction.commandName} was found.`,
+                `No se encontró ningún comando que coincida con ${interaction.commandName}.`,
                 ErrorTypes.CONFIGURATION,
                 'Sorry, that command does not exist.',
                 withTraceContext({ commandName: interaction.commandName }, interactionTraceContext)
@@ -86,18 +86,18 @@ export default {
 
             if (isMaintenanceMode() && !isBotOwner(interaction.user.id)) {
               throw createError(
-                'Bot is in maintenance mode',
+                'El bot está en modo de mantenimiento.',
                 ErrorTypes.CONFIGURATION,
                 getBotMessage('maintenanceMode'),
                 withTraceContext({ commandName: interaction.commandName }, interactionTraceContext)
               );
             }
 
-            if (!isCommandCategoryEnabled(command.category)) {
+            if (!isCommandCategoryHabilitado(command.category)) {
               throw createError(
-                `Feature disabled for category ${command.category}`,
+                `Función deshabilitada para la categoría ${command.category}`,
                 ErrorTypes.CONFIGURATION,
-                getBotMessage('commandDisabled'),
+                getBotMessage('commandDeshabilitado'),
                 withTraceContext({ commandName: interaction.commandName, category: command.category }, interactionTraceContext)
               );
             }
@@ -110,7 +110,7 @@ export default {
               if (expiresAt && Date.now() < expiresAt) {
                 const remainingSec = Math.ceil((expiresAt - Date.now()) / 1000);
                 throw createError(
-                  `Default command cooldown active for ${interaction.commandName}`,
+                  `Enfriamiento de comando predeterminado activo para ${interaction.commandName}`,
                   ErrorTypes.RATE_LIMIT,
                   getBotMessage('cooldownActive', { time: `${remainingSec}s` }),
                   withTraceContext({ commandName: interaction.commandName, remainingSec }, interactionTraceContext)
@@ -124,7 +124,7 @@ export default {
             if (!abuseProtection.allowed) {
               const formattedCooldown = formatCooldownDuration(abuseProtection.remainingMs);
               throw createError(
-                `Risky command cooldown active for ${interaction.commandName}`,
+                `Enfriamiento de comando arriesgado activo para ${interaction.commandName}`,
                 ErrorTypes.RATE_LIMIT,
                 `This command is on cooldown. Please wait ${formattedCooldown} before trying again.`,
                 withTraceContext({
@@ -142,9 +142,9 @@ export default {
             if (interaction.guild) {
               guildConfig = await getGuildConfig(client, interaction.guild.id, interactionTraceContext);
               const accessKey = resolveSlashAccessKey(interaction);
-              if (!(await isCommandEnabled(client, interaction.guild.id, accessKey, command.category))) {
+              if (!(await isCommandHabilitado(client, interaction.guild.id, accessKey, command.category))) {
                 throw createError(
-                  `Command ${accessKey} is disabled in this guild`,
+                  `El comando ${accessKey} está deshabilitado en este gremio`,
                   ErrorTypes.CONFIGURATION,
                   'This command has been disabled for this server.',
                   withTraceContext({ commandName: accessKey, guildId: interaction.guild.id }, interactionTraceContext)
@@ -185,7 +185,7 @@ export default {
           }
 
           const focusedOption = interaction.options.getFocused(true);
-          
+
           if (interaction.commandName === 'apply' && focusedOption.name === 'application') {
             try {
               const { getApplicationRoles } = await import('../utils/database.js');
@@ -193,10 +193,10 @@ export default {
               const roleName = interaction.options.getString('application', false);
 
               const filtered = roles.filter(role =>
-                role.enabled !== false && 
+                role.enabled !== false &&
                 role.name.toLowerCase().startsWith(roleName?.toLowerCase() || '')
               );
-              
+
               await interaction.respond(
                 filtered.slice(0, 25).map(role => ({
                   name: `${role.name}${role.enabled === false ? ' (disabled)' : ''}`,
@@ -220,7 +220,7 @@ export default {
               const filtered = roles.filter(role =>
                 role.name.toLowerCase().startsWith(appName?.toLowerCase() || '')
               );
-              
+
               await interaction.respond(
                 filtered.slice(0, 25).map(role => ({
                   name: `${role.name}${role.enabled === false ? ' (disabled)' : ''}`,
@@ -240,9 +240,9 @@ export default {
               const { getAllReactionRoleMessages, deleteReactionRoleMessage } = await import('../services/reactionRoleService.js');
               const guildId = interaction.guildId;
               const guild = interaction.guild;
-              
+
               let panels = await getAllReactionRoleMessages(client, guildId);
-              
+
               if (!panels || panels.length === 0) {
                 await interaction.respond([]);
                 return;
@@ -253,13 +253,13 @@ export default {
                 if (!panel.messageId || !panel.channelId) {
                   continue;
                 }
-                
+
                 const channel = guild.channels.cache.get(panel.channelId);
                 if (!channel) {
                   await deleteReactionRoleMessage(client, guildId, panel.messageId).catch(() => {});
                   continue;
                 }
-                
+
                 const msg = await channel.messages.fetch(panel.messageId).catch(() => null);
                 if (!msg) {
                   await deleteReactionRoleMessage(client, guildId, panel.messageId).catch(() => {});
@@ -267,24 +267,24 @@ export default {
                 }
                 validPanels.push(panel);
               }
-              
+
               if (validPanels.length === 0) {
                 await interaction.respond([]);
                 return;
               }
-              
+
               const choices = await Promise.all(
                 validPanels.slice(0, 25).map(async panel => {
                   try {
                     const channel = guild.channels.cache.get(panel.channelId);
                     if (!channel) return null;
-                    
+
                     const msg = await channel.messages.fetch(panel.messageId).catch(() => null);
                     if (!msg) return null;
-                    
+
                     const title = msg?.embeds?.[0]?.title ?? 'Untitled Panel';
                     const channelName = channel?.name ?? 'unknown';
-                    
+
                     return {
                       name: `${title} (${channelName})`.substring(0, 100),
                       value: panel.messageId
@@ -294,7 +294,7 @@ export default {
                   }
                 })
               );
-              
+
               const validChoices = choices.filter(c => c !== null);
               await interaction.respond(validChoices);
             } catch (error) {
@@ -325,7 +325,7 @@ export default {
               }
             } else {
               throw createError(
-                `No button handler found for ${buttonType}`,
+                `No se encontró ningún controlador de botones para ${buttonType}`,
                 ErrorTypes.CONFIGURATION,
                 'This button is not available.',
                 withTraceContext({ buttonType }, interactionTraceContext)
@@ -343,7 +343,7 @@ export default {
             }
 
             throw createError(
-              `No button handler found for ${customId}`,
+              `No se encontró ningún controlador de botones para ${customId}`,
               ErrorTypes.CONFIGURATION,
               'This button is not available.',
               withTraceContext({ customId }, interactionTraceContext)
@@ -369,7 +369,7 @@ export default {
             }
 
             throw createError(
-              `No select menu handler found for ${customId}`,
+              `No se encontró ningún controlador de menú de selección para ${customId}`,
               ErrorTypes.CONFIGURATION,
               'This select menu is not available.',
               withTraceContext({ customId }, interactionTraceContext)
@@ -422,7 +422,7 @@ export default {
             }
 
             throw createError(
-              `No modal handler found for ${customId}`,
+              `No se encontró ningún controlador modal para ${customId}`,
               ErrorTypes.CONFIGURATION,
               'This form is not available.',
               withTraceContext({ customId }, interactionTraceContext)

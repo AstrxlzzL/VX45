@@ -2,13 +2,13 @@ import { MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { successEmbed } from '../utils/embeds.js';
 import { logger } from '../utils/logger.js';
 import { TitanBotError, ErrorTypes, handleInteractionError, replyUserError } from '../utils/errorHandler.js';
-import { 
-    getGuildGiveaways, 
-    saveGiveaway, 
-    isGiveawayEnded 
+import {
+    getGuildGiveaways,
+    saveGiveaway,
+    isGiveawayEnded
 } from '../utils/giveaways.js';
 import { Mutex } from '../utils/mutex.js';
-import { 
+import {
     selectWinners,
     isUserRateLimited,
     recordUserInteraction,
@@ -21,9 +21,9 @@ export const giveawayJoinHandler = {
     customId: 'giveaway_join',
     async execute(interaction, client) {
         try {
-            
+
             if (isUserRateLimited(interaction.user.id, interaction.message.id)) {
-                return replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Please wait a moment before interacting with this giveaway again.' });
+                return replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Espere un momento antes de volver a interactuar con este sorteo.' });
             }
 
             await recordUserInteraction(interaction.user.id, interaction.message.id);
@@ -46,14 +46,14 @@ export const giveawayJoinHandler = {
                 const endedByFlag = giveaway.ended || giveaway.isEnded;
 
                 if (endedByTime || endedByFlag) {
-                    return replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This giveaway has already ended.' });
+                    return replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Este sorteo ya finalizó.' });
                 }
 
                 const participants = giveaway.participants || [];
                 const userId = interaction.user.id;
 
                 if (participants.includes(userId)) {
-                    return replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You have already entered this giveaway! 🎉' });
+                    return replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: '¡Ya has participado en este sorteo!' });
                 }
 
                 participants.push(userId);
@@ -74,8 +74,8 @@ export const giveawayJoinHandler = {
                 await interaction.reply({
                     embeds: [
                         successEmbed(
-                            'Success! You have entered the giveaway! 🎉',
-                            `Good luck! There are now ${participants.length} entry/entries.`
+                            '¡Éxito! ¡Has participado en el sorteo!',
+                            `¡Buena suerte! Ahora hay entradas ${participants.length}.`
                         )
                     ],
                     flags: MessageFlags.Ephemeral
@@ -96,7 +96,7 @@ export const giveawayEndHandler = {
     customId: 'giveaway_end',
     async execute(interaction, client) {
         try {
-            
+
             if (!interaction.inGuild()) {
                 throw new TitanBotError(
                     'Button used outside guild',
@@ -107,7 +107,7 @@ export const giveawayEndHandler = {
             }
 
             if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-                return replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the \'Manage Server\' permission to end a giveaway.' });
+                return replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Necesitas el permiso \\\'Administrar servidor\\\' para finalizar un sorteo.' });
             }
 
             const guildGiveaways = await getGuildGiveaways(client, interaction.guildId);
@@ -148,7 +148,7 @@ export const giveawayEndHandler = {
             const updatedRow = createGiveawayButtons(true);
 
             await interaction.message.edit({
-                content: '🎉 **GIVEAWAY ENDED** 🎉',
+                content: '**SORTEO TERMINADO**',
                 embeds: [updatedEmbed],
                 components: [updatedRow]
             });
@@ -159,24 +159,24 @@ export const giveawayEndHandler = {
                     guildId: interaction.guildId,
                     eventType: EVENT_TYPES.GIVEAWAY_WINNER,
                     data: {
-                        description: `Giveaway ended with ${winners.length} winner(s)`,
+                        description: `El sorteo finalizó con los ganadores de ${winners.length}`,
                         channelId: interaction.channelId,
                         userId: interaction.user.id,
                         fields: [
                             {
-                                name: '🎁 Prize',
+                                name: 'premios',
                                 value: giveaway.prize || 'Mystery Prize!',
                                 inline: true
                             },
                             {
-                                name: '🏆 Winners',
-                                value: winners.length > 0 
+                                name: 'Ganadores',
+                                value: winners.length > 0
                                     ? winners.map(id => `<@${id}>`).join(', ')
                                     : 'No valid entries',
                                 inline: false
                             },
                             {
-                                name: '👥 Total Entries',
+                                name: 'Entradas totales',
                                 value: participants.length.toString(),
                                 inline: true
                             }
@@ -190,8 +190,8 @@ export const giveawayEndHandler = {
             await interaction.reply({
                 embeds: [
                     successEmbed(
-                        `Giveaway Ended ✅`,
-                        `The giveaway has been ended and ${winners.length} winner(s) have been selected!`
+                        `Sorteo finalizado`,
+                        `¡El sorteo finalizó y se seleccionaron los ganadores de ${winners.length}!`
                     )
                 ],
                 flags: MessageFlags.Ephemeral
@@ -212,7 +212,7 @@ export const giveawayRerollHandler = {
     customId: 'giveaway_reroll',
     async execute(interaction, client) {
         try {
-            
+
             if (!interaction.inGuild()) {
                 throw new TitanBotError(
                     'Button used outside guild',
@@ -223,7 +223,7 @@ export const giveawayRerollHandler = {
             }
 
             if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-                return replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the \'Manage Server\' permission to reroll a giveaway.' });
+                return replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Necesitas el permiso \\\'Administrar servidor\\\' para volver a realizar un sorteo.' });
             }
 
             const guildGiveaways = await getGuildGiveaways(client, interaction.guildId);
@@ -248,7 +248,7 @@ export const giveawayRerollHandler = {
             }
 
             const participants = giveaway.participants || [];
-            
+
             if (participants.length === 0) {
                 throw new TitanBotError(
                     'No participants to reroll',
@@ -272,7 +272,7 @@ export const giveawayRerollHandler = {
             const updatedRow = createGiveawayButtons(true);
 
             await interaction.message.edit({
-                content: '🔄 **GIVEAWAY REROLLED** 🔄',
+                content: '**SORTEO REROLLADO**',
                 embeds: [updatedEmbed],
                 components: [updatedRow]
             });
@@ -283,22 +283,22 @@ export const giveawayRerollHandler = {
                     guildId: interaction.guildId,
                     eventType: EVENT_TYPES.GIVEAWAY_REROLL,
                     data: {
-                        description: `Giveaway rerolled`,
+                        description: `Sorteo repetido`,
                         channelId: interaction.channelId,
                         userId: interaction.user.id,
                         fields: [
                             {
-                                name: '🎁 Prize',
+                                name: 'premios',
                                 value: giveaway.prize || 'Mystery Prize!',
                                 inline: true
                             },
                             {
-                                name: '🏆 New Winners',
+                                name: 'Nuevos ganadores',
                                 value: newWinners.map(id => `<@${id}>`).join(', '),
                                 inline: false
                             },
                             {
-                                name: '👥 Total Entries',
+                                name: 'Entradas totales',
                                 value: participants.length.toString(),
                                 inline: true
                             }
@@ -312,8 +312,8 @@ export const giveawayRerollHandler = {
             await interaction.reply({
                 embeds: [
                     successEmbed(
-                        'Giveaway Rerolled ✅',
-                        `New winner(s) have been selected!`
+                        'Sorteo Rerolled',
+                        `¡Se han seleccionado nuevos ganadores!`
                     )
                 ],
                 flags: MessageFlags.Ephemeral
@@ -356,7 +356,7 @@ export const giveawayViewHandler = {
             }
 
             if (!giveaway.ended && !giveaway.isEnded && !isGiveawayEnded(giveaway)) {
-                return replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This giveaway has not ended yet, so winners are not available.' });
+                return replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Este sorteo aún no ha finalizado, por lo que los ganadores no están disponibles.' });
             }
 
             const winnerIds = Array.isArray(giveaway.winnerIds) ? giveaway.winnerIds : [];
@@ -367,7 +367,7 @@ export const giveawayViewHandler = {
             await interaction.reply({
                 embeds: [
                     successEmbed(
-                        `Winners for ${giveaway.prize || 'this giveaway'} 🎉`,
+                        `Ganadores de ${giveaway.prize || 'this giveaway'}`,
                         winnerMentions
                     )
                 ],

@@ -26,7 +26,7 @@ export async function checkRateLimit(key, maxAttempts = 5, windowMs = 60000) {
     return false;
   } catch (error) {
     logger.error('Error checking rate limit:', error);
-    return true; 
+    return true;
   }
 }
 

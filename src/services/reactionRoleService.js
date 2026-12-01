@@ -19,7 +19,7 @@ const DANGEROUS_PERMISSIONS = [
 function validateGuildId(guildId) {
     if (!guildId || typeof guildId !== 'string' || !/^\d{17,19}$/.test(guildId)) {
         throw createError(
-            `Invalid guild ID: ${guildId}`,
+            `ID de gremio no válido: ${guildId}`,
             ErrorTypes.VALIDATION,
             'Invalid server ID provided.',
             { guildId }
@@ -30,7 +30,7 @@ function validateGuildId(guildId) {
 function validateMessageId(messageId) {
     if (!messageId || typeof messageId !== 'string' || !/^\d{17,19}$/.test(messageId)) {
         throw createError(
-            `Invalid message ID: ${messageId}`,
+            `ID de mensaje no válido: ${messageId}`,
             ErrorTypes.VALIDATION,
             'Invalid message ID provided.',
             { messageId }
@@ -41,7 +41,7 @@ function validateMessageId(messageId) {
 function validateRoleId(roleId) {
     if (!roleId || typeof roleId !== 'string' || !/^\d{17,19}$/.test(roleId)) {
         throw createError(
-            `Invalid role ID: ${roleId}`,
+            `ID de rol no válido: ${roleId}`,
             ErrorTypes.VALIDATION,
             'Invalid role ID provided.',
             { roleId }
@@ -51,7 +51,7 @@ function validateRoleId(roleId) {
 
 export function hasDangerousPermissions(role) {
     if (!role || !role.permissions) return false;
-    
+
     for (const permission of DANGEROUS_PERMISSIONS) {
         if (role.permissions.has(permission)) {
             return true;
@@ -64,7 +64,7 @@ async function validateRoleSafety(client, guildId, roleId) {
     const guild = client.guilds?.cache?.get(guildId) || await client.guilds?.fetch?.(guildId).catch(() => null);
     if (!guild) {
         throw createError(
-            `Guild not found for role validation: ${guildId}`,
+            `Gremio no encontrado para validación de rol: ${guildId}`,
             ErrorTypes.VALIDATION,
             'Server not found while validating reaction roles.',
             { guildId, roleId }
@@ -74,7 +74,7 @@ async function validateRoleSafety(client, guildId, roleId) {
     const role = guild.roles.cache.get(roleId) || await guild.roles.fetch(roleId).catch(() => null);
     if (!role) {
         throw createError(
-            `Role not found: ${roleId}`,
+            `Rol no encontrado: ${roleId}`,
             ErrorTypes.VALIDATION,
             'One or more selected roles no longer exist.',
             { guildId, roleId }
@@ -83,7 +83,7 @@ async function validateRoleSafety(client, guildId, roleId) {
 
     if (hasDangerousPermissions(role)) {
         throw createError(
-            `Dangerous role permission detected: ${roleId}`,
+            `Permiso de rol peligroso detectado: ${roleId}`,
             ErrorTypes.PERMISSION,
             'For security reasons, high-privilege roles cannot be assigned through reaction roles.',
             { guildId, roleId, roleName: role.name, dangerousPermissions: DANGEROUS_PERMISSIONS }
@@ -93,7 +93,7 @@ async function validateRoleSafety(client, guildId, roleId) {
     const botHighestRole = guild.members.me?.roles?.highest;
     if (!botHighestRole || role.position >= botHighestRole.position) {
         throw createError(
-            `Role above bot hierarchy: ${roleId}`,
+            `Rol por encima de la jerarquía de bots: ${roleId}`,
             ErrorTypes.PERMISSION,
             'I cannot assign this role because it is equal to or above my highest role.',
             { guildId, roleId, rolePosition: role.position, botRolePosition: botHighestRole?.position }
@@ -105,7 +105,7 @@ export async function getReactionRoleMessage(client, guildId, messageId) {
     try {
         validateGuildId(guildId);
         validateMessageId(messageId);
-        
+
         const key = getReactionRoleKey(guildId, messageId);
         const data = await client.db.get(key);
         return data || null;
@@ -127,28 +127,28 @@ export async function createReactionRoleMessage(client, guildId, channelId, mess
     try {
         validateGuildId(guildId);
         validateMessageId(messageId);
-        
+
         if (!channelId || typeof channelId !== 'string' || !/^\d{17,19}$/.test(channelId)) {
             throw createError(
-                `Invalid channel ID: ${channelId}`,
+                `ID de canal no válido: ${channelId}`,
                 ErrorTypes.VALIDATION,
                 'Invalid channel ID provided.',
                 { channelId }
             );
         }
-        
+
         if (!Array.isArray(roleIds) || roleIds.length === 0) {
             throw createError(
-                'No roles provided',
+                'No se proporcionan roles',
                 ErrorTypes.VALIDATION,
                 'You must provide at least one role.',
                 { roleIds }
             );
         }
-        
+
         if (roleIds.length > MAX_ROLES_PER_MESSAGE) {
             throw createError(
-                `Too many roles: ${roleIds.length}`,
+                `Roles demasiados: ${roleIds.length}`,
                 ErrorTypes.VALIDATION,
                 `You can only add up to ${MAX_ROLES_PER_MESSAGE} roles per reaction role message.`,
                 { roleIds, limit: MAX_ROLES_PER_MESSAGE }
@@ -159,7 +159,7 @@ export async function createReactionRoleMessage(client, guildId, channelId, mess
             validateRoleId(roleId);
             await validateRoleSafety(client, guildId, roleId);
         }
-        
+
         const reactionRoleData = {
             guildId,
             channelId,
@@ -167,10 +167,10 @@ export async function createReactionRoleMessage(client, guildId, channelId, mess
             roles: roleIds,
             createdAt: new Date().toISOString()
         };
-        
+
         const key = getReactionRoleKey(guildId, messageId);
         await client.db.set(key, reactionRoleData);
-        
+
         logger.info(`Created reaction role message ${messageId} in guild ${guildId} with ${roleIds.length} roles`);
         return reactionRoleData;
     } catch (error) {
@@ -193,7 +193,7 @@ export async function addReactionRole(client, guildId, messageId, emoji, roleId)
         validateMessageId(messageId);
         validateRoleId(roleId);
         await validateRoleSafety(client, guildId, roleId);
-        
+
         const key = getReactionRoleKey(guildId, messageId);
         const data = await getReactionRoleMessage(client, guildId, messageId) || {
             messageId,
@@ -203,7 +203,7 @@ export async function addReactionRole(client, guildId, messageId, emoji, roleId)
         };
 
         data.roles[emoji] = roleId;
-        
+
         await client.db.set(key, data);
         logger.info(`Added reaction role for emoji ${emoji} to message ${messageId} in guild ${guildId}`);
         return true;
@@ -225,16 +225,16 @@ export async function deleteReactionRoleMessage(client, guildId, messageId) {
     try {
         validateGuildId(guildId);
         validateMessageId(messageId);
-        
+
         const key = getReactionRoleKey(guildId, messageId);
         const data = await getReactionRoleMessage(client, guildId, messageId);
-        
+
         if (!data) {
-            
+
             logger.debug(`Reaction role message ${messageId} does not exist in guild ${guildId}, nothing to delete`);
             return true;
         }
-        
+
         await client.db.delete(key);
         logger.info(`Deleted reaction role message ${messageId} in guild ${guildId}`);
         return true;
@@ -256,10 +256,10 @@ export async function removeReactionRole(client, guildId, messageId, emoji) {
     try {
         validateGuildId(guildId);
         validateMessageId(messageId);
-        
+
         const key = getReactionRoleKey(guildId, messageId);
         const data = await getReactionRoleMessage(client, guildId, messageId);
-        
+
         if (!data || !data.roles[emoji]) {
             return false;
         }
@@ -273,7 +273,7 @@ export async function removeReactionRole(client, guildId, messageId, emoji) {
             await client.db.set(key, data);
             logger.info(`Removed reaction role for emoji ${emoji} from message ${messageId}`);
         }
-        
+
         return true;
     } catch (error) {
         if (error.name === 'TitanBotError') {
@@ -292,21 +292,21 @@ export async function removeReactionRole(client, guildId, messageId, emoji) {
 export async function getAllReactionRoleMessages(client, guildId) {
     try {
         validateGuildId(guildId);
-        
+
         const prefix = getReactionRolesPrefix(guildId);
-        
+
         let keys;
         try {
             keys = await client.db.list(prefix);
-            
+
             if (keys && typeof keys === 'object') {
                 if (Array.isArray(keys)) {
-                    
+
                 } else if (keys.value && Array.isArray(keys.value)) {
                     keys = keys.value;
                 } else {
                     const allKeys = await client.db.list();
-                    
+
                     if (Array.isArray(allKeys)) {
                         keys = allKeys.filter(key => key.startsWith(prefix));
                     } else if (allKeys.value && Array.isArray(allKeys.value)) {
@@ -327,17 +327,17 @@ export async function getAllReactionRoleMessages(client, guildId) {
                 { guildId, originalError: listError.message }
             );
         }
-        
+
         if (!keys || keys.length === 0) {
             return [];
         }
 
         const messages = [];
-        
+
         for (const key of keys) {
             try {
                 const data = await client.db.get(key);
-                
+
                 if (data) {
                     let actualData;
                     if (data && data.ok && data.value) {
@@ -347,7 +347,7 @@ export async function getAllReactionRoleMessages(client, guildId) {
                     } else {
                         actualData = data;
                     }
-                    
+
                     if (actualData && actualData.messageId && actualData.channelId) {
                         messages.push(actualData);
                     } else if (actualData) {
@@ -356,7 +356,7 @@ export async function getAllReactionRoleMessages(client, guildId) {
                 }
             } catch (dataError) {
                 logger.warn(`Error getting data for reaction role key ${key}:`, dataError);
-                
+
             }
         }
 
@@ -379,16 +379,16 @@ export async function setReactionRoleChannel(client, guildId, messageId, channel
     try {
         validateGuildId(guildId);
         validateMessageId(messageId);
-        
+
         if (!channelId || typeof channelId !== 'string' || !/^\d{17,19}$/.test(channelId)) {
             throw createError(
-                `Invalid channel ID: ${channelId}`,
+                `ID de canal no válido: ${channelId}`,
                 ErrorTypes.VALIDATION,
                 'Invalid channel ID provided.',
                 { channelId }
             );
         }
-        
+
         const key = getReactionRoleKey(guildId, messageId);
         const data = await getReactionRoleMessage(client, guildId, messageId) || {
             messageId,

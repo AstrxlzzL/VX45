@@ -13,8 +13,8 @@ export const getGuildConfig = wrapServiceBoundary(async function getGuildConfig(
 }, {
     service: 'guildConfigService',
     operation: 'getGuildConfig',
-    message: 'Failed to fetch guild configuration',
-    userMessage: 'Failed to load server configuration. Please try again.',
+    message: 'No se pudo recuperar la configuración del gremio',
+    userMessage: 'No se pudo cargar la configuración del servidor. Por favor inténtalo de nuevo.',
 });
 
 export const setGuildConfig = wrapServiceBoundary(async function setGuildConfig(client, guildId, config, context = {}) {
@@ -23,8 +23,8 @@ export const setGuildConfig = wrapServiceBoundary(async function setGuildConfig(
 }, {
     service: 'guildConfigService',
     operation: 'setGuildConfig',
-    message: 'Failed to save guild configuration',
-    userMessage: 'Failed to save server configuration. Please try again.',
+    message: 'No se pudo guardar la configuración del gremio',
+    userMessage: 'No se pudo guardar la configuración del servidor. Por favor inténtalo de nuevo.',
 });
 
 export const updateGuildConfig = wrapServiceBoundary(async function updateGuildConfig(client, guildId, updates, context = {}) {
@@ -35,8 +35,8 @@ export const updateGuildConfig = wrapServiceBoundary(async function updateGuildC
 }, {
     service: 'guildConfigService',
     operation: 'updateGuildConfig',
-    message: 'Failed to update guild configuration',
-    userMessage: 'Failed to update server configuration. Please try again.',
+    message: 'No se pudo actualizar la configuración del gremio',
+    userMessage: 'No se pudo actualizar la configuración del servidor. Por favor inténtalo de nuevo.',
 });
 
 export const getConfigValue = wrapServiceBoundary(async function getConfigValue(client, guildId, key, defaultValue = null, context = {}) {
@@ -45,8 +45,8 @@ export const getConfigValue = wrapServiceBoundary(async function getConfigValue(
 }, {
     service: 'guildConfigService',
     operation: 'getConfigValue',
-    message: 'Failed to read guild configuration value',
-    userMessage: 'Failed to read a server setting. Please try again.',
+    message: 'No se pudo leer el valor de configuración del gremio',
+    userMessage: 'No se pudo leer una configuración del servidor. Por favor inténtalo de nuevo.',
 });
 
 export const setConfigValue = wrapServiceBoundary(async function setConfigValue(client, guildId, key, value, context = {}) {
@@ -54,8 +54,8 @@ export const setConfigValue = wrapServiceBoundary(async function setConfigValue(
 }, {
     service: 'guildConfigService',
     operation: 'setConfigValue',
-    message: 'Failed to update guild configuration value',
-    userMessage: 'Failed to update a server setting. Please try again.',
+    message: 'No se pudo actualizar el valor de configuración del gremio',
+    userMessage: 'No se pudo actualizar una configuración del servidor. Por favor inténtalo de nuevo.',
 });
 
 /**
@@ -64,7 +64,7 @@ export const setConfigValue = wrapServiceBoundary(async function setConfigValue(
 export const patchGuildConfig = wrapServiceBoundary(async function patchGuildConfig(client, guildId, patch, context = {}) {
     if (!patch || typeof patch !== 'object') {
         throw createError(
-            'Invalid guild config patch',
+            'Parche de configuración de gremio no válido',
             ErrorTypes.VALIDATION,
             'Invalid configuration update.',
             { guildId, ...context },
@@ -79,8 +79,8 @@ export const patchGuildConfig = wrapServiceBoundary(async function patchGuildCon
 }, {
     service: 'guildConfigService',
     operation: 'patchGuildConfig',
-    message: 'Failed to patch guild configuration',
-    userMessage: 'Failed to update server configuration. Please try again.',
+    message: 'No se pudo parchear la configuración del gremio',
+    userMessage: 'No se pudo actualizar la configuración del servidor. Por favor inténtalo de nuevo.',
 });
 
 function deepMergeGuildConfig(base, patch) {

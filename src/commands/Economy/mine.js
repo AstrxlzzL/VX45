@@ -21,12 +21,12 @@ const MINE_LOCATIONS = [
 export default {
     data: new SlashCommandBuilder()
         .setName('mine')
-        .setDescription('Go mining to earn money'),
+        .setDescription('Ir a minar para ganar dinero'),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
         if (!deferred) return;
-            
+
             const userId = interaction.user.id;
             const guildId = interaction.guildId;
             const now = Date.now();
@@ -44,7 +44,7 @@ export default {
                 );
 
                 throw createError(
-                    "Mining cooldown active",
+                    "Enfriamiento de minería activo",
                     ErrorTypes.RATE_LIMIT,
                     `Your pickaxe is cooling down. Wait for **${hours}h ${minutes}m** before mining again.`,
                     { remaining, cooldownType: 'mine' }
@@ -78,15 +78,15 @@ userData.lastMine = now;
             await setEconomyData(client, guildId, userId, userData);
 
             const embed = successEmbed(
-                "💰 Mining Expedition Successful!",
-                `You explored a **${location}** and managed to find minerals worth **$${finalEarned.toLocaleString()}**!${multiplierMessage}`,
+                "¡Expedición minera exitosa!",
+                `¡Explora un **${location}** y logra encontrar minerales por valor de **$${finalEarned.toLocaleString()}**!${multiplierMessage}`,
             )
                 .addFields({
-                    name: "New Cash Balance",
+                    name: "Nuevo saldo de efectivo",
                     value: `$${userData.wallet.toLocaleString()}`,
                     inline: true,
                 })
-                .setFooter({ text: `Next mine available in 1 hour.` });
+                .setFooter({ text: `La próxima mina estará disponible en 1 hora.` });
 
             await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
     }, { command: 'mine' })

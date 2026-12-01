@@ -23,7 +23,7 @@ export const botConfig = {
     // 5 = Competing
     activities: [
       {
-        name: "Custom Status", // required by Discord API, not shown in the client
+        name: "Estado personalizado", // required by Discord API, not shown in the client
         state: "stalking",     // this is what people actually see
         type: 4,               // Custom
       },
@@ -141,7 +141,7 @@ export const botConfig = {
     },
     footer: {
       // Default footer text used in bot embeds.
-      text: "Titan Bot",
+      text: "robot titán",
       // Footer icon URL (null = no icon).
       icon: null,
     },
@@ -161,7 +161,7 @@ export const botConfig = {
   economy: {
     currency: {
       // Currency display name.
-      name: "coins",
+      name: "monedas",
       // Plural display name.
       namePlural: "coins",
       // Currency symbol shown in balances.
@@ -224,27 +224,27 @@ export const botConfig = {
       none: {
         emoji: "⚪",
         color: "#95A5A6",
-        label: "None",
+        label: "Ninguno",
       },
       low: {
         emoji: "🟢",
         color: "#2ECC71",
-        label: "Low",
+        label: "Bajo",
       },
       medium: {
         emoji: "🟡",
         color: "#F1C40F",
-        label: "Medium",
+        label: "Medio",
       },
       high: {
         emoji: "🔴",
         color: "#E74C3C",
-        label: "High",
+        label: "Alto",
       },
       urgent: {
         emoji: "🚨",
         color: "#E91E63",
-        label: "Urgent",
+        label: "urgente",
       },
     },
 
@@ -389,8 +389,8 @@ export const botConfig = {
   counters: {
     defaults: {
       // Default naming/description templates for counter entries.
-      name: "{name} Counter",
-      description: "Server {name} counter",
+      name: "Contador {name}",
+      description: "Contador del servidor {name}",
       // Channel type used for counters (typically "voice").
       type: "voice",
       // Channel name format. `{count}` is replaced automatically.
@@ -411,19 +411,19 @@ export const botConfig = {
     types: {
       // Built-in counter types and how each count is calculated.
       members: {
-        name: "👥 Members",
-        description: "Total members in the server",
+        name: "Miembros",
+        description: "Miembros totales en el servidor",
         getCount: (guild) => guild.memberCount.toString(),
       },
       bots: {
-        name: "🤖 Bots",
-        description: "Total bot accounts in the server",
+        name: "robots",
+        description: "Total de cuentas de bot en el servidor.",
         getCount: (guild) =>
           guild.members.cache.filter((m) => m.user.bot).size.toString(),
       },
       members_only: {
-        name: "👤 Humans",
-        description: "Total human members (non-bots)",
+        name: "Humanos",
+        description: "Total de miembros humanos (sin bots)",
         getCount: (guild) =>
           guild.members.cache.filter((m) => !m.user.bot).size.toString(),
       },
@@ -434,13 +434,13 @@ export const botConfig = {
   // GENERIC BOT MESSAGES
   // =========================
   messages: {
-    noPermission: "You do not have permission to use this command.",
-    cooldownActive: "Please wait {time} before using this command again.",
-    errorOccurred: "An error occurred while executing this command.",
+    noPermission: "No tienes permiso para usar este comando.",
+    cooldownActive: "Espera {time} antes de volver a usar este comando.",
+    errorOccurred: "Se produjo un error al ejecutar este comando.",
     missingPermissions:
-      "I am missing required permissions to perform this action.",
-    commandDisabled: "This command has been disabled.",
-    maintenanceMode: "The bot is currently in maintenance mode.",
+      "Me faltan permisos necesarios para realizar esta acción.",
+    commandDeshabilitado: "Este comando está deshabilitado.",
+    maintenanceMode: "El bot está en mantenimiento.",
   },
 
   // =========================
@@ -586,7 +586,7 @@ export function getBotMessage(key, replacements = {}) {
   return message;
 }
 
-export function isFeatureEnabled(featureKey) {
+export function isFeatureHabilitado(featureKey) {
   if (!featureKey) {
     return true;
   }
@@ -594,7 +594,7 @@ export function isFeatureEnabled(featureKey) {
   return botConfig.features?.[featureKey] !== false;
 }
 
-export function isCommandCategoryEnabled(category) {
+export function isCommandCategoryHabilitado(category) {
   const normalized = normalizeCategoryKey(category);
 
   if (!normalized || normalized === "core") {
@@ -606,7 +606,7 @@ export function isCommandCategoryEnabled(category) {
     return true;
   }
 
-  return isFeatureEnabled(featureKey);
+  return isFeatureHabilitado(featureKey);
 }
 
 export function getApplicationStatusColor(status) {
@@ -622,10 +622,10 @@ export function getDefaultApplicationQuestions() {
 }
 
 export function getColor(path, fallback = "#99AAB5") {
-  
+
   if (typeof path === "number") return path;
   if (typeof path === "string" && path.startsWith("#")) {
-    
+
     return parseInt(path.replace("#", ""), 16);
   }
   const result = path
@@ -634,7 +634,7 @@ export function getColor(path, fallback = "#99AAB5") {
       (obj, key) => (obj && obj[key] !== undefined ? obj[key] : fallback),
       botConfig.embeds.colors,
     );
-  
+
   if (typeof result === "string" && result.startsWith("#")) {
     return parseInt(result.replace("#", ""), 16);
   }

@@ -16,7 +16,7 @@ export default {
   async execute(interaction, config, client) {
     try {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
-        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need **Manage Server** permissions to configure logging channels.' });
+        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Necesita permisos **Administrar servidor** para configurar canales de registro.' });
       }
 
       await InteractionHelper.safeDefer(interaction, { ephemeral: true });
@@ -29,32 +29,32 @@ export default {
         await setLogChannel(client, interaction.guildId, destination, null);
         return InteractionHelper.safeEditReply(interaction, {
           embeds: [successEmbed(
-            'Channel Cleared',
-            `The **${DESTINATION_LABELS[destination]}** channel has been removed.`,
+            'Canal borrado',
+            `Se eliminó el canal **${DESTINATION_LABELS[destination]}**.`,
           )],
         });
       }
 
       if (!channel || channel.type !== ChannelType.GuildText) {
-        return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please provide a valid text channel.' });
+        return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Proporcione un canal de texto válido.' });
       }
 
       const botPerms = channel.permissionsFor(interaction.guild.members.me);
       if (!botPerms?.has(['ViewChannel', 'SendMessages', 'EmbedLinks'])) {
-        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `I need **View Channel**, **Send Messages**, and **Embed Links** in ${channel}.` });
+        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `Necesito **Ver canal**, **Enviar mensajes** e **Incrustar enlaces** en ${channel}.` });
       }
 
       await setLogChannel(client, interaction.guildId, destination, channel.id);
 
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed(
-          'Channel Updated',
-          `**${DESTINATION_LABELS[destination]}** logs will be sent to ${channel}.\nUse \`/logging dashboard\` to toggle event categories.`,
+          'Canal actualizado',
+          `**${DESTINATION_LABELS[destination]}** los registros se enviarán a ${channel}.\\nUtilice \\\`/logging panel\\\` para alternar categorías de eventos.`,
         )],
       });
     } catch (error) {
       logger.error('logging_channel error:', error);
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to update the log channel.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'No se pudo actualizar el canal de registro.' });
     }
   },
 };

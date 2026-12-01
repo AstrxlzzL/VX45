@@ -37,7 +37,7 @@ async function updateLivePanel(guild, cfg) {
         if (!msg) return;
 
         const verifyEmbed = new EmbedBuilder()
-            .setTitle('Server Verification')
+            .setTitle('Verificación del servidor')
             .setDescription(cfg.message || botConfig.verification.defaultMessage)
             .setColor(getColor('success'));
 
@@ -46,7 +46,7 @@ async function updateLivePanel(guild, cfg) {
                 .setCustomId('verify_user')
                 .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
                 .setStyle(ButtonStyle.Success)
-                .setEmoji('✅'),
+                ,
         );
 
         await msg.edit({ embeds: [verifyEmbed], components: [verifyButton] });
@@ -56,62 +56,62 @@ async function updateLivePanel(guild, cfg) {
 }
 
 function buildDashboardEmbed(cfg, guild, verifiedUserCount = 0, conflictSummary = '', panelStatus = null) {
-    const channel = cfg.channelId ? `<#${cfg.channelId}>` : '`Not set`';
-    const role = cfg.roleId ? `<@&${cfg.roleId}>` : '`Not set`';
+    const channel = cfg.channelId ? `<#${cfg.channelId}>` : '`Sin configurar`';
+    const role = cfg.roleId ? `<@&${cfg.roleId}>` : '`Sin configurar`';
     const rawMsg = cfg.message || botConfig.verification.defaultMessage;
     const msgPreview = `\`${rawMsg.length > 60 ? rawMsg.substring(0, 60) + '…' : rawMsg}\``;
     const buttonText = cfg.buttonText || botConfig.verification.defaultButtonText;
     const panelStatusValue = cfg.channelId ? formatPanelStatusField(panelStatus) : '`Not configured`';
 
     const embed = new EmbedBuilder()
-        .setTitle('✅ Verification System Dashboard')
-        .setDescription(`Manage verification settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setTitle('Panel del sistema de verificación')
+        .setDescription(`Administre la configuración de verificación para **${guild.name}**.\\nSeleccione una de las siguientes opciones para modificar una configuración.`)
         .setColor(getColor('info'))
         .addFields(
-            { name: 'Panel Status', value: panelStatusValue, inline: false },
-            { name: 'Verification Channel', value: channel, inline: true },
-            { name: 'Verified Role', value: role, inline: true },
-            { name: 'System Status', value: cfg.enabled !== false ? 'Enabled' : 'Disabled', inline: true },
-            { name: 'Button Text', value: `\`${buttonText}\``, inline: true },
-            { name: 'Verified Users', value: `${verifiedUserCount} users`, inline: true },
+            { name: 'Estado del panel', value: panelStatusValue, inline: false },
+            { name: 'Canal de verificación', value: channel, inline: true },
+            { name: 'Rol verificado', value: role, inline: true },
+            { name: 'Estado del sistema', value: cfg.enabled !== false ? 'Habilitado' : 'Deshabilitado', inline: true },
+            { name: 'Texto del botón', value: `\`${buttonText}\``, inline: true },
+            { name: 'Usuarios verificados', value: `${verifiedUserCount} users`, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Verification Message', value: msgPreview, inline: false },
+            { name: 'Mensaje de verificación', value: msgPreview, inline: false },
         );
 
     if (conflictSummary) {
-        embed.addFields({ name: 'Setup Conflicts', value: conflictSummary, inline: false });
+        embed.addFields({ name: 'Conflictos de configuración', value: conflictSummary, inline: false });
     }
 
     return embed
-        .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'El panel se cierra después de 10 minutos de inactividad' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`verif_cfg_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Seleccione una opción para configurar...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Verification Channel')
-                .setDescription('Set the channel where the verification panel is posted')
+                .setLabel('Cambiar canal de verificación')
+                .setDescription('Establecer el canal donde se publica el panel de verificación')
                 .setValue('channel')
-                .setEmoji('📢'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Verified Role')
-                .setDescription('Set the role assigned when a user verifies')
+                .setLabel('Cambiar rol verificado')
+                .setDescription('Establecer el rol asignado cuando un usuario verifica')
                 .setValue('role')
-                .setEmoji('🏷️'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Verification Message')
-                .setDescription('Customise the message shown on the verification panel embed')
+                .setLabel('Editar mensaje de verificación')
+                .setDescription('Personaliza el mensaje que se muestra en el panel de verificación insertado')
                 .setValue('message')
-                .setEmoji('💬'),
+                ,
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Button Text')
-                .setDescription('Change the label on the verify button')
+                .setLabel('Editar texto del botón')
+                .setDescription('Cambiar la etiqueta en el botón de verificación')
                 .setValue('button_text')
-                .setEmoji('🔘'),
+                ,
         );
 }
 
@@ -126,20 +126,20 @@ function buildButtonRow(cfg, guildId, disabled = false, panelStatus = null) {
         buttons.push(
             new ButtonBuilder()
                 .setCustomId(`verif_cfg_repost_${guildId}`)
-                .setLabel('Repost Panel')
+                .setLabel('Volver a publicar el panel')
                 .setStyle(ButtonStyle.Primary)
-                .setEmoji('📌')
-                .setDisabled(disabled),
+
+                .setDeshabilitado(disabled),
         );
     }
 
     buttons.push(
         new ButtonBuilder()
             .setCustomId(`verif_cfg_toggle_${guildId}`)
-            .setLabel('Verification')
+            .setLabel('verificación')
             .setStyle(systemOn ? ButtonStyle.Success : ButtonStyle.Danger)
-            .setEmoji('🔒')
-            .setDisabled(disabled),
+
+            .setDeshabilitado(disabled),
     );
 
     return new ActionRowBuilder().addComponents(buttons);
@@ -156,7 +156,7 @@ async function repostVerificationPanel(guild, cfg) {
     }
 
     const verifyEmbed = new EmbedBuilder()
-        .setTitle('Server Verification')
+        .setTitle('Verificación del servidor')
         .setDescription(cfg.message || botConfig.verification.defaultMessage)
         .setColor(getColor('success'));
 
@@ -165,7 +165,7 @@ async function repostVerificationPanel(guild, cfg) {
             .setCustomId('verify_user')
             .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
             .setStyle(ButtonStyle.Success)
-            .setEmoji('✅'),
+            ,
     );
 
     return channel.send({ embeds: [verifyEmbed], components: [verifyButton] });
@@ -188,30 +188,30 @@ async function refreshDashboard(rootInteraction, cfg, guildId, client) {
                 await setGuildConfig(client, guildId, latestConfig);
             }
         }
-        
+
         try {
             const verifiedRole = rootInteraction.guild.roles.cache.get(cfg.roleId);
             if (verifiedRole) {
                 verifiedUserCount = verifiedRole.members.size;
             }
-            
+
             const guildConfig = await getGuildConfig(client, guildId);
             const welcomeConfig = await getWelcomeConfig(client, guildId);
-            const autoVerifyEnabled = Boolean(guildConfig.verification?.autoVerify?.enabled);
+            const autoVerifyHabilitado = Boolean(guildConfig.verification?.autoVerify?.enabled);
             const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
-            
+
             const conflicts = [
-                autoVerifyEnabled ? 'AutoVerify is enabled' : null,
+                autoVerifyHabilitado ? 'AutoVerify is enabled' : null,
                 autoRoleConfigured ? 'AutoRole is configured' : null
             ].filter(Boolean);
-            
+
             if (conflicts.length > 0) {
                 conflictSummary = conflicts.join('\n');
             }
         } catch (error) {
             logger.warn('Could not fetch verification dashboard details:', error.message);
         }
-        
+
         await InteractionHelper.safeEditReply(rootInteraction, {
             embeds: [buildDashboardEmbed(cfg, rootInteraction.guild, verifiedUserCount, conflictSummary, panelStatus)],
             components: [
@@ -255,22 +255,22 @@ export default {
                     await setGuildConfig(client, guildId, guildConfig);
                 }
             }
-            
+
             try {
                 const verifiedRole = interaction.guild.roles.cache.get(cfg.roleId);
                 if (verifiedRole) {
                     verifiedUserCount = verifiedRole.members.size;
                 }
-                
+
                 const welcomeConfig = await getWelcomeConfig(client, guildId);
-                const autoVerifyEnabled = Boolean(guildConfig.verification?.autoVerify?.enabled);
+                const autoVerifyHabilitado = Boolean(guildConfig.verification?.autoVerify?.enabled);
                 const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
-                
+
                 const conflicts = [
-                    autoVerifyEnabled ? 'AutoVerify is enabled' : null,
+                    autoVerifyHabilitado ? 'AutoVerify is enabled' : null,
                     autoRoleConfigured ? 'AutoRole is configured' : null
                 ].filter(Boolean);
-                
+
                 if (conflicts.length > 0) {
                     conflictSummary = conflicts.join('\n');
                 }
@@ -315,7 +315,7 @@ export default {
                         latestConfig.verification = cfg;
                         await setGuildConfig(client, guildId, latestConfig);
                         await btnInteraction.followUp({
-                            embeds: [successEmbed('Panel Reposted', `Verification panel restored in ${newMsg.channel}.`)],
+                            embeds: [successEmbed('Panel publicado nuevamente', `Panel de verificación restaurado en ${newMsg.channel}.`)],
                             flags: MessageFlags.Ephemeral,
                         });
                         await refreshDashboard(interaction, cfg, guildId, client);
@@ -324,18 +324,18 @@ export default {
 
                     await btnInteraction.deferUpdate().catch(() => null);
 
-                    const wasEnabled = cfg.enabled !== false;
-                    const autoVerifyEnabled = Boolean(guildConfig.verification?.autoVerify?.enabled);
+                    const wasHabilitado = cfg.enabled !== false;
+                    const autoVerifyHabilitado = Boolean(guildConfig.verification?.autoVerify?.enabled);
 
-                    if (!wasEnabled && autoVerifyEnabled) {
+                    if (!wasHabilitado && autoVerifyHabilitado) {
                         await replyUserError(btnInteraction, {
                             type: ErrorTypes.CONFIGURATION,
-                            message: 'AutoVerify is currently enabled. Please disable AutoVerify first before enabling the manual Verification system.\n\nRun `/autoverify` to access the AutoVerify dashboard.',
+                            message: 'AutoVerify está actualmente habilitado. Primero deshabilite AutoVerify antes de habilitar el sistema de verificación manual.\\n\\nEjecute `/autoverify` para acceder al panel de AutoVerify.',
                         });
                         return;
                     }
 
-                    cfg.enabled = !wasEnabled;
+                    cfg.enabled = !wasHabilitado;
 
                     if (!cfg.enabled && cfg.channelId && cfg.messageId) {
                         const channel = interaction.guild.channels.cache.get(cfg.channelId);
@@ -361,8 +361,8 @@ export default {
                     await btnInteraction.followUp({
                         embeds: [
                             successEmbed(
-                                '✅ System Updated',
-                                `The verification system is now **${cfg.enabled ? 'enabled' : 'disabled'}**.`,
+                                'Sistema actualizado',
+                                `El sistema de verificación ahora es **${cfg.enabled ? 'enabled' : 'disabled'}**.`,
                             ),
                         ],
                         flags: MessageFlags.Ephemeral,
@@ -374,8 +374,8 @@ export default {
                     await InteractionHelper.safeEditReply(rootInteraction, {
                         embeds: [
                             new EmbedBuilder()
-                                .setTitle('Dashboard Timed Out')
-                                .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                                .setTitle('Panel de control agotado')
+                                .setDescription('Este panel se ha cerrado debido a inactividad. Ejecute el comando nuevamente para continuar.')
                                 .setColor(getColor('error')),
                         ],
                         components: [],
@@ -400,16 +400,16 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('verif_cfg_channel')
-        .setPlaceholder('Select a text channel...')
+        .setPlaceholder('Seleccione un canal de texto...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Change Verification Channel')
+                .setTitle('Cambiar canal de verificación')
                 .setDescription(
-                    `**Current:** ${cfg.channelId ?`<#${cfg.channelId}>`: '`Not set`'}\n\nSelect the channel where the verification panel will be posted.\n\n> ⚠️ The existing panel will be deleted and re-posted in the new channel.`,
+                    `**Actual:** ${cfg.channelId ?`<#${cfg.channelId}>`: '`Sin configurar`'}\n\nSelecciona el canal donde se publicará el panel de verificación.\n\n> ⚠️ El panel actual se eliminará y se publicará de nuevo en el canal seleccionado.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -432,7 +432,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         if (!botHasPermission(newChannel, ['ViewChannel', 'SendMessages', 'EmbedLinks'])) {
             await replyUserError(chanInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: `I need **View Channel**, **Send Messages**, and **Embed Links** permissions in ${newChannel}.`,
+                message: `Necesito los permisos **Ver canal**, **Enviar mensajes** e **Incrustar enlaces** en ${newChannel}.`,
             });
             return;
         }
@@ -444,7 +444,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
                     const oldMsg = await oldChannel.messages.fetch(cfg.messageId).catch(() => null);
                     if (oldMsg) await oldMsg.delete();
                 } catch {
-                    
+
                 }
             }
         }
@@ -452,7 +452,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         if (cfg.enabled !== false) {
             try {
                 const verifyEmbed = new EmbedBuilder()
-                    .setTitle('Server Verification')
+                    .setTitle('Verificación del servidor')
                     .setDescription(cfg.message || botConfig.verification.defaultMessage)
                     .setColor(getColor('success'));
 
@@ -461,7 +461,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
                         .setCustomId('verify_user')
                         .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
                         .setStyle(ButtonStyle.Success)
-                        .setEmoji('✅'),
+                        ,
                 );
 
                 const newMsg = await newChannel.send({ embeds: [verifyEmbed], components: [verifyButton] });
@@ -477,7 +477,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         await setGuildConfig(client, guildId, latestConfig);
 
         await chanInteraction.followUp({
-            embeds: [successEmbed('Channel Updated', `Verification panel moved to ${newChannel}.`)],
+            embeds: [successEmbed('Canal actualizado', `El panel de verificación se movió a ${newChannel}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -488,7 +488,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No channel was selected. The setting was not changed.',
+                message: 'No se seleccionó ningún canal. La configuración no fue cambiada.',
             }).catch(() => {});
         }
     });
@@ -499,15 +499,15 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('verif_cfg_role')
-        .setPlaceholder('Select a role...')
+        .setPlaceholder('Seleccione un rol...')
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Change Verified Role')
+                .setTitle('Cambiar rol verificado')
                 .setDescription(
-                    `**Current:** ${cfg.roleId ?`<@&${cfg.roleId}>`: '`Not set`'}\n\nSelect the role to assign when a user verifies.`,
+                    `**Actual:** ${cfg.roleId ?`<@&${cfg.roleId}>`: '`Sin configurar`'}\n\nSelecciona el rol que se asignará cuando una persona verifique su cuenta.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -532,7 +532,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         if (role.id === guild.id || role.managed) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.VALIDATION,
-                message: 'Please choose a normal assignable role (not @everyone or a bot-managed role).',
+                message: 'Elija una función asignable normal (no @todos ni una función administrada por bot).',
             });
             return;
         }
@@ -540,7 +540,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         if (role.position >= botMember.roles.highest.position) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: 'The verified role must be below my highest role in the server role hierarchy.',
+                message: 'La función verificada debe estar por debajo de mi función más alta en la jerarquía de funciones del servidor.',
             });
             return;
         }
@@ -551,7 +551,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         await setGuildConfig(client, guildId, latestConfig);
 
         await roleInteraction.followUp({
-            embeds: [successEmbed('Role Updated', `Verified role set to ${role}.`)],
+            embeds: [successEmbed('Rol actualizado', `Rol verificado establecido en ${role}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -562,7 +562,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No role was selected. The setting was not changed.',
+                message: 'No se seleccionó ningún rol. La configuración no fue cambiada.',
             }).catch(() => {});
         }
     });
@@ -572,12 +572,12 @@ async function handleMessage(selectInteraction, rootInteraction, cfg, guildId, c
     try {
         const modal = new ModalBuilder()
             .setCustomId('verif_cfg_message')
-            .setTitle('Edit Verification Message')
+            .setTitle('Editar mensaje de verificación')
             .addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
                         .setCustomId('message_input')
-                        .setLabel('Message shown on the verification panel embed')
+                        .setLabel('Mensaje mostrado en el panel de verificación insertado')
                         .setStyle(TextInputStyle.Paragraph)
                         .setValue(cfg.message || botConfig.verification.defaultMessage)
                         .setMaxLength(2000)
@@ -607,14 +607,14 @@ async function handleMessage(selectInteraction, rootInteraction, cfg, guildId, c
         await updateLivePanel(rootInteraction.guild, cfg);
 
         await submitted.reply({
-            embeds: [successEmbed('Message Updated', 'The verification panel has been updated with the new message.')],
+            embeds: [successEmbed('Mensaje actualizado', 'El panel de verificación se ha actualizado con el nuevo mensaje.')],
             flags: MessageFlags.Ephemeral,
         });
 
         await refreshDashboard(rootInteraction, cfg, guildId, client);
     } catch (error) {
         logger.error('Error in handleMessage:', error);
-        
+
     }
 }
 
@@ -622,12 +622,12 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
     try {
         const modal = new ModalBuilder()
             .setCustomId('verif_cfg_button_text')
-            .setTitle('Edit Button Text')
+            .setTitle('Editar texto del botón')
             .addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
                         .setCustomId('button_text_input')
-                        .setLabel('Button label (max 80 characters)')
+                        .setLabel('Etiqueta del botón (máximo 80 caracteres)')
                         .setStyle(TextInputStyle.Short)
                         .setValue(cfg.buttonText || botConfig.verification.defaultButtonText)
                         .setMaxLength(80)
@@ -657,13 +657,13 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
         await updateLivePanel(rootInteraction.guild, cfg);
 
         await submitted.reply({
-            embeds: [successEmbed('Button Text Updated', `The verify button now reads **${cfg.buttonText}**.`)],
+            embeds: [successEmbed('Texto del botón actualizado', `El botón de verificación ahora dice **${cfg.buttonText}**.`)],
             flags: MessageFlags.Ephemeral,
         });
 
         await refreshDashboard(rootInteraction, cfg, guildId, client);
     } catch (error) {
         logger.error('Error in handleButtonText:', error);
-        
+
     }
 }

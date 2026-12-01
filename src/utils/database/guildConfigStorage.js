@@ -61,7 +61,7 @@ export async function readGuildConfig(client, guildId, context = {}) {
 export async function writeGuildConfig(client, guildId, config, context = {}) {
     if (!client?.db || typeof client.db.set !== 'function') {
         throw createError(
-            'Database client unavailable for guild config write',
+            'Cliente de base de datos no disponible para escritura de configuración de gremio',
             ErrorTypes.DATABASE,
             'Failed to save server configuration. The database is unavailable.',
             { guildId, ...context },
@@ -73,7 +73,7 @@ export async function writeGuildConfig(client, guildId, config, context = {}) {
 
     if (!saved) {
         throw createError(
-            'Guild config write rejected by database layer',
+            'Escritura de configuración de gremio rechazada por la capa de base de datos',
             ErrorTypes.DATABASE,
             'Failed to save server configuration. Please try again.',
             { guildId, ...context },

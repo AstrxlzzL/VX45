@@ -7,11 +7,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("roll")
-    .setDescription("Rolls dice using standard notation (e.g., 2d20, 1d6 + 5).")
+    .setDescription("Lanza dados con notación estándar. Por ejemplo: 2d20 o 1d6 + 5.")
     .addStringOption((option) =>
       option
         .setName("notation")
-        .setDescription("The dice notation (e.g., 2d6, 1d20 + 4)")
+        .setDescription("Notación de los dados. Por ejemplo: 2d6 o 1d20 + 4")
         .setRequired(true)
         .setMaxLength(50),
     ),
@@ -29,9 +29,9 @@ export default {
 
     if (!match) {
       throw new TitanBotError(
-        `Invalid dice notation: ${notation}`,
+        `Notación de dados no válida: ${notation}`,
         ErrorTypes.USER_INPUT,
-        'Invalid notation. Use format like `1d20` or `3d6+5`.'
+        'La notación no es válida. Usa un formato como `1d20` o `3d6+5`.'
       );
     }
 
@@ -43,15 +43,15 @@ export default {
       throw new TitanBotError(
         `Too many dice requested: ${numDice}`,
         ErrorTypes.VALIDATION,
-        'Please keep the number of dice between 1 and 20.'
+        'El número de dados debe estar entre 1 y 20.'
       );
     }
 
     if (numSides < 1 || numSides > 1000) {
       throw new TitanBotError(
-        `Invalid number of sides: ${numSides}`,
+        `Número de caras no válido: ${numSides}`,
         ErrorTypes.VALIDATION,
-        'Please keep the number of sides between 1 and 1000.'
+        'El número de caras debe estar entre 1 y 1000.'
       );
     }
 
@@ -67,12 +67,12 @@ export default {
     const finalTotal = totalRoll + modifier;
 
     const resultsDetail =
-      numDice > 1 ? `**Rolls:** ${rolls.join(" + ")}\n` : "";
+      numDice > 1 ? `**Tiradas:** ${rolls.join(" + ")}\n` : "";
     const modifierText = modifier !== 0 ? `+ (${modifier})` : "";
 
     const embed = successEmbed(
-      `🎲 Rolling ${numDice}d${numSides}${modifier !== 0 ? match[3] : ""}`,
-      `${resultsDetail}**Total Roll:** ${totalRoll}${modifierText} = **${finalTotal}**`,
+      `Tirada de ${numDice}d${numSides}${modifier !== 0 ? match[3] : ""}`,
+      `${resultsDetail}**Suma de las tiradas:** ${totalRoll}${modifierText} = **${finalTotal}**`,
     );
 
     await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });

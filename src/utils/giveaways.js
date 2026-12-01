@@ -4,7 +4,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { logger } from './logger.js';
 import { TitanBotError, ErrorTypes } from './errorHandler.js';
 import { unwrapReplitData } from './database.js';
-import { 
+import {
     createGiveawayEmbed as createGiveawayEmbedService,
     createGiveawayButtons as createGiveawayButtonsService,
     selectWinners as selectWinnersService
@@ -68,9 +68,9 @@ export async function saveGiveaway(client, guildId, giveawayData) {
 
         const giveawayMap = arrayToGiveawayMap(giveaways);
         giveawayMap[giveawayData.messageId] = giveawayData;
-        
+
         await client.db.set(key, giveawayMap);
-        
+
         logger.debug(`Saved giveaway ${giveawayData.messageId} in guild ${guildId}`);
         return true;
     } catch (error) {
@@ -102,15 +102,15 @@ export async function deleteGiveaway(client, guildId, messageId) {
         const giveaways = await getGuildGiveaways(client, guildId);
 
         const giveawayMap = arrayToGiveawayMap(giveaways);
-        
+
         if (!giveawayMap[messageId]) {
             logger.debug(`Giveaway not found for deletion: ${messageId} in guild ${guildId}`);
             return false;
         }
-        
+
         delete giveawayMap[messageId];
         await client.db.set(key, giveawayMap);
-        
+
         logger.debug(`Deleted giveaway ${messageId} from guild ${guildId}`);
         return true;
     } catch (error) {
@@ -142,7 +142,7 @@ export function pickWinners(entrants, count) {
         return selectWinnersService(entrants, count);
     } catch (error) {
         logger.error('Error picking winners:', error);
-        
+
         if (!entrants || entrants.length === 0) return [];
         const requested = Math.min(count, entrants.length);
         const shuffled = [...entrants];
@@ -163,28 +163,28 @@ export function giveawayButtons(ended = false) {
         return createGiveawayButtonsService(ended);
     } catch (error) {
         logger.error('Error creating giveaway buttons:', error);
-        
+
         const row = new ActionRowBuilder();
         if (ended) {
             row.addComponents(
                 new ButtonBuilder()
                     .setCustomId('giveaway_reroll')
-                    .setLabel('🎲 Reroll')
+                    .setLabel('Volver a sortear')
                     .setStyle(ButtonStyle.Secondary),
                 new ButtonBuilder()
                     .setCustomId('giveaway_view')
-                    .setLabel('👁️ View')
+                    .setLabel('Ver')
                     .setStyle(ButtonStyle.Primary)
             );
         } else {
             row.addComponents(
                 new ButtonBuilder()
                     .setCustomId('giveaway_join')
-                    .setLabel('🎉 Join')
+                    .setLabel('participar')
                     .setStyle(ButtonStyle.Primary),
                 new ButtonBuilder()
                     .setCustomId('giveaway_end')
-                    .setLabel('🛑 End')
+                    .setLabel('finalizar')
                     .setStyle(ButtonStyle.Danger)
             );
         }

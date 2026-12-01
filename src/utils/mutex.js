@@ -3,16 +3,16 @@
 const locks = new Map();
 
 export const Mutex = {
-    
+
     async runExclusive(key, task) {
-        
+
         const currentLock = locks.get(key) || Promise.resolve();
-        
+
         const nextLock = (async () => {
             try {
                 await currentLock;
             } catch (error) {
-                
+
             }
             return await task();
         })();
@@ -24,7 +24,7 @@ export const Mutex = {
                 locks.delete(key);
             }
         };
-        
+
         nextLock.then(cleanup, cleanup);
 
         return nextLock;

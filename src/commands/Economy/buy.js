@@ -11,17 +11,17 @@ const SHOP_ITEMS = shopItems;
 export default {
     data: new SlashCommandBuilder()
         .setName('buy')
-        .setDescription('Buy an item from the shop')
+        .setDescription('Comprar un artículo de la tienda.')
         .addStringOption(option =>
             option
                 .setName('item_id')
-                .setDescription('ID of the item to buy')
+                .setDescription('ID del artículo a comprar')
                 .setRequired(true)
         )
         .addIntegerOption(option =>
             option
                 .setName('quantity')
-                .setDescription('Quantity to buy (default: 1)')
+                .setDescription('Cantidad a comprar (predeterminado: 1)')
                 .setRequired(false)
                 .setMinValue(1)
                 .setMaxValue(10)
@@ -40,7 +40,7 @@ export default {
 
             if (!item) {
                 throw createError(
-                    `Item ${itemId} not found`,
+                    `Artículo ${itemId} no encontrado`,
                     ErrorTypes.VALIDATION,
                     `The item ID \`${itemId}\` does not exist in the shop.`,
                     { itemId }
@@ -49,7 +49,7 @@ export default {
 
             if (quantity < 1) {
                 throw createError(
-                    "Invalid quantity",
+                    "Cantidad no válida",
                     ErrorTypes.VALIDATION,
                     "You must purchase a quantity of 1 or more.",
                     { quantity }
@@ -65,7 +65,7 @@ export default {
 
             if (userData.wallet < totalCost) {
                 throw createError(
-                    "Insufficient funds",
+                    "Fondos insuficientes",
                     ErrorTypes.VALIDATION,
                     `You need **$${totalCost.toLocaleString()}** to purchase ${quantity}x **${item.name}**, but you only have **$${userData.wallet.toLocaleString()}** in cash.`,
                     { required: totalCost, current: userData.wallet, itemId, quantity }
@@ -75,7 +75,7 @@ export default {
             if (item.type === "role" && itemId === "premium_role") {
                 if (!PREMIUM_ROLE_ID) {
                     throw createError(
-                        "Premium role not configured",
+                        "Rol premium no configurado",
                         ErrorTypes.CONFIGURATION,
                         "The **Premium Shop Role** has not been configured by a server administrator yet.",
                         { itemId }
@@ -83,7 +83,7 @@ export default {
                 }
                 if (interaction.member.roles.cache.has(PREMIUM_ROLE_ID)) {
                     throw createError(
-                        "Role already owned",
+                        "Rol ya poseído",
                         ErrorTypes.VALIDATION,
                         `You already have the **${item.name}** role.`,
                         { itemId, roleId: PREMIUM_ROLE_ID }
@@ -91,7 +91,7 @@ export default {
                 }
                 if (quantity > 1) {
                     throw createError(
-                        "Invalid quantity for role",
+                        "Cantidad no válida para el rol",
                         ErrorTypes.VALIDATION,
                         `You can only purchase the **${item.name}** role once.`,
                         { itemId, quantity }
@@ -110,7 +110,7 @@ export default {
 
                 if (!role) {
                     throw createError(
-                        "Role not found",
+                        "Rol no encontrado",
                         ErrorTypes.CONFIGURATION,
                         "The configured premium role no longer exists in this guild.",
                         { roleId: PREMIUM_ROLE_ID }
@@ -127,7 +127,7 @@ export default {
                     userData.wallet += totalCost;
                     await setEconomyData(client, guildId, userId, userData);
                     throw createError(
-                        "Role assignment failed",
+                        "Error en la asignación de roles",
                         ErrorTypes.DISCORD_API,
                         "Successfully deducted money, but failed to grant the role. Your cash has been refunded.",
                         { roleId: PREMIUM_ROLE_ID, originalError: roleError.message }
@@ -147,10 +147,10 @@ export default {
             await setEconomyData(client, guildId, userId, userData);
 
             const embed = successEmbed(
-                "💰 Purchase Successful",
+                "Compra exitosa",
                 successDescription,
             ).addFields({
-                name: "New Balance",
+                name: "nuevo saldo",
                 value: `$${userData.wallet.toLocaleString()}`,
                 inline: true,
             });

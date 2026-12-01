@@ -128,12 +128,12 @@ export function formatCooldownDuration(ms) {
 }
 
 export function isRiskyCommand(command, commandName) {
-  const protectionEnabled = command?.abuseProtection?.enabled;
-  if (protectionEnabled === false) {
+  const protectionHabilitado = command?.abuseProtection?.enabled;
+  if (protectionHabilitado === false) {
     return false;
   }
 
-  if (protectionEnabled === true) {
+  if (protectionHabilitado === true) {
     return true;
   }
 

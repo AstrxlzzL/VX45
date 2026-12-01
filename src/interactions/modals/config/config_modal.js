@@ -83,7 +83,7 @@ function buildSuccessMessage(key, value, guild) {
 
     if (key === 'modRole') {
         const role = guild?.roles?.cache?.get(value);
-        return `Moderator role set to ${role ?? `<@&${value}>`}.`;
+        return `Moderador role set to ${role ?? `<@&${value}>`}.`;
     }
 
     return `The setting \`${key}\` has been updated successfully.`;
@@ -99,7 +99,7 @@ export default {
             await ConfigService.updateSetting(interaction.client, guildId, key, value, interaction.user.id);
 
             await interaction.reply({
-                embeds: [successEmbed('Configuration Updated', buildSuccessMessage(key, value, interaction.guild))],
+                embeds: [successEmbed('configuración actualizada', buildSuccessMessage(key, value, interaction.guild))],
                 flags: MessageFlags.Ephemeral,
             });
         } catch (error) {

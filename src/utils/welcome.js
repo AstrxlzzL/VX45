@@ -23,7 +23,7 @@ export function truncateForEmbedField(value, maxLength = 1024) {
 }
 
 export function formatWelcomeMessage(message, data) {
-    
+
     if (typeof message !== 'string') return '';
     if (!message) return '';
     if (!data || typeof data !== 'object') return message;

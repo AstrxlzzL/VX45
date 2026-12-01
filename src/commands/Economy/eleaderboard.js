@@ -8,7 +8,7 @@ import { getEconomyPrefix } from '../../utils/database.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("eleaderboard")
-        .setDescription("View the server's top 10 richest users.")
+        .setDescription("Vea los 10 usuarios más ricos del servidor.")
         .setDMPermission(false),
 
     execute: withErrorHandling(async (interaction, config, client) => {
@@ -29,7 +29,7 @@ export default {
 
             if (allKeys.length === 0) {
                 throw createError(
-                    "No economy data found",
+                    "No se encontraron datos de economía.",
                     ErrorTypes.VALIDATION,
                     "No economy data found for this server."
                 );
@@ -68,10 +68,10 @@ export default {
                 );
             }
 
-            logger.info(`[ECONOMY] Leaderboard generated`, { 
-                guildId, 
+            logger.info(`[ECONOMY] Leaderboard generated`, {
+                guildId,
                 userCount: allUserData.length,
-                userRank 
+                userRank
             });
 
             const description = leaderboardEntries.length > 0
@@ -79,7 +79,7 @@ export default {
                 : "No economy data is available for this server yet.";
 
             const embed = createEmbed({
-                title: `Economy Leaderboard`,
+                title: `Clasificación de economía`,
                 description,
                 footer: `Your Rank: ${userRank > 0 ?`#${userRank}`: "No ranking data available"}`,
             });

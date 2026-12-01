@@ -13,20 +13,20 @@ const SUCCESS_CHANCE = 0.7;
 export default {
     data: new SlashCommandBuilder()
         .setName('beg')
-        .setDescription('Beg for a small amount of money'),
+        .setDescription('Pedir una pequeña cantidad de dinero'),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
         if (!deferred) return;
-            
+
             const userId = interaction.user.id;
             const guildId = interaction.guildId;
 
             let userData = await getEconomyData(client, guildId, userId);
-            
+
             if (!userData) {
                 throw createError(
-                    "Failed to load economy data",
+                    "No se pudieron cargar los datos económicos",
                     ErrorTypes.DATABASE,
                     "Failed to load your economy data. Please try again later.",
                     { userId, guildId }
@@ -44,7 +44,7 @@ export default {
                     minutes > 0 ? `${minutes} minute(s)` : `${seconds} second(s)`;
 
                 throw createError(
-                    "Beg cooldown active",
+                    "Iniciar tiempo de reutilización activo",
                     ErrorTypes.RATE_LIMIT,
                     `You are tired from begging! Try again in **${timeMessage}**.`,
                     { remainingTime, minutes, seconds, cooldownType: 'beg' }
@@ -70,7 +70,7 @@ export default {
                 ];
 
                 replyEmbed = successEmbed(
-                    'Begging Successful',
+                    'mendicidad exitosa',
                     successMessages[
                         Math.floor(Math.random() * successMessages.length)
                     ]
@@ -84,7 +84,7 @@ export default {
                 ];
 
                 replyEmbed = warningEmbed(
-                    'Insufficient Funds',
+                    'Fondos insuficientes',
                     failMessages[Math.floor(Math.random() * failMessages.length)]
                 );
             }
