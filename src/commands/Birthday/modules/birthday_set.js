@@ -15,7 +15,7 @@ export default {
 
         const embed = new EmbedBuilder()
             .setColor(0x00FF00)
-            .setTitle('¡Cumpleaños establecido!')
+            .setTitle('Cumpleaños establecido')
             .setDescription(`Tu cumpleaños se ha establecido para el **${result.data.day} de ${result.data.monthName}**`);
 
         await InteractionHelper.safeEditReply(interaction, {
